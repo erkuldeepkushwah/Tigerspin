@@ -54,6 +54,7 @@ function GameLoading({game,onDone}:{game:GameLaunch;onDone:()=>void}){
  const logo='/assets/icons/game%20logo/'+game.slug+'.png';
  const [src,setSrc]=useState(art?.file?'/assets/icons/game%20loding/'+art.file:logo);
  const [progress,setProgress]=useState(0);
+ const [artRatio,setArtRatio]=useState(9/16);
  useEffect(()=>{
   let frame=0;
   const started=performance.now();
@@ -69,16 +70,19 @@ function GameLoading({game,onDone}:{game:GameLaunch;onDone:()=>void}){
  return <div className="ah-loading-frame"><div className="ah-loading-stage">
   <style>{`
    .ah-loading-frame{width:100%;height:100dvh;display:flex;justify-content:center;background:#160908}
-   .ah-loading-stage{width:100%;max-width:540px;height:100%;position:relative;overflow:hidden;background:#160908;color:#fff}
-   .ah-loading-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
-   .ah-loading-bottom{position:absolute;left:0;right:0;bottom:0;padding:42px 8% max(24px,calc(env(safe-area-inset-bottom) + 16px));background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center;font-family:system-ui,sans-serif}
-   .ah-loading-track{width:100%;height:9px;border-radius:99px;background:#ffffff33;border:1px solid #ffffff44;overflow:hidden}
+   .ah-loading-stage{width:100%;max-width:540px;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#160908;color:#fff;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom)}
+   .ah-loading-visual{position:relative;max-width:100%;display:flex;flex-direction:column;align-items:stretch;flex:none}
+   .ah-loading-image{display:block;width:100%;height:auto;object-fit:contain}
+   .ah-loading-bottom{width:100%;box-sizing:border-box;padding:14px 0 6px;text-align:center;font-family:system-ui,sans-serif}
+   .ah-loading-track{width:100%;box-sizing:border-box;height:9px;border-radius:99px;background:#ffffff33;border:1px solid #ffffff44;overflow:hidden}
    .ah-loading-fill{height:100%;width:100%;transform-origin:left;border-radius:99px;will-change:transform}
    .ah-loading-caption{font-size:13px;font-weight:600;margin:9px 0 4px}
    .ah-loading-note{font-size:11px;color:#e4e4e4}
   `}</style>
-  <img className="ah-loading-image" src={src} alt={game.name+' loading artwork'} onError={()=>{if(src!==logo)setSrc(logo);}}/>
+  <div className="ah-loading-visual" style={{width:'min(100%, calc((100dvh - 80px - env(safe-area-inset-bottom, 0px)) * '+artRatio+'))'}}>
+  <img className="ah-loading-image" src={src} alt={game.name+' loading artwork'} onLoad={e=>{const {naturalWidth,naturalHeight}=e.currentTarget;if(naturalWidth&&naturalHeight)setArtRatio(naturalWidth/naturalHeight);}} onError={()=>{if(src!==logo)setSrc(logo);}}/>
   <div className="ah-loading-bottom"><div className="ah-loading-track" role="progressbar" aria-label={'Opening '+game.name+' demo'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(progress)}><div className="ah-loading-fill" style={{background:art?.color||'#f2b830',boxShadow:'0 0 10px '+(art?.color||'#f2b830'),transform:'scaleX('+progress/100+')'}}/></div><p className="ah-loading-caption">Loading… {Math.floor(progress)}%</p><p className="ah-loading-note">Opening Tiger Spin demo · No real money</p></div>
+  </div>
  </div></div>;
 }
 
