@@ -363,7 +363,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           celebrationTimerRef.current = window.setTimeout(() => {
             celebrationTimerRef.current = null;
             setCelebration({ tier, amount });
-          }, 1600);
+          }, 400);
           // Auto-spin will resume cleanly when celebration dismisses
           return;
         }
@@ -913,7 +913,6 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           gameSlug={gameSlug}
           tier={celebration?.tier ?? null}
           amount={celebration?.amount ?? 0}
-          autoSpinActive={autoSpin}
           fullEffects={fullEffects}
           onDismiss={handleDismissCelebration}
         />

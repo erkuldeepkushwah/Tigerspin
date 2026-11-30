@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useMemo, useState } from 'react';
+import { memo, type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { BOARD_HEIGHT, BOARD_WIDTH, formatINR } from '../game/constants';
 import { characterPose } from '../game/characters';
 
@@ -6,7 +6,6 @@ interface WinCelebrationProps {
   gameSlug: string;
   tier: 'big' | 'mega' | 'super' | null;
   amount: number;
-  autoSpinActive: boolean;
   fullEffects: boolean;
   onDismiss: () => void;
 }
@@ -30,7 +29,10 @@ interface SparkleParticle {
   delay: number;
 }
 
-function CelebrationFrame() {
+const CELEBRATION_MS = 5000;
+const COUNT_UP_MS = 4000;
+
+const CelebrationFrame = memo(function CelebrationFrame() {
   return (
     <svg aria-hidden="true" viewBox="0 0 674 700" className="pointer-events-none absolute left-0 w-full" style={{top:370,height:700}}>
       <defs>
@@ -55,7 +57,7 @@ function CelebrationFrame() {
       <text x="337" y="631" fontSize="62" textAnchor="middle" fontFamily="serif" fontWeight="bold" fill="#ffe594">★</text>
     </svg>
   );
-}
+});
 
 function WinLettering({ tier, value }: { tier: 'big' | 'mega' | 'super'; value: number }) {
   const amountText = value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
@@ -94,7 +96,6 @@ export function WinCelebration({
   gameSlug,
   tier,
   amount,
-  autoSpinActive,
   fullEffects,
   onDismiss,
 }: WinCelebrationProps) {
@@ -104,10 +105,10 @@ export function WinCelebration({
 
   const coins = useMemo<CoinParticle[]>(
     () =>
-      Array.from({ length: 40 }, (_, i) => ({
+      Array.from({ length: 14 }, (_, i) => ({
         id: i,
         left: 26 + ((i * 33) % 622),
-        size: 22 + (i % 7) * 12,
+        size: 22 + (i % 5) * 8,
         duration: 2.2 + (i % 5) * 0.35,
         delay: -(i % 13) * 0.19,
         drift: ((i % 2 === 0 ? 1 : -1) * (20 + (i % 5) * 14)),
@@ -118,7 +119,7 @@ export function WinCelebration({
 
   const sparkles = useMemo<SparkleParticle[]>(
     () =>
-      Array.from({ length: 12 }, (_, i) => ({
+      Array.from({ length: 5 }, (_, i) => ({
         id: i,
         left: 70 + ((i * 97) % 530),
         top: 380 + ((i * 113) % 520),
@@ -146,14 +147,19 @@ export function WinCelebration({
     }
 
     setDisplayAmount(0);
-    const countDuration = tier === 'super' ? 5000 : tier === 'mega' ? 4000 : 3000;
+    const countDuration = COUNT_UP_MS;
     const start = performance.now();
     let rafId = 0;
+    let lastPaint = -Infinity;
 
     const step = (now: number) => {
       const p = Math.min(1, (now - start) / countDuration);
       const eased = p * (2 - p);
-      setDisplayAmount(amount * eased);
+      // Limit text/SVG updates to about 24 fps on low-end phones.
+      if (now - lastPaint >= 42 || p === 1) {
+        setDisplayAmount(amount * eased);
+        lastPaint = now;
+      }
       if (p < 1) {
         rafId = requestAnimationFrame(step);
       } else {
@@ -168,11 +174,9 @@ export function WinCelebration({
   // Auto-dismiss cleanly
   useEffect(() => {
     if (!tier) return;
-    const countMs = tier === 'super' ? 5000 : tier === 'mega' ? 4000 : 3000;
-    const timeoutMs = countMs + (autoSpinActive ? 800 : 2000);
-    const timer = window.setTimeout(onDismiss, timeoutMs);
+    const timer = window.setTimeout(onDismiss, CELEBRATION_MS);
     return () => window.clearTimeout(timer);
-  }, [tier, autoSpinActive, onDismiss]);
+  }, [tier, amount, onDismiss]);
 
   if (!tier) return null;
 
@@ -197,16 +201,8 @@ export function WinCelebration({
         transform: 'translateZ(0)',
       }}
     >
-      {/* Keep the cabinet visible above and below the warm, character-neutral celebration. */}
+      {/* Single static gradient: no downloaded background photo or animated full-screen filters. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{background: 'radial-gradient(ellipse at 50% 47%, #fff5a9 0%, #ffdb63 20%, rgba(255,151,48,.94) 35%, rgba(255,91,96,.84) 48%, rgba(144,50,13,.26) 66%, rgba(54,17,8,.2) 83%)'}} />
-      <div aria-hidden="true" className="tiger-golden-burst pointer-events-none absolute inset-0" />
-      {/* Golden radial spotlight */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(255,200,55,0.34)_0%,rgba(120,30,8,0.12)_48%,transparent_72%)]"
-      />
-
-      <div aria-hidden="true" className="tiger-celebration-glow pointer-events-none absolute inset-0" style={{background:'radial-gradient(ellipse at 50% 45%,rgba(255,215,65,.35),transparent 60%),radial-gradient(ellipse at 15% 82%,rgba(255,110,20,.5),transparent 30%),radial-gradient(ellipse at 85% 82%,rgba(255,110,20,.5),transparent 30%)'}} />
       <CelebrationFrame />
       {/* The selected dashboard game's own animated winning reaction, for every win tier. */}
       <picture key={gameSlug} className="tiger-win-character pointer-events-none absolute left-[12%] top-[12%] h-[28%] w-[76%]">
@@ -220,30 +216,23 @@ export function WinCelebration({
       <style>{`@keyframes tigerWinDance { 0%,100% { transform: translateY(0) rotate(-2deg); } 25% { transform: translateY(-10px) rotate(2deg); } 50% { transform: translateY(0) rotate(2deg); } 75% { transform: translateY(-8px) rotate(-2deg); } } .tiger-win-character { animation: tigerWinDance 1.15s ease-in-out infinite; transform-origin:center bottom; } @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-win-character{animation:none;}}`}</style>
       {/* Decorative firework bursts and falling petals. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {[{x:12,y:77,d:0},{x:86,y:80,d:.7},{x:88,y:18,d:1.3},{x:15,y:24,d:2}].map((burst,i)=>(
+        {[{x:12,y:77,d:0},{x:86,y:80,d:.7}].map((burst,i)=>(
           <div key={i} className="absolute" style={{left:burst.x+'%',top:burst.y+'%'}}>
-            {Array.from({length:18},(_,j)=>(
-              <span key={j} className="tiger-firework-ray absolute" style={{'--angle':(j*20)+'deg','--distance':(55+(j%4)*18)+'px',animationDelay:burst.d+'s'} as CSSProperties}/>
+            {Array.from({length:8},(_,j)=>(
+              <span key={j} className="tiger-firework-ray absolute" style={{'--angle':(j*45)+'deg','--distance':(55+(j%4)*18)+'px',animationDelay:burst.d+'s'} as CSSProperties}/>
             ))}
           </div>
         ))}
-        {Array.from({length:12},(_,i)=>(
+        {Array.from({length:5},(_,i)=>(
           <span key={i} className="tiger-win-petal absolute" style={{left:((i*67)%100)+'%',animationDelay:-(i%7)*.5+'s',animationDuration:(3+(i%4)*.45)+'s'}}/>
         ))}
       </div>
       <style>{`
         @keyframes tigerFireworkRay{0%,12%{opacity:0;transform:rotate(var(--angle)) translateX(0) scaleX(.1)}25%{opacity:1}65%{opacity:.8;transform:rotate(var(--angle)) translateX(var(--distance)) scaleX(.8)}100%{opacity:0;transform:rotate(var(--angle)) translateX(var(--distance)) scaleX(.05)}}
-        .tiger-firework-ray{width:26px;height:3px;border-radius:100%;background:linear-gradient(90deg,transparent,#ffbc39,#fffbd4);box-shadow:0 0 10px #ffb13c;transform-origin:left center;animation:tigerFireworkRay 2.8s ease-out infinite}
+        .tiger-firework-ray{width:26px;height:3px;border-radius:100%;background:linear-gradient(90deg,transparent,#ffbc39,#fffbd4);transform-origin:left center;animation:tigerFireworkRay 2.8s ease-out infinite}
         @keyframes tigerPetalFall{0%{transform:translate3d(0,-70px,0) rotate(0deg);opacity:0}12%{opacity:.9}90%{opacity:.8}100%{transform:translate3d(80px,1530px,0) rotate(490deg);opacity:0}}
         .tiger-win-petal{top:0;width:24px;height:36px;border-radius:85% 10% 85% 15%;background:linear-gradient(140deg,#ffb4dd,#ff4b98);animation:tigerPetalFall linear infinite}
-        .tiger-golden-burst{background:radial-gradient(ellipse at 50% 48%,rgba(255,247,175,.65),rgba(255,184,35,.3) 35%,transparent 72%);animation:tigerGoldenBurst 1.5s ease-out both}
-        @keyframes tigerGoldenBurst{0%{opacity:.15;transform:scale(.7)}35%{opacity:1;transform:scale(1)}100%{opacity:.35;transform:scale(1.12)}}
-        .tiger-golden-amount{animation:tigerAmountGlow 2s ease-in-out infinite}
-        @keyframes tigerAmountGlow{0%,100%{filter:drop-shadow(0 0 5px #ffb52a)}50%{filter:drop-shadow(0 0 18px #ffe36b) brightness(1.12)}}
-        @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-golden-burst,.tiger-respect-motion .tiger-golden-amount{animation:none}}
-        @keyframes tigerGlowPulse{0%,100%{opacity:.65}50%{opacity:1}}
-        .tiger-celebration-glow{animation:tigerGlowPulse 1.7s ease-in-out infinite}
-        @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-win-petal,.tiger-respect-motion .tiger-firework-ray{display:none}.tiger-respect-motion .tiger-celebration-glow{animation:none}}
+        @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-win-petal,.tiger-respect-motion .tiger-firework-ray{display:none}}
       `}</style>
       {/* Falling gold coin shower */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -276,7 +265,7 @@ export function WinCelebration({
             width={s.size}
             height={s.size}
             viewBox="0 0 24 24"
-            className="animate-sparkle-pop absolute drop-shadow-[0_0_8px_rgba(255,235,140,0.95)]"
+            className="animate-sparkle-pop absolute"
             style={
               {
                 left: s.left,
