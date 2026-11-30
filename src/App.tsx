@@ -110,6 +110,8 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   const [winCrush, setWinCrush] = useState(false);
 
   const [lastWin, setLastWin] = useState(0);
+  // Mobile displays the last successful demo win, not a credit for the current spin.
+  const [lastSuccessfulWin, setLastSuccessfulWin] = useState(0);
   const [evaluation, setEvaluation] = useState<SpinEvaluation | null>(null);
   const [showWinVisuals, setShowWinVisuals] = useState(false);
   const [celebration, setCelebration] = useState<{
@@ -354,6 +356,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
         const credited = Math.round((balanceRef.current + res.totalWin) * 100) / 100;
         setBalance(credited);
         setLastWin(res.totalWin);
+        setLastSuccessfulWin(res.totalWin);
         setShowWinVisuals(true);
 
         soundEngine.playWin(res.multiplier, res.isFullScreen);
@@ -389,7 +392,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           scheduleNextAutoSpin(turboRef.current ? 460 : 880);
         }
       } else {
-        updateBanner(DEFAULT_BANNER_TEXT, false);
+        updateBanner(mobileLayout ? 'NO WIN THIS ROUND' : DEFAULT_BANNER_TEXT, false);
         if (autoSpinRef.current) {
           scheduleNextAutoSpin(turboRef.current ? 260 : 540);
         }
@@ -582,6 +585,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
     bonusRef.current = { remaining: 0, collected: 0 };
     setBonus(bonusRef.current);
     setLastWin(0);
+    setLastSuccessfulWin(0);
     setShowWinVisuals(false);
     updateBanner(`Demo balance reset to ${formatINR(DEFAULT_BALANCE)}`);
   }, [updateBanner]);
@@ -720,7 +724,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
         {/* Uploaded wallet and gold ingot decorations */}
         <img src="/assets/icons/mega%20win/wallet.png.svg" alt="" className="pointer-events-none absolute object-contain" style={{left: 38, top: 1023, width: 48, height: 48}} />
         {!mobileLayout && (
-          <img src="/assets/icons/Tiger%20Spin%20Icons/gold_ingot.png.svg" alt="" className="pointer-events-none absolute object-contain" style={{left: 488, top: 1023, width: 48, height: 48}} />
+          <img src="/assets/icons/Tiger%20Spin%20Icons/gold_ingot.png.svg" alt="" className="tiger-desktop-win-decoration pointer-events-none absolute object-contain" style={{left: 488, top: 1023, width: 48, height: 48}} />
         )}
         {/* Credits, Bet, Win Readouts */}
         <div
@@ -738,13 +742,14 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           {formatINR(bet)}
         </div>
         <div
-          aria-label={`Last win ${formatINR(lastWin)}`}
+          aria-label={`${mobileLayout ? 'Last successful win' : 'Last win'} ${formatINR(mobileLayout ? lastSuccessfulWin : lastWin)}`}
+          title={mobileLayout ? 'Last successful demo win' : undefined}
           className={`tiger-money-text pointer-events-none absolute text-center text-[22px] font-extrabold leading-none transition-transform duration-200 ${
             showWinVisuals && lastWin > 0 ? 'scale-105 text-[#fff7b2]' : ''
           }`}
           style={{ top: 1080, left: 487, width: 176 }}
         >
-          {formatINR(mobileLayout ? lastWin : animatedWin)}
+          {formatINR(mobileLayout ? lastSuccessfulWin : animatedWin)}
         </div>
 
         {/* Demo Credits Footer */}

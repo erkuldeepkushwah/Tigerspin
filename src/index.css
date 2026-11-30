@@ -304,3 +304,8 @@
   .tiger-respect-motion .tiger-crush-symbol { animation: none; }
   .tiger-respect-motion .tiger-shards { display: none; }
 }
+
+/* Never display the extra gold decoration beside the mobile win readout. */
+@media (max-width: 767px), (pointer: coarse) and (max-width: 1024px) {
+  .tiger-desktop-win-decoration { display: none !important; }
+}
