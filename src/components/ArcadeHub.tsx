@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowDownToLine, ArrowUpToLine, ChevronRight, CircleHelp, Gift, Globe, Headphones, Home, Info, Plus, RefreshCw, Share2, User, Wallet, Copy, Coins, Trophy, History } from 'lucide-react';
 import App from '../App';
 import { ASSETS, DEFAULT_BALANCE } from '../game/constants';
@@ -49,12 +49,46 @@ const loadingArt: Record<string,{file:string|null;color:string}> = {
  'olympian-temple':{file:'zeus.png',color:'#48aaff'},
 };
 const loadingDuration = 4000;
-function GameLoading({game,onDone}:{game:GameLaunch;onDone:()=>void}){
+type PreparedArt = {src:string;ratio:number;image:HTMLImageElement};
+type PreparedLaunch = GameLaunch & {art:PreparedArt};
+const readyLoadingArt = new Map<string,PreparedArt>();
+const loadingRequests = new Map<string,Promise<PreparedArt>>();
+const loadingImages = new Map<string,HTMLImageElement>();
+function prepareLoadingArt(slug:string, urgent=false):Promise<PreparedArt>{
+ const ready=readyLoadingArt.get(slug);
+ if(ready)return Promise.resolve(ready);
+ const existing=loadingRequests.get(slug);
+ if(existing){if(urgent){const image=loadingImages.get(slug);if(image)image.fetchPriority='high';}return existing;}
+ const original=loadingArt[slug]?.file;
+ const candidates=['/game-loading/'+slug+'.webp',...(original?['/assets/icons/game%20loding/'+original]:[]),'/assets/icons/game%20logo/'+slug+'.png'];
+ const request=(async()=>{
+  for(const src of candidates){
+   const image=new Image();
+   image.fetchPriority=urgent?'high':'low';
+   image.decoding='async';
+   loadingImages.set(slug,image);
+   try{
+    await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error('Artwork unavailable'));image.src=src;});
+    if(typeof image.decode==='function')await image.decode();
+    if(!image.naturalWidth||!image.naturalHeight)continue;
+    const result={src,ratio:image.naturalWidth/image.naturalHeight,image};
+    readyLoadingArt.set(slug,result);
+    return result;
+   }catch{/* Try the next existing artwork. */}
+  }
+  throw new Error('Loading artwork unavailable');
+ })();
+ loadingRequests.set(slug,request);
+ const cleanup=()=>{loadingRequests.delete(slug);loadingImages.delete(slug);};
+ void request.then(cleanup,cleanup);
+ return request;
+}
+function GameLoading({game,onDone}:{game:PreparedLaunch;onDone:()=>void}){
  const art=loadingArt[game.slug];
  const logo='/assets/icons/game%20logo/'+game.slug+'.png';
- const [src,setSrc]=useState('/game-loading/'+game.slug+'.webp');
+ const [src,setSrc]=useState(game.art.src);
  const [progress,setProgress]=useState(0);
- const [artRatio,setArtRatio]=useState(9/16);
+ const [artRatio,setArtRatio]=useState(game.art.ratio);
  useEffect(()=>{
   let frame=0;
   const started=performance.now();
@@ -80,7 +114,7 @@ function GameLoading({game,onDone}:{game:GameLaunch;onDone:()=>void}){
    .ah-loading-note{font-size:11px;color:#e4e4e4}
   `}</style>
   <div className="ah-loading-visual" style={{width:'min(100%, calc((100dvh - 80px - env(safe-area-inset-bottom, 0px)) * '+artRatio+'))'}}>
-  <img className="ah-loading-image" src={src} alt={game.name+' loading artwork'} onLoad={e=>{const {naturalWidth,naturalHeight}=e.currentTarget;if(naturalWidth&&naturalHeight)setArtRatio(naturalWidth/naturalHeight);}} onError={()=>{if(src!==logo)setSrc(logo);}}/>
+  <img className="ah-loading-image" src={src} loading="eager" decoding="sync" fetchPriority="high" alt={game.name+' loading artwork'} onLoad={e=>{const {naturalWidth,naturalHeight}=e.currentTarget;if(naturalWidth&&naturalHeight)setArtRatio(naturalWidth/naturalHeight);}} onError={()=>{if(src!==logo)setSrc(logo);}}/>
   <div className="ah-loading-bottom"><div className="ah-loading-track" role="progressbar" aria-label={'Opening '+game.name+' demo'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(progress)}><div className="ah-loading-fill" style={{background:art?.color||'#f2b830',boxShadow:'0 0 10px '+(art?.color||'#f2b830'),transform:'scaleX('+progress/100+')'}}/></div><p className="ah-loading-caption">Loading… {Math.floor(progress)}%</p><p className="ah-loading-note">Opening Tiger Spin demo · No real money</p></div>
   </div>
  </div></div>;
@@ -111,7 +145,10 @@ function LobbyGames({onPlay}:{onPlay:(game:GameLaunch)=>void}){
 
 export default function ArcadeHub(){
  const [page,setPage]=useState<Page>('home');
- const [launch,setLaunch]=useState<GameLaunch|null>(null);
+ const [launch,setLaunch]=useState<PreparedLaunch|null>(null);
+ const [preparing,setPreparing]=useState<string|null>(null);
+ const launchTicket=useRef(0);
+ const pendingLaunch=useRef(false);
  const [trail,setTrail]=useState<Page[]>([]);
  const [data,setData]=useState(load);
  const [balance,setBalance]=useState(()=>loadPersistedState().balance);
@@ -120,10 +157,30 @@ export default function ArcadeHub(){
  const [faqOpen,setFaqOpen]=useState<number|null>(null);
  const update=useCallback((fn:(d:Data)=>Data)=>setData(old=>{const next=fn(old);save(next);return next;}),[]);
  const onPracticeComplete=useCallback(()=>update(d=>({...d,practice:d.practice+1})),[update]);
- const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
+ useEffect(()=>{
+  if(page!=='home')return;
+  for(const group of gameGroups)for(const [,slug] of group.games)void prepareLoadingArt(slug).catch(()=>{});
+ },[page]);
+ useEffect(()=>()=>{launchTicket.current++;pendingLaunch.current=false;},[]);
+ const cancelPreparation=()=>{launchTicket.current++;pendingLaunch.current=false;setPreparing(null);};
+ const startLaunch=(game:GameLaunch)=>{
+  if(pendingLaunch.current)return;
+  const ready=readyLoadingArt.get(game.slug);
+  if(ready){setMessage('');setLaunch({...game,art:ready});return;}
+  const ticket=++launchTicket.current;
+  pendingLaunch.current=true;setPreparing(game.name);setMessage('');
+  void prepareLoadingArt(game.slug,true).then(art=>{
+   if(ticket!==launchTicket.current)return;
+   pendingLaunch.current=false;setPreparing(null);setLaunch({...game,art});
+  },()=>{
+   if(ticket!==launchTicket.current)return;
+   pendingLaunch.current=false;setPreparing(null);setMessage('Game artwork could not load. Please try again.');
+  });
+ };
+ const navigate=(next:Page)=>{cancelPreparation();setTrail(t=>[...t,page]);setMessage('');setPage(next);};
  const finishLaunch=useCallback(()=>{setLaunch(null);setTrail(t=>[...t,'home']);setMessage('');setPage('game');},[]);
- const tab=(next:Page)=>{setTrail([]);setMessage('');setPage(next);};
- const back=()=>{setMessage('');setPage(trail.at(-1)||'home');setTrail(t=>t.slice(0,-1));};
+ const tab=(next:Page)=>{cancelPreparation();setTrail([]);setMessage('');setPage(next);};
+ const back=()=>{cancelPreparation();setMessage('');setPage(trail.at(-1)||'home');setTrail(t=>t.slice(0,-1));};
  const exitGame=()=>{setBalance(loadPersistedState().balance);back();};
  const claimDaily=()=>{const date=today();update(d=>{if(d.days.includes(date)||d.days.length>=daily.length)return d;const value=daily[d.days.length];return {...d,days:[...d.days,date],points:d.points+value,history:[{date,label:'Daily demo points',amount:value},...d.history]};});};
  const addCredits=()=>{const current=loadPersistedState();const next={...current,balance:current.balance+500};savePersistedState(next);setBalance(next.balance);update(d=>({...d,history:[{date:today(),label:'Free demo credits',amount:500},...d.history]}));setMessage('500 free practice credits added.');};
@@ -142,7 +199,7 @@ export default function ArcadeHub(){
  {page==='home'?<header className="ah-profiletop"><span className="ah-avatar"><img src={ASSETS.topTiger} alt=""/></span><div><b>Tiger Player</b><small>Practice account</small></div><button className="ah-balance" onClick={()=>navigate('deposit')}><Coins size={18}/>{fmt(balance)}<Plus size={20}/></button></header>:<header className="ah-header">{page!=='promotion'&&page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1>{page==='withdraw'&&<button aria-label="History" onClick={()=>navigate('history')}><History/></button>}</header>}
  <div className="ah-notice">DEMO ONLY · No real money, deposits or cash withdrawals</div>
  <main className="ah-content" key={page}>
- {page==='home'&&<LobbyGames onPlay={setLaunch}/>}
+ {page==='home'&&<><LobbyGames onPlay={startLaunch}/>{preparing&&<div role="status" style={{position:'fixed',bottom:'max(76px, calc(env(safe-area-inset-bottom) + 76px))',left:'50%',transform:'translateX(-50%)',background:'#3d140d',border:'1px solid #d5a34f',borderRadius:10,padding:'9px 14px',color:'#fff4d7',whiteSpace:'nowrap',fontSize:13,zIndex:10}}>Preparing {preparing}…</div>}</>}
  {page==='promotion'&&promotions.map(p=><Banner key={p.page} title={p.title} desc={p.desc} icon={p.icon} action={()=>navigate(p.page)}/>)}
  {page==='daily'&&<><Banner title="DAILY BONUS" desc="Optional daily check-in for virtual points" icon={<Coins/>}/><div className="ah-days">{daily.map((value,i)=>{const claimed=i<data.days.length;const available=i===data.days.length&&!data.days.includes(today());return <section className="ah-panel ah-day" key={i}><h3>DAY {i+1}</h3><Coins size={36}/><b>{value} pts</b><button className="ah-primary" disabled={!available} onClick={claimDaily}>{claimed?'Claimed':available?'CHECK IN':'Unavailable'}</button></section>;})}</div><p className="ah-muted">Missed days do not reset your progress. Points have no cash value.</p></>}
  {page==='novice'&&<><Banner title="NOVICE TASK" desc="Learn how the demo works · 500 virtual points" icon={<Trophy/>}/><section className="ah-panel"><h3>Tiger Spin tutorial</h3><p>Read the practice-mode guide.</p><p className="ah-muted">Outcomes are scripted for demonstration; credits cannot be cashed out.</p><button className="ah-primary" disabled={data.tutorial} onClick={()=>update(d=>({...d,tutorial:true}))}>{data.tutorial?'Completed':'Mark guide read'}</button></section><section className="ah-panel"><h3>Try one practice round</h3><progress value={Math.min(1,data.practice)} max={1}/><p>{Math.min(1,data.practice)}/1 complete</p><button className="ah-primary" onClick={()=>navigate('game')}>GO</button></section><button className="ah-primary ah-wide" disabled={data.claimed||!data.tutorial||data.practice<1} onClick={claimNovice}>{data.claimed?'Received':'Receive 500 demo points'}</button></>}
