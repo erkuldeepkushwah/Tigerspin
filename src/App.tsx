@@ -29,6 +29,7 @@ import {
   savePersistedState,
   type SpinEvaluation,
 } from './game/engine';
+import './cascade.css';
 
 function useAnimatedValue(target: number, durationMs = 420, fullEffects = true): number {
   const [displayed, setDisplayed] = useState(target);
@@ -162,25 +163,19 @@ export default function App({ onLobby, onPracticeComplete }: { onLobby?: () => v
     });
   }, [balance, betIndex, soundEnabled, turbo, hapticsEnabled]);
 
-  // Preload all cabinet, celebration, and symbol WebP images once
+  // Warm up upcoming symbols and celebrations behind the visible cabinet artwork.
   useEffect(() => {
     const urls = [
-      ASSETS.board,
-      ASSETS.topBackground,
-      ASSETS.topTiger,
-      '/assets/icons/back_icon.png',
-      '/assets/icons/settings_icon.png',
-      ASSETS.mega,
-      ASSETS.super,
+      ...SYMBOLS.map((symbol) => symbol.image),
       '/assets/tiger/golden-win-background.png',
       '/assets/tiger/golden-bull.png',
       '/assets/tiger/dancing-tiger.png',
       '/assets/tiger/dancing-tiger2.png',
       '/assets/icons/super-mega-win-assets/gold-coin.svg',
-      ...SYMBOLS.map((s) => s.image),
     ];
     urls.forEach((url) => {
       const img = new Image();
+      img.fetchPriority = 'low';
       img.src = url;
     });
   }, []);
@@ -615,6 +610,7 @@ export default function App({ onLobby, onPracticeComplete }: { onLobby?: () => v
           src={ASSETS.board}
           alt="Tiger Spins Arcade Cabinet"
           draggable={false}
+          fetchPriority="high"
           className="pointer-events-none absolute inset-0 h-full w-full select-none"
         />
 

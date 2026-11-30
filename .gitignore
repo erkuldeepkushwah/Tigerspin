@@ -11,5 +11,6 @@ coverage/
 public/assets/**/*.png.svg
 public/assets/**/*.webp.svg
 
-# Generated compressed game loading artwork
+# Generated WebP artwork
 public/game-loading/
+public/arcade-art/
