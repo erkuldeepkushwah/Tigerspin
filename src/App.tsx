@@ -124,6 +124,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   const [pressedButton, setPressedButton] = useState<string | null>(null);
   const [pullOffset, setPullOffset] = useState(0);
   const [scale, setScale] = useState(1);
+  const [mobileLayout, setMobileLayout] = useState(() => window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1024px)').matches);
 
   const bet = BETS[betIndex];
   const animatedBalance = useAnimatedValue(balance, 440, fullEffects);
@@ -189,6 +190,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
       const vv = window.visualViewport;
       const vw = vv ? vv.width : window.innerWidth;
       const vh = vv ? vv.height : window.innerHeight;
+      setMobileLayout(window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1024px)').matches);
       const isMobilePortrait = vw < 768 && vh > vw;
       const nextScale = isMobilePortrait
         ? vw / BOARD_WIDTH
@@ -363,7 +365,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           celebrationTimerRef.current = window.setTimeout(() => {
             celebrationTimerRef.current = null;
             setCelebration({ tier, amount });
-          }, 400);
+          }, mobileLayout ? 400 : 1600);
           // Auto-spin will resume cleanly when celebration dismisses
           return;
         }
@@ -378,7 +380,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
         }
       }
     },
-    [scheduleNextAutoSpin, updateBanner, onPracticeComplete],
+    [scheduleNextAutoSpin, updateBanner, onPracticeComplete, mobileLayout],
   );
 
   const handleDismissCelebration = useCallback(() => {
@@ -913,6 +915,8 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           gameSlug={gameSlug}
           tier={celebration?.tier ?? null}
           amount={celebration?.amount ?? 0}
+          mobileLayout={mobileLayout}
+          autoSpinActive={autoSpin}
           fullEffects={fullEffects}
           onDismiss={handleDismissCelebration}
         />
