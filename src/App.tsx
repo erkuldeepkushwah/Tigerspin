@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CabinetCharacter } from './components/CabinetCharacter';
 import { GameModal, type ModalType } from './components/GameModal';
 import { PaylineOverlay } from './components/PaylineOverlay';
 import { ReelColumn } from './components/ReelColumn';
@@ -77,7 +78,13 @@ function useAnimatedValue(target: number, durationMs = 420, fullEffects = true):
   return displayed;
 }
 
-export default function App({ onLobby, onPracticeComplete }: { onLobby?: () => void; onPracticeComplete?: () => void } = {}) {
+interface AppProps {
+  gameSlug?: string;
+  onLobby?: () => void;
+  onPracticeComplete?: () => void;
+}
+
+export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeComplete }: AppProps = {}) {
   const [persisted] = useState(() => loadPersistedState());
 
   const [balance, setBalance] = useState(persisted.balance);
@@ -578,6 +585,7 @@ export default function App({ onLobby, onPracticeComplete }: { onLobby?: () => v
   const hitCells = evaluation?.hitCells ?? new Set<string>();
   const winningLines = evaluation?.winningLines ?? [];
   const isFullScreen = evaluation?.isFullScreen ?? false;
+  const characterMood = evaluation ? (evaluation.totalWin > 0 ? 'win' : 'lose') : 'idle';
 
   return (
     <main
@@ -614,10 +622,9 @@ export default function App({ onLobby, onPracticeComplete }: { onLobby?: () => v
           className="pointer-events-none absolute inset-0 h-full w-full select-none"
         />
 
-        {/* Uploaded top scenery and independently animated tiger. */}
         <div aria-hidden="true" className="tiger-top-scene pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{height: REEL_TOP}}>
           <img src={ASSETS.topBackground} alt="" draggable={false} className="tiger-top-background absolute inset-0 h-full w-full object-cover" />
-          <img src={ASSETS.topTiger} alt="" draggable={false} className={`tiger-top-character absolute object-contain ${winCrush || celebration ? 'tiger-top-character-winning' : ''}`} />
+          <CabinetCharacter gameSlug={gameSlug} mood={characterMood} fullEffects={fullEffects} />
         </div>
 
         {/* Cover baked-in symbols and control artwork; only live SVG icons are visible. */}

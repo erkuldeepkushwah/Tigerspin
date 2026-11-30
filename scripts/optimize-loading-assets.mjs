@@ -54,7 +54,6 @@ export async function generateArcadeAssets() {
   }
   await Promise.all([
     writeArcadeArt('top tiger.png', 'avatar.webp', 144),
-    writeArcadeArt('top tiger.png', 'top-tiger.webp', 1000, 84),
     writeArcadeArt('top tiger baground.png', 'top-background.webp', 1350, 84),
   ]);
 }

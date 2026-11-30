@@ -1,6 +1,10 @@
+import { WIN_CHEER_SOUND } from './characters';
+
 class ArcadeSoundEngine {
   private ctx: AudioContext | null = null;
   private enabled = true;
+  private cheerBuffer: Promise<AudioBuffer | null> | undefined;
+  private spinNumber = 0;
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
@@ -24,6 +28,37 @@ class ArcadeSoundEngine {
 
   unlock(): void {
     this.ensureContext();
+  }
+
+  private loadWinCheer(context: AudioContext): Promise<AudioBuffer | null> {
+    this.cheerBuffer ??= fetch(WIN_CHEER_SOUND)
+      .then((response) => {
+        if (!response.ok) throw new Error('Could not load the win cheer');
+        return response.arrayBuffer();
+      })
+      .then((audio) => context.decodeAudioData(audio))
+      .catch(() => {
+        this.cheerBuffer = undefined;
+        return null;
+      });
+    return this.cheerBuffer;
+  }
+
+  private playWinCheer(): void {
+    const context = this.ensureContext();
+    if (!context) return;
+
+    const spinNumber = this.spinNumber;
+    void this.loadWinCheer(context).then((buffer) => {
+      if (!buffer || !this.enabled || context.state !== 'running' || spinNumber !== this.spinNumber) return;
+
+      const cheer = context.createBufferSource();
+      const volume = context.createGain();
+      cheer.buffer = buffer;
+      volume.gain.value = 0.5;
+      cheer.connect(volume).connect(context.destination);
+      cheer.start();
+    });
   }
 
   private tone(
@@ -72,6 +107,9 @@ class ArcadeSoundEngine {
   }
 
   playSpinStart(turbo: boolean): void {
+    this.spinNumber += 1;
+    const context = this.ensureContext();
+    if (context) void this.loadWinCheer(context);
     this.tone(210, 0.08, 'triangle', 0.075, 0, 390);
     this.tone(turbo ? 460 : 330, 0.11, 'sine', 0.045, 0.03, turbo ? 680 : 490);
   }
@@ -91,6 +129,7 @@ class ArcadeSoundEngine {
   }
 
   playWin(multiplier: number, isFullScreen: boolean): void {
+    this.playWinCheer();
     if (isFullScreen || multiplier >= 12) {
       // Super Win / Full Screen pentatonic fanfare + coin cascade
       const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];

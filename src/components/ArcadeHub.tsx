@@ -124,13 +124,13 @@ export default function ArcadeHub(){
  const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
  const startLaunch = async (game: GameLaunch) => {
   if (launch) return;
+  setLaunch(game);
   if (Game) {
    navigate('game');
    return;
   }
 
   setMessage('');
-  setLaunch(game);
   const board = new Image();
   board.fetchPriority = 'high';
   board.src = ASSETS.board;
@@ -143,14 +143,13 @@ export default function ArcadeHub(){
    setGame(() => Cabinet);
    navigate('game');
   } catch {
-   setMessage('The game could not open. Reload the arcade to try again.');
-  } finally {
    setLaunch(null);
+   setMessage('The game could not open. Reload the arcade to try again.');
   }
  };
  const tab=(next:Page)=>{setTrail([]);setMessage('');setPage(next);};
  const back=()=>{setMessage('');setPage(trail.at(-1)||'home');setTrail(t=>t.slice(0,-1));};
- const exitGame=()=>{setBalance(loadPersistedState().balance);back();};
+ const exitGame=()=>{setLaunch(null);setBalance(loadPersistedState().balance);back();};
  const claimDaily=()=>{const date=today();update(d=>{if(d.days.includes(date)||d.days.length>=daily.length)return d;const value=daily[d.days.length];return {...d,days:[...d.days,date],points:d.points+value,history:[{date,label:'Daily demo points',amount:value},...d.history]};});};
  const addCredits=()=>{const current=loadPersistedState();const next={...current,balance:current.balance+500};savePersistedState(next);setBalance(next.balance);update(d=>({...d,history:[{date:today(),label:'Free demo credits',amount:500},...d.history]}));setMessage('500 free practice credits added.');};
  const resetCredits=()=>{const current=loadPersistedState();savePersistedState({...current,balance:DEFAULT_BALANCE});setBalance(DEFAULT_BALANCE);setMessage('Practice balance reset.');};
@@ -158,8 +157,8 @@ export default function ArcadeHub(){
  const copy=async()=>{try{await navigator.clipboard.writeText(link);setMessage('Arcade link copied.');}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin demo arcade',url:link});}else await copy();}catch{/* cancelled */}};
  const claimNovice=()=>update(d=>{if(d.claimed||!d.tutorial||d.practice<1)return d;return {...d,claimed:true,points:d.points+500,history:[{date:today(),label:'Tutorial demo points',amount:500},...d.history]};});
- if(launch)return <GameOpening game={launch}/>;
- if(page==='game' && Game)return <Game onLobby={exitGame} onPracticeComplete={onPracticeComplete}/>;
+ if(launch && !Game)return <GameOpening game={launch}/>;
+ if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} onPracticeComplete={onPracticeComplete}/>;
  const nav=[{page:'home' as const,label:'Arcade',icon:Home},{page:'promotion' as const,label:'Promotion',icon:Gift},{page:'withdraw' as const,label:'Withdrawals',icon:Wallet},{page:'support' as const,label:'Support',icon:Headphones},{page:'profile' as const,label:'Information',icon:User}];
  const primary=nav.some(n=>n.page===page);
  const promotions=[{page:'invite' as const,title:'INVITE FRIENDS',desc:'Share the free demo arcade',icon:<Share2/>},{page:'novice' as const,title:'NOVICE REWARD',desc:'Complete the practice tutorial · 500 demo points',icon:<Trophy/>},{page:'daily' as const,title:'DAILY BONUS',desc:'Optional check-in · virtual points only',icon:<Coins/>}];
