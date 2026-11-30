@@ -33,6 +33,12 @@ const gameGroups = [
 ] as const;
 type GameLaunch = {name:string;slug:string};
 type Cabinet = (typeof import('../App'))['default'];
+const MOBILE_LOADING_MS = 4000;
+const loadingColors: Record<string, string> = {
+ 'fortune-tiger':'#ffb733', 'fortune-ox':'#ff6645', 'fortune-rabbit':'#e875f0',
+ 'lucky-piggy':'#ff85b4', 'fortune-mouse':'#ffde66', 'ganesha-fortune':'#e5a8ff',
+ 'hip-hoppanda':'#55dcad', 'spaceman':'#59d3ff', 'olympian-temple':'#77a7ff',
+};
 
 const tigerGame: GameLaunch = { name: 'Tiger Spin', slug: 'fortune-tiger' };
 const avatar = '/arcade-art/avatar.webp';
@@ -41,10 +47,10 @@ function gameIcon(slug: string) {
  return `/arcade-art/${slug}.webp`;
 }
 
-function GameOpening({ game }: { game: GameLaunch }) {
+function GameOpening({ game, mobile }: { game: GameLaunch; mobile: boolean }) {
  const [splashReady, setSplashReady] = useState(false);
  return (
-  <div className="ah-opening" role="status">
+  <div className={`ah-opening${mobile ? ' ah-opening-mobile' : ''}`} role="status">
    <div className="ah-opening-art">
     {!splashReady && <img className="ah-opening-icon" src={gameIcon(game.slug)} alt="" />}
     <img
@@ -53,10 +59,13 @@ function GameOpening({ game }: { game: GameLaunch }) {
      alt=""
      hidden={!splashReady}
      decoding="async"
-     fetchPriority="low"
+     fetchPriority={mobile ? 'high' : 'low'}
      onLoad={() => setSplashReady(true)}
     />
    </div>
+   {mobile && <div className="ah-opening-track" aria-hidden="true">
+    <span className="ah-opening-fill" style={{backgroundColor: loadingColors[game.slug] || '#ffcf57', animationDuration: `${MOBILE_LOADING_MS}ms`}} />
+   </div>}
    <p>Opening {game.name}…</p>
   </div>
  );
@@ -111,7 +120,7 @@ function LobbyGames({ onPlay }: { onPlay: (game: GameLaunch) => void }) {
 
 export default function ArcadeHub(){
  const [page,setPage]=useState<Page>('home');
- const [launch,setLaunch]=useState<GameLaunch|null>(null);
+ const [launch,setLaunch]=useState<(GameLaunch & { mobileLoading: boolean })|null>(null);
  const [Game,setGame]=useState<Cabinet|null>(null);
  const [trail,setTrail]=useState<Page[]>([]);
  const [data,setData]=useState(load);
@@ -124,22 +133,29 @@ export default function ArcadeHub(){
  const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
  const startLaunch = async (game: GameLaunch) => {
   if (launch) return;
-  setLaunch(game);
-  if (Game) {
+  const mobileLoading = window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1024px)').matches;
+  setLaunch({...game, mobileLoading});
+  if (Game && !mobileLoading) {
    navigate('game');
    return;
   }
 
   setMessage('');
-  const board = new Image();
-  board.fetchPriority = 'high';
-  board.src = ASSETS.board;
-
+  const minimumLoading = mobileLoading
+   ? new Promise<void>(resolve => window.setTimeout(resolve, MOBILE_LOADING_MS))
+   : Promise.resolve();
   try {
-   const [{ default: Cabinet }] = await Promise.all([
-    import('../App'),
-    board.decode().catch(() => {}),
-   ]);
+   const loadCabinet = Game ? Promise.resolve(Game) : (async () => {
+    const board = new Image();
+    board.fetchPriority = 'high';
+    board.src = ASSETS.board;
+    const [{ default: Cabinet }] = await Promise.all([
+     import('../App'),
+     board.decode().catch(() => {}),
+    ]);
+    return Cabinet;
+   })();
+   const [Cabinet] = await Promise.all([loadCabinet, minimumLoading]);
    setGame(() => Cabinet);
    navigate('game');
   } catch {
@@ -157,7 +173,7 @@ export default function ArcadeHub(){
  const copy=async()=>{try{await navigator.clipboard.writeText(link);setMessage('Arcade link copied.');}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin demo arcade',url:link});}else await copy();}catch{/* cancelled */}};
  const claimNovice=()=>update(d=>{if(d.claimed||!d.tutorial||d.practice<1)return d;return {...d,claimed:true,points:d.points+500,history:[{date:today(),label:'Tutorial demo points',amount:500},...d.history]};});
- if(launch && !Game)return <GameOpening game={launch}/>;
+ if(launch && page !== 'game')return <GameOpening key={launch.slug} game={launch} mobile={launch.mobileLoading}/>;
  if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} onPracticeComplete={onPracticeComplete}/>;
  const nav=[{page:'home' as const,label:'Arcade',icon:Home},{page:'promotion' as const,label:'Promotion',icon:Gift},{page:'withdraw' as const,label:'Withdrawals',icon:Wallet},{page:'support' as const,label:'Support',icon:Headphones},{page:'profile' as const,label:'Information',icon:User}];
  const primary=nav.some(n=>n.page===page);
