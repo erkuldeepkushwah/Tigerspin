@@ -27,6 +27,41 @@ const faq=[
 function Banner({title,desc,icon,action}:{title:string;desc:string;icon:ReactNode;action?:()=>void}){
  return <button type="button" className="ah-banner" onClick={action} disabled={!action}><span><strong>{title}</strong><small>{desc}</small></span><i>{icon}</i></button>;
 }
+const gameGroups = [
+ {provider:'PG', games:[['Fortune Tiger','fortune-tiger',true],['Fortune Ox','fortune-ox',true],['Fortune Rabbit','fortune-rabbit',true],['Lucky Piggy','lucky-piggy',true],['Candy Burst','candy-burst',true],['Fortune Mouse','fortune-mouse',true],['Ganesha Fortune','ganesha-fortune',false],['Hip HopPanda','hip-hoppanda',false]]},
+ {provider:'JILI', games:[['Fortune Pig','fortune-pig',false]]},
+ {provider:'PP', games:[['Spaceman','spaceman',false]]},
+ {provider:'JDB', games:[['Formosa Bear','formosa-bear',true],['Olympian Temple','olympian-temple',false]]},
+] as const;
+const lobbyCardCSS = `
+.ah-lobby-tabs{position:sticky;top:-12px;z-index:2;display:flex;gap:8px;background:#3d140d;padding:8px 0 10px;margin:0 0 12px;border-bottom:1px solid #a76b32}
+.ah-lobby-tabs button{flex:1;min-width:0;font-size:14px;font-weight:700;color:#ffdc85;border-radius:5px}
+.ah-lobby-tabs button[aria-pressed=true]{border-bottom:3px solid #f2b830;color:#fff4d7}
+.ah-lobby-group{scroll-margin-top:66px;margin-bottom:20px}
+.ah-lobby-group h2{margin:14px 0 10px}
+.ah-lobby-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3.6vw,16px)}
+.ah-lobby-grid .ah-lobby-card{position:relative;aspect-ratio:186/250;min-width:0;min-height:0;display:block;overflow:hidden;border-radius:11px;background:linear-gradient(#650b17,#d08212);border:0;padding:0;text-align:center;color:#fff}
+.ah-lobby-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ah-lobby-label{position:absolute;bottom:0;left:0;right:0;padding:5% 3%;font-size:clamp(11px,3.4vw,18px);line-height:1.22;text-shadow:0 1px 4px #000b;display:flex;flex-direction:column;gap:4px;min-height:26%;justify-content:flex-end}
+.ah-lobby-label small{font-size:.72em}
+.ah-lobby-card:active{transform:scale(.97)}
+.ah-lobby-card.ah-lobby-missing .ah-lobby-label{background:linear-gradient(transparent,#32100ad9)}
+.ah-lobby-demo-label{font-size:11px;line-height:1.4;color:#f6d9a2;margin:0 0 8px}
+`;
+function LobbyCard({name,slug,baked,provider,onPlay}:{name:string;slug:string;baked:boolean;provider:string;onPlay:()=>void}){
+ const [missing,setMissing]=useState(false);
+ return <button type="button" className={'ah-lobby-card'+(missing?' ah-lobby-missing':'')} aria-label={name+' — opens Tiger Spin demo'} onClick={onPlay}>
+ {!missing&&<img src={'/assets/game-logos/'+slug+'.png'} alt="" loading="lazy" onError={()=>setMissing(true)}/>}
+ {(!baked||missing)&&<span className="ah-lobby-label">{name}<small>{provider}</small></span>}
+ </button>;
+}
+function LobbyGames({onPlay}:{onPlay:()=>void}){
+ const [active,setActive]=useState<string>('PG');
+ return <><style>{lobbyCardCSS}</style><div className="ah-lobby-tabs" aria-label="Game categories">{gameGroups.map(group=><button type="button" key={group.provider} aria-pressed={active===group.provider} onClick={()=>{setActive(group.provider);document.getElementById('ah-group-'+group.provider)?.scrollIntoView({block:'start',behavior:'smooth'});}}>{group.provider}</button>)}</div>
+ <p className="ah-lobby-demo-label">All cards launch the same free Tiger Spin demo.</p>
+ {gameGroups.map(group=><section className="ah-lobby-group" key={group.provider} id={'ah-group-'+group.provider}><h2>{group.provider}</h2><div className="ah-lobby-grid">{group.games.map(([name,slug,baked])=><LobbyCard key={slug} name={name} slug={slug} baked={baked} provider={group.provider} onPlay={onPlay}/>)}</div></section>)}</>;
+}
+
 export default function ArcadeHub(){
  const [page,setPage]=useState<Page>('home');
  const [trail,setTrail]=useState<Page[]>([]);
@@ -57,7 +92,7 @@ export default function ArcadeHub(){
  {page==='home'?<header className="ah-profiletop"><span className="ah-avatar"><img src={ASSETS.topTiger} alt=""/></span><div><b>Tiger Player</b><small>Practice account</small></div><button className="ah-balance" onClick={()=>navigate('deposit')}><Coins size={18}/>{fmt(balance)}<Plus size={20}/></button></header>:<header className="ah-header">{page!=='promotion'&&page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1>{page==='withdraw'&&<button aria-label="History" onClick={()=>navigate('history')}><History/></button>}</header>}
  <div className="ah-notice">DEMO ONLY · No real money, deposits or cash withdrawals</div>
  <main className="ah-content" key={page}>
- {page==='home'&&<><div className="ah-provider"><span>TIGER SPIN</span><span>DEMO ARCADE</span></div><Banner title="TIGER SPIN" desc="Explore the practice arcade" icon={<Trophy/>} action={()=>navigate('game')}/><div className="ah-shortcuts">{promotions.map(p=><button key={p.page} onClick={()=>navigate(p.page)}>{p.icon}<span>{p.page==='novice'?'Tutorial':p.page==='daily'?'Daily bonus':'Invite'}</span></button>)}</div><h2>Games</h2><div className="ah-games"><button className="ah-gamecard" onClick={()=>navigate('game')}><img src={ASSETS.topTiger} alt="Tiger Spin"/><strong>Tiger Spin</strong><small>Play free demo</small></button><div className="ah-gamecard ah-unavailable"><span>🐂</span><strong>Fortune Ox</strong><small>Not available</small></div><div className="ah-gamecard ah-unavailable"><span>🐇</span><strong>Fortune Rabbit</strong><small>Not available</small></div></div></>}
+ {page==='home'&&<LobbyGames onPlay={()=>navigate('game')}/>}
  {page==='promotion'&&promotions.map(p=><Banner key={p.page} title={p.title} desc={p.desc} icon={p.icon} action={()=>navigate(p.page)}/>)}
  {page==='daily'&&<><Banner title="DAILY BONUS" desc="Optional daily check-in for virtual points" icon={<Coins/>}/><div className="ah-days">{daily.map((value,i)=>{const claimed=i<data.days.length;const available=i===data.days.length&&!data.days.includes(today());return <section className="ah-panel ah-day" key={i}><h3>DAY {i+1}</h3><Coins size={36}/><b>{value} pts</b><button className="ah-primary" disabled={!available} onClick={claimDaily}>{claimed?'Claimed':available?'CHECK IN':'Unavailable'}</button></section>;})}</div><p className="ah-muted">Missed days do not reset your progress. Points have no cash value.</p></>}
  {page==='novice'&&<><Banner title="NOVICE TASK" desc="Learn how the demo works · 500 virtual points" icon={<Trophy/>}/><section className="ah-panel"><h3>Tiger Spin tutorial</h3><p>Read the practice-mode guide.</p><p className="ah-muted">Outcomes are scripted for demonstration; credits cannot be cashed out.</p><button className="ah-primary" disabled={data.tutorial} onClick={()=>update(d=>({...d,tutorial:true}))}>{data.tutorial?'Completed':'Mark guide read'}</button></section><section className="ah-panel"><h3>Try one practice round</h3><progress value={Math.min(1,data.practice)} max={1}/><p>{Math.min(1,data.practice)}/1 complete</p><button className="ah-primary" onClick={()=>navigate('game')}>GO</button></section><button className="ah-primary ah-wide" disabled={data.claimed||!data.tutorial||data.practice<1} onClick={claimNovice}>{data.claimed?'Received':'Receive 500 demo points'}</button></>}
