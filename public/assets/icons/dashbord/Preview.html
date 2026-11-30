@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiger Spin Character Emotions</title><body style="margin:0;background:#1c120e;padding:clamp(6px,3vw,18px)"><style>
+#tiger-emotions {
+  --bg:#261915;
+  --card:#352522;
+  --border:#6c493b;
+  --gold:#ffdaa5;
+  --text:#fff0df;
+  box-sizing:border-box;
+  max-width:1040px;
+  margin:0 auto;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:16px;
+  color:var(--text);
+  padding:clamp(12px, 3vw, 20px);
+  font:15px/1.45 system-ui, sans-serif;
+}
+#tiger-emotions * { box-sizing:border-box; }
+#tiger-emotions .controls {display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+#tiger-emotions .modes {display:flex;gap:4px;align-items:center;background:#211512;border:1px solid #705244;border-radius:9px;padding:4px}
+#tiger-emotions .modes button,#tiger-emotions .blink-button,#tiger-emotions .get-zip {
+  border:1px solid transparent;
+  border-radius:6px;
+  padding:5px 10px;
+  background:transparent;
+  color:var(--text);
+  font:inherit;
+  font-size:14px;
+  font-weight:625;
+  cursor:pointer;
+  text-decoration:none;
+}
+#tiger-emotions .modes [aria-pressed=true],#tiger-emotions .get-zip {color:#321b11;background:var(--gold)}
+#tiger-emotions .blink-button {border-color:var(--border)}
+#tiger-emotions :is(button,a):focus-visible {outline:2px solid #ffe4b8;outline-offset:3px}
+#tiger-emotions .actions {display:flex;gap:8px;align-items:center}
+#tiger-emotions .gallery {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr));gap:8px}
+#tiger-emotions .card {border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card);min-width:0}
+#tiger-emotions .portrait {position:relative;display:grid;place-items:center;aspect-ratio:1;background:radial-gradient(ellipse at 50% 72%,#6f4a33,#3b251f 58%,#291b16);isolation:isolate;overflow:hidden}
+#tiger-emotions .pose {position:relative;width:94%;height:94%;transition:filter 180ms}
+#tiger-emotions .pose img {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+#tiger-emotions .name {margin:0;padding:6px 3px 8px;font:620 12.5px/1.3 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
+#tiger-emotions .cheer {font-weight:800;color:var(--gold);margin:0;line-height:1.2}
+#tiger-emotions .cheer:not([hidden]) {animation:tiger-cheer 420ms ease-out both}
+#tiger-emotions .pose .closed {opacity:0}
+#tiger-emotions[data-gallery=mini] .pose {transform-origin:50% 89.5%;animation:tiger-emotion-idle 2.82s ease-in-out infinite;animation-delay:var(--phase)}
+#tiger-emotions[data-gallery=mini][data-state=lose] .pose {animation-name:tiger-emotion-lose}
+#tiger-emotions[data-gallery=mini][data-state=win] .pose {animation-name:tiger-emotion-win;animation-duration:1.152s}
+#tiger-emotions[data-gallery=mini] .open {animation:tiger-open 2.816s steps(1,end) infinite;animation-delay:var(--phase)}
+#tiger-emotions[data-gallery=mini] .closed {animation:tiger-closed 2.816s steps(1,end) infinite;animation-delay:var(--phase)}
+#tiger-emotions[data-manual-blink=true] .open {opacity:0;animation:none}
+#tiger-emotions[data-manual-blink=true] .closed {opacity:1;animation:none}
+@keyframes tiger-emotion-idle {0%,100%{transform:rotate(-.55deg)}50%{transform:translateY(-2px) rotate(.55deg)}}
+@keyframes tiger-emotion-lose {0%,100%{transform:translateY(2.5px) rotate(-1.1deg)}50%{transform:translateY(1px) rotate(-2.2deg)}}
+@keyframes tiger-emotion-win {0%,100%{transform:rotate(-3deg)}25%{transform:translateY(-7px) rotate(3deg)}50%{transform:rotate(3deg)}75%{transform:translateY(-6px) rotate(-3deg)}}
+@keyframes tiger-open {0%,64%,69%,100%{opacity:1}65%,68%{opacity:0}}
+@keyframes tiger-closed {0%,64%,69%,100%{opacity:0}65%,68%{opacity:1}}
+@keyframes tiger-cheer {0%{opacity:0;transform:scale(.7)}60%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){
+  #tiger-emotions:not([data-manual-blink=true]) .pose,
+  #tiger-emotions:not([data-manual-blink=true]) .pose img,
+  #tiger-emotions .cheer {animation:none}
+}
+</style><section id="tiger-emotions" data-gallery="full" data-state="idle" aria-label="Tiger Spin character emotions"><div class="controls"><div class="modes" role="group" aria-label="Character emotion"><button type="button" data-mood="idle" aria-pressed="true">Idle</button><button type="button" data-mood="lose" aria-pressed="false">Lose</button><button type="button" data-mood="win" aria-pressed="false">Win</button></div><p class="cheer" role="status" hidden>Hurray!</p><div class="actions"></div></div><div class="gallery"></div><audio preload="none" src="sounds/hooray.mp3"></audio></section><script>(()=>{ const characters = [{"slug":"fortune-tiger","name":"Fortune Tiger","poses":{"idle":{"open":"characters/fortune-tiger/idle.webp"},"lose":{"open":"characters/fortune-tiger/lose.webp"},"win":{"open":"characters/fortune-tiger/win.webp"}}},{"slug":"fortune-ox","name":"Fortune Ox","poses":{"idle":{"open":"characters/fortune-ox/idle.webp"},"lose":{"open":"characters/fortune-ox/lose.webp"},"win":{"open":"characters/fortune-ox/win.webp"}}},{"slug":"fortune-rabbit","name":"Fortune Rabbit","poses":{"idle":{"open":"characters/fortune-rabbit/idle.webp"},"lose":{"open":"characters/fortune-rabbit/lose.webp"},"win":{"open":"characters/fortune-rabbit/win.webp"}}},{"slug":"lucky-piggy","name":"Lucky Piggy","poses":{"idle":{"open":"characters/lucky-piggy/idle.webp"},"lose":{"open":"characters/lucky-piggy/lose.webp"},"win":{"open":"characters/lucky-piggy/win.webp"}}},{"slug":"fortune-mouse","name":"Fortune Mouse","poses":{"idle":{"open":"characters/fortune-mouse/idle.webp"},"lose":{"open":"characters/fortune-mouse/lose.webp"},"win":{"open":"characters/fortune-mouse/win.webp"}}},{"slug":"ganesha-fortune","name":"Ganesha Fortune","poses":{"idle":{"open":"characters/ganesha-fortune/idle.webp"},"lose":{"open":"characters/ganesha-fortune/lose.webp"},"win":{"open":"characters/ganesha-fortune/win.webp"}}},{"slug":"hip-hoppanda","name":"Hip HopPanda","poses":{"idle":{"open":"characters/hip-hoppanda/idle.webp"},"lose":{"open":"characters/hip-hoppanda/lose.webp"},"win":{"open":"characters/hip-hoppanda/win.webp"}}},{"slug":"spaceman","name":"Spaceman","poses":{"idle":{"open":"characters/spaceman/idle.webp"},"lose":{"open":"characters/spaceman/lose.webp"},"win":{"open":"characters/spaceman/win.webp"}}},{"slug":"olympian-temple","name":"Olympian Temple","poses":{"idle":{"open":"characters/olympian-temple/idle.webp"},"lose":{"open":"characters/olympian-temple/lose.webp"},"win":{"open":"characters/olympian-temple/win.webp"}}},{"slug":"candy-burst","name":"Candy Burst","poses":{"idle":{"open":"characters/candy-burst/idle.webp"},"lose":{"open":"characters/candy-burst/lose.webp"},"win":{"open":"characters/candy-burst/win.webp"}}},{"slug":"formosa-bear","name":"Formosa Bear","poses":{"idle":{"open":"characters/formosa-bear/idle.webp"},"lose":{"open":"characters/formosa-bear/lose.webp"},"win":{"open":"characters/formosa-bear/win.webp"}}},{"slug":"fortune-pig","name":"Fortune Pig","poses":{"idle":{"open":"characters/fortune-pig/idle.webp"},"lose":{"open":"characters/fortune-pig/lose.webp"},"win":{"open":"characters/fortune-pig/win.webp"}}}];
+
+(() => {
+  const root = document.getElementById('tiger-emotions');
+  const gallery = root.querySelector('.gallery');
+  const cheer = root.querySelector('.cheer');
+  const sound = root.querySelector('audio');
+  const modes = [...root.querySelectorAll('[data-mood]')];
+  const previewBlink = root.querySelector('.blink-button');
+  let blinkTimer;
+  function card(character, index) {
+    const item = document.createElement('article');
+    item.className = 'card';
+    const portrait = document.createElement('div');
+    portrait.className = 'portrait';
+    const pose = document.createElement('div');
+    pose.className = 'pose';
+    pose.style.setProperty('--phase', '-' + (0.19 * index).toFixed(2) + 's');
+    const open = document.createElement('img');
+    open.className = 'open';
+    open.width = open.height = 256;
+    const blink = previewBlink && document.createElement('img');
+    if (blink) {
+      blink.className = 'closed';
+      blink.width = blink.height = 256;
+      blink.alt = '';
+      pose.append(open, blink);
+    } else {
+      pose.append(open);
+    }
+    const name = document.createElement('h3');
+    name.className = 'name';
+    name.textContent = character.name;
+    portrait.append(pose);
+    item.append(portrait, name);
+    gallery.append(item);
+    return { character, open, blink };
+  }
+  const cards = characters.map(card);
+  function show(mood, withSound = false) {
+    root.dataset.state = mood;
+    for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.mood === mood));
+    for (const { character, open, blink } of cards) {
+      const src = character.poses[mood];
+      open.alt = character.name + ', ' + mood + ' expression';
+      open.src = src.open;
+      if (blink) blink.src = src.blink;
+    }
+    cheer.hidden = mood !== 'win';
+    sound.pause();
+    if (mood === 'win' && withSound) {
+      sound.currentTime = 0;
+      sound.play().catch(() => {});
+    }
+  }
+  for (const button of modes) button.addEventListener('click', () => show(button.dataset.mood, true));
+  if (previewBlink) previewBlink.addEventListener('click', () => {
+    clearTimeout(blinkTimer);
+    root.dataset.manualBlink = 'true';
+    blinkTimer = setTimeout(() => { delete root.dataset.manualBlink; }, 180);
+  });
+  show('idle');
+})();
+})();</script></body></html>
