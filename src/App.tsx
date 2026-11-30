@@ -191,8 +191,11 @@ export default function App({ onLobby, onPracticeComplete }: { onLobby?: () => v
       const vv = window.visualViewport;
       const vw = vv ? vv.width : window.innerWidth;
       const vh = vv ? vv.height : window.innerHeight;
-      const nextScale = Math.min(vw / BOARD_WIDTH, vh / BOARD_HEIGHT);
-      setScale(Math.max(0.2, nextScale));
+      const isMobilePortrait = vw < 768 && vh > vw;
+      const nextScale = isMobilePortrait
+        ? vw / BOARD_WIDTH
+        : Math.min(vw / BOARD_WIDTH, vh / BOARD_HEIGHT);
+      setScale(nextScale);
     };
 
     computeScale();
@@ -583,7 +586,7 @@ export default function App({ onLobby, onPracticeComplete }: { onLobby?: () => v
 
   return (
     <main
-      className={`${fullEffects ? 'tiger-full-effects' : 'tiger-respect-motion'} relative flex h-[100dvh] w-screen items-center justify-center overflow-hidden transition-colors duration-500 ${
+      className={`${fullEffects ? 'tiger-full-effects' : 'tiger-respect-motion'} relative flex h-[100dvh] w-full items-start justify-center overflow-x-hidden overflow-y-auto transition-colors duration-500 ${
         showWinVisuals ? 'tiger-stage-bg-win' : 'tiger-stage-bg'
       }`}
     >
@@ -595,12 +598,16 @@ export default function App({ onLobby, onPracticeComplete }: { onLobby?: () => v
 
       {/* Responsive scaled 674x1462 Tiger Spins Cabinet */}
       <div
-        className="relative shrink-0 overflow-hidden will-change-transform"
+        className="relative my-auto shrink-0 overflow-hidden"
+        style={{ width: BOARD_WIDTH * scale, height: BOARD_HEIGHT * scale }}
+      >
+      <div
+        className="relative overflow-hidden will-change-transform"
         style={{
           width: BOARD_WIDTH,
           height: BOARD_HEIGHT,
           transform: `scale(${scale})`,
-          transformOrigin: 'center center',
+          transformOrigin: 'top left',
         }}
       >
         {/* Exact Cabinet Frame Artwork */}
@@ -908,6 +915,7 @@ export default function App({ onLobby, onPracticeComplete }: { onLobby?: () => v
           fullEffects={fullEffects}
           onDismiss={handleDismissCelebration}
         />
+      </div>
       </div>
 
       {/* Native-scale Mobile-Friendly Modals (Pause, Settings, Paytable, Low Balance) */}
