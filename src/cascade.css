@@ -111,5 +111,5 @@
 /* Character sprites share the same canvas and stay aligned to the reels. */
 .tiger-top-scene { isolation: isolate; }
 .tiger-top-background { object-position: center center; }
-.tiger-top-character { left: 18%; bottom: 0; width: 64%; height: 70%; }
+.tiger-top-character { left: 18%; bottom: -4%; width: 64%; height: 88%; }
 .tiger-top-character img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }

@@ -5,13 +5,15 @@ interface CabinetCharacterProps {
   gameSlug: string;
   mood: CharacterMood;
   fullEffects: boolean;
+  hasSpun: boolean;
 }
 
-export function CabinetCharacter({ gameSlug, mood, fullEffects }: CabinetCharacterProps) {
+export function CabinetCharacter({ gameSlug, mood, fullEffects, hasSpun }: CabinetCharacterProps) {
   const [failedAnimation, setFailedAnimation] = useState<string>();
   const pose = characterPose(gameSlug, mood);
 
   useEffect(() => {
+    if (!hasSpun) return;
     const animate = fullEffects || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     for (const result of ['lose', 'win'] as const) {
       const reaction = characterPose(gameSlug, result);
@@ -19,7 +21,7 @@ export function CabinetCharacter({ gameSlug, mood, fullEffects }: CabinetCharact
       image.fetchPriority = 'low';
       image.src = animate ? reaction.animated : reaction.still;
     }
-  }, [gameSlug, fullEffects]);
+  }, [gameSlug, fullEffects, hasSpun]);
 
   return (
     <picture className="tiger-top-character absolute">

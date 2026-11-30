@@ -344,6 +344,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
         setShowWinVisuals(true);
 
         soundEngine.playWin(res.multiplier, res.isFullScreen);
+        soundEngine.playWinCheer();
         triggerHaptic(
           res.celebrationTier ? [20, 45, 30, 45, 35] : [16, 32, 20],
           hapticsRef.current,
@@ -406,10 +407,11 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [clearAutoTimer, updateBanner]);
 
-  // Cleanup timers on unmount
+  // Cleanup timers and any pending win cheer on unmount.
   useEffect(() => clearAutoTimer, [clearAutoTimer]);
   useEffect(() => () => {
     if (celebrationTimerRef.current !== null) window.clearTimeout(celebrationTimerRef.current);
+    soundEngine.stopWinCheer();
   }, []);
 
   // Bet stepping handlers
@@ -624,7 +626,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
 
         <div aria-hidden="true" className="tiger-top-scene pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{height: REEL_TOP}}>
           <img src={ASSETS.topBackground} alt="" draggable={false} className="tiger-top-background absolute inset-0 h-full w-full object-cover" />
-          <CabinetCharacter gameSlug={gameSlug} mood={characterMood} fullEffects={fullEffects} />
+          <CabinetCharacter gameSlug={gameSlug} mood={characterMood} fullEffects={fullEffects} hasSpun={spinId > 0} />
         </div>
 
         {/* Cover baked-in symbols and control artwork; only live SVG icons are visible. */}

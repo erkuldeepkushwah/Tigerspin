@@ -4,10 +4,12 @@ class ArcadeSoundEngine {
   private ctx: AudioContext | null = null;
   private enabled = true;
   private cheerBuffer: Promise<AudioBuffer | null> | undefined;
+  private activeCheer: AudioBufferSourceNode | undefined;
   private spinNumber = 0;
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
+    if (!enabled) this.stopWinCheer();
   }
 
   private ensureContext(): AudioContext | null {
@@ -44,7 +46,7 @@ class ArcadeSoundEngine {
     return this.cheerBuffer;
   }
 
-  private playWinCheer(): void {
+  playWinCheer(): void {
     const context = this.ensureContext();
     if (!context) return;
 
@@ -52,13 +54,24 @@ class ArcadeSoundEngine {
     void this.loadWinCheer(context).then((buffer) => {
       if (!buffer || !this.enabled || context.state !== 'running' || spinNumber !== this.spinNumber) return;
 
+      this.activeCheer?.stop();
       const cheer = context.createBufferSource();
       const volume = context.createGain();
       cheer.buffer = buffer;
       volume.gain.value = 0.5;
       cheer.connect(volume).connect(context.destination);
+      cheer.onended = () => {
+        if (this.activeCheer === cheer) this.activeCheer = undefined;
+      };
       cheer.start();
+      this.activeCheer = cheer;
     });
+  }
+
+  stopWinCheer(): void {
+    this.spinNumber += 1;
+    this.activeCheer?.stop();
+    this.activeCheer = undefined;
   }
 
   private tone(
@@ -129,7 +142,6 @@ class ArcadeSoundEngine {
   }
 
   playWin(multiplier: number, isFullScreen: boolean): void {
-    this.playWinCheer();
     if (isFullScreen || multiplier >= 12) {
       // Super Win / Full Screen pentatonic fanfare + coin cascade
       const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
