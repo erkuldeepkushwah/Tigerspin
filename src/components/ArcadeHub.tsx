@@ -28,10 +28,9 @@ function Banner({title,desc,icon,action}:{title:string;desc:string;icon:ReactNod
  return <button type="button" className="ah-banner" onClick={action} disabled={!action}><span><strong>{title}</strong><small>{desc}</small></span><i>{icon}</i></button>;
 }
 const gameGroups = [
- {provider:'PG', games:[['Fortune Tiger','fortune-tiger',true],['Fortune Ox','fortune-ox',true],['Fortune Rabbit','fortune-rabbit',true],['Lucky Piggy','lucky-piggy',true],['Candy Burst','candy-burst',true],['Fortune Mouse','fortune-mouse',true],['Ganesha Fortune','ganesha-fortune',false],['Hip HopPanda','hip-hoppanda',false]]},
- {provider:'JILI', games:[['Fortune Pig','fortune-pig',false]]},
+ {provider:'PG', games:[['Fortune Tiger','fortune-tiger',true],['Fortune Ox','fortune-ox',true],['Fortune Rabbit','fortune-rabbit',true],['Lucky Piggy','lucky-piggy',true],['Fortune Mouse','fortune-mouse',true],['Ganesha Fortune','ganesha-fortune',false],['Hip HopPanda','hip-hoppanda',false]]},
  {provider:'PP', games:[['Spaceman','spaceman',false]]},
- {provider:'JDB', games:[['Formosa Bear','formosa-bear',true],['Olympian Temple','olympian-temple',false]]},
+ {provider:'JDB', games:[['Olympian Temple','olympian-temple',false]]},
 ] as const;
 type GameLaunch = {name:string;slug:string};
 const loadingArt: Record<string,{file:string|null;color:string}> = {
@@ -39,13 +38,10 @@ const loadingArt: Record<string,{file:string|null;color:string}> = {
  'fortune-ox':{file:'fortune-ox.png',color:'#ffcf38'},
  'fortune-rabbit':{file:'fortune-rabbit.png',color:'#ff6da9'},
  'lucky-piggy':{file:'lucky-piggy.png',color:'#ad65ff'},
- 'candy-burst':{file:null,color:'#f14cf1'},
  'fortune-mouse':{file:'fortune-mouse.png',color:'#ffe45f'},
  'ganesha-fortune':{file:'ganesha-fortune.png',color:'#f7b86b'},
  'hip-hoppanda':{file:'hip-hoppanda-2.png',color:'#7959ff'},
- 'fortune-pig':{file:null,color:'#ff355c'},
  'spaceman':{file:'spaceman.png',color:'#24dcff'},
- 'formosa-bear':{file:null,color:'#485fff'},
  'olympian-temple':{file:'zeus.png',color:'#48aaff'},
 };
 const loadingDuration = 4000;

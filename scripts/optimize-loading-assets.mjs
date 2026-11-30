@@ -12,13 +12,10 @@ const sources = {
   'fortune-ox': 'fortune-ox.png',
   'fortune-rabbit': 'fortune-rabbit.png',
   'lucky-piggy': 'lucky-piggy.png',
-  'candy-burst': null,
   'fortune-mouse': 'fortune-mouse.png',
   'ganesha-fortune': 'ganesha-fortune.png',
   'hip-hoppanda': 'hip-hoppanda-2.png',
-  'fortune-pig': null,
   'spaceman': 'spaceman.png',
-  'formosa-bear': null,
   'olympian-temple': 'zeus.png',
 };
 async function compress(input) {
