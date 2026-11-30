@@ -28,6 +28,8 @@ interface GameModalProps {
   onToggleHaptics: () => void;
   onRefill: (amount: number) => void;
   onResetBalance: () => void;
+  onLobby?: () => void;
+  lobbyDisabled?: boolean;
 }
 
 const SORTED_PAYTABLE = [...SYMBOLS].sort((a, b) => b.rate - a.rate);
@@ -47,6 +49,8 @@ export function GameModal({
   onToggleHaptics,
   onRefill,
   onResetBalance,
+  onLobby,
+  lobbyDisabled,
 }: GameModalProps) {
   useEffect(() => {
     if (!modal) return;
@@ -116,6 +120,7 @@ export function GameModal({
             >
               Resume Game
             </button>
+            {onLobby && <button type="button" disabled={lobbyDisabled} onClick={onLobby} className="flex min-h-[48px] w-full items-center justify-center rounded-2xl border border-[#e7b964]/45 bg-[#4b170e] px-4 text-sm font-bold disabled:opacity-50">{lobbyDisabled ? 'Finish current round / free spins first' : 'Back to Arcade Lobby'}</button>}
 
             <button
               type="button"

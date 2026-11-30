@@ -76,7 +76,7 @@ function useAnimatedValue(target: number, durationMs = 420, fullEffects = true):
   return displayed;
 }
 
-export default function App() {
+export default function App({ onLobby, onPracticeComplete }: { onLobby?: () => void; onPracticeComplete?: () => void } = {}) {
   const [persisted] = useState(() => loadPersistedState());
 
   const [balance, setBalance] = useState(persisted.balance);
@@ -309,6 +309,7 @@ export default function App() {
       const res = pendingEvalRef.current;
       pendingEvalRef.current = null;
       if (!res) return;
+      onPracticeComplete?.();
 
       const previous = bonusRef.current;
       let next = previous;
@@ -375,7 +376,7 @@ export default function App() {
         }
       }
     },
-    [scheduleNextAutoSpin, updateBanner],
+    [scheduleNextAutoSpin, updateBanner, onPracticeComplete],
   );
 
   const handleDismissCelebration = useCallback(() => {
@@ -944,6 +945,8 @@ export default function App() {
             return next;
           });
         }}
+        onLobby={onLobby}
+        lobbyDisabled={spinning || !!celebration || winCrush || bonus.remaining > 0}
         onRefill={handleRefill}
         onResetBalance={handleResetBalance}
       />

@@ -1,7 +1,6 @@
 import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
+import ArcadeHub from './components/ArcadeHub';
 import './index.css';
-
-createRoot(document.getElementById('root')!).render(<App />);
-
 import './cascade.css';
+
+createRoot(document.getElementById('root')!).render(<ArcadeHub />);
