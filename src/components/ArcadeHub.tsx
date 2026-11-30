@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowDownToLine, ArrowUpToLine, ChevronRight, CircleHelp, Gift, Globe, Headphones, Home, Info, Plus, RefreshCw, Share2, User, Wallet, Copy, Coins, Trophy, History } from 'lucide-react';
 import App from '../App';
 import { ASSETS, DEFAULT_BALANCE } from '../game/constants';
@@ -33,6 +33,55 @@ const gameGroups = [
  {provider:'PP', games:[['Spaceman','spaceman',false]]},
  {provider:'JDB', games:[['Formosa Bear','formosa-bear',true],['Olympian Temple','olympian-temple',false]]},
 ] as const;
+type GameLaunch = {name:string;slug:string};
+const loadingArt: Record<string,{file:string|null;color:string}> = {
+ 'fortune-tiger':{file:'fortune-tiger.png',color:'#ff9d20'},
+ 'fortune-ox':{file:'fortune-ox.png',color:'#ffcf38'},
+ 'fortune-rabbit':{file:'fortune-rabbit.png',color:'#ff6da9'},
+ 'lucky-piggy':{file:'lucky-piggy.png',color:'#ad65ff'},
+ 'candy-burst':{file:null,color:'#f14cf1'},
+ 'fortune-mouse':{file:'fortune-mouse.png',color:'#ffe45f'},
+ 'ganesha-fortune':{file:'ganesha-fortune.png',color:'#f7b86b'},
+ 'hip-hoppanda':{file:'hip-hoppanda-2.png',color:'#7959ff'},
+ 'fortune-pig':{file:null,color:'#ff355c'},
+ 'spaceman':{file:'spaceman.png',color:'#24dcff'},
+ 'formosa-bear':{file:null,color:'#485fff'},
+ 'olympian-temple':{file:'zeus.png',color:'#48aaff'},
+};
+const loadingDuration = 4000;
+function GameLoading({game,onDone}:{game:GameLaunch;onDone:()=>void}){
+ const art=loadingArt[game.slug];
+ const logo='/assets/icons/game%20logo/'+game.slug+'.png';
+ const [src,setSrc]=useState(art?.file?'/assets/icons/game%20loding/'+art.file:logo);
+ const [progress,setProgress]=useState(0);
+ useEffect(()=>{
+  let frame=0;
+  const started=performance.now();
+  const tick=(now:number)=>{
+   const percent=Math.min(100,(now-started)/loadingDuration*100);
+   setProgress(percent);
+   if(percent<100)frame=requestAnimationFrame(tick);
+  };
+  frame=requestAnimationFrame(tick);
+  const timer=window.setTimeout(onDone,loadingDuration);
+  return ()=>{cancelAnimationFrame(frame);window.clearTimeout(timer);};
+ },[onDone]);
+ return <div className="ah-loading-frame"><div className="ah-loading-stage">
+  <style>{`
+   .ah-loading-frame{width:100%;height:100dvh;display:flex;justify-content:center;background:#160908}
+   .ah-loading-stage{width:100%;max-width:540px;height:100%;position:relative;overflow:hidden;background:#160908;color:#fff}
+   .ah-loading-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+   .ah-loading-bottom{position:absolute;left:0;right:0;bottom:0;padding:42px 8% max(24px,calc(env(safe-area-inset-bottom) + 16px));background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center;font-family:system-ui,sans-serif}
+   .ah-loading-track{width:100%;height:9px;border-radius:99px;background:#ffffff33;border:1px solid #ffffff44;overflow:hidden}
+   .ah-loading-fill{height:100%;width:100%;transform-origin:left;border-radius:99px;will-change:transform}
+   .ah-loading-caption{font-size:13px;font-weight:600;margin:9px 0 4px}
+   .ah-loading-note{font-size:11px;color:#e4e4e4}
+  `}</style>
+  <img className="ah-loading-image" src={src} alt={game.name+' loading artwork'} onError={()=>{if(src!==logo)setSrc(logo);}}/>
+  <div className="ah-loading-bottom"><div className="ah-loading-track" role="progressbar" aria-label={'Opening '+game.name+' demo'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(progress)}><div className="ah-loading-fill" style={{background:art?.color||'#f2b830',boxShadow:'0 0 10px '+(art?.color||'#f2b830'),transform:'scaleX('+progress/100+')'}}/></div><p className="ah-loading-caption">Loading… {Math.floor(progress)}%</p><p className="ah-loading-note">Opening Tiger Spin demo · No real money</p></div>
+ </div></div>;
+}
+
 const lobbyCardCSS = `
 .ah-lobby-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3.6vw,16px)}
 .ah-lobby-grid .ah-lobby-card{position:relative;aspect-ratio:186/250;min-width:0;min-height:0;display:block;overflow:hidden;border-radius:11px;background:linear-gradient(#650b17,#d08212);border:0;padding:0;text-align:center;color:#fff}
@@ -50,14 +99,15 @@ function LobbyCard({name,slug,baked,provider,onPlay}:{name:string;slug:string;ba
  {(!baked||missing)&&<span className="ah-lobby-label">{name}<small>{provider}</small></span>}
  </button>;
 }
-function LobbyGames({onPlay}:{onPlay:()=>void}){
+function LobbyGames({onPlay}:{onPlay:(game:GameLaunch)=>void}){
  return <><style>{lobbyCardCSS}</style>
  <p className="ah-lobby-demo-label">All cards launch the same free Tiger Spin demo.</p>
- <div className="ah-lobby-grid">{gameGroups.flatMap(group=>group.games.map(([name,slug,baked])=><LobbyCard key={slug} name={name} slug={slug} baked={baked} provider={group.provider} onPlay={onPlay}/>))}</div></>;
+ <div className="ah-lobby-grid">{gameGroups.flatMap(group=>group.games.map(([name,slug,baked])=><LobbyCard key={slug} name={name} slug={slug} baked={baked} provider={group.provider} onPlay={()=>onPlay({name,slug})}/>))}</div></>;
 }
 
 export default function ArcadeHub(){
  const [page,setPage]=useState<Page>('home');
+ const [launch,setLaunch]=useState<GameLaunch|null>(null);
  const [trail,setTrail]=useState<Page[]>([]);
  const [data,setData]=useState(load);
  const [balance,setBalance]=useState(()=>loadPersistedState().balance);
@@ -67,6 +117,7 @@ export default function ArcadeHub(){
  const update=useCallback((fn:(d:Data)=>Data)=>setData(old=>{const next=fn(old);save(next);return next;}),[]);
  const onPracticeComplete=useCallback(()=>update(d=>({...d,practice:d.practice+1})),[update]);
  const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
+ const finishLaunch=useCallback(()=>{setLaunch(null);setTrail(t=>[...t,'home']);setMessage('');setPage('game');},[]);
  const tab=(next:Page)=>{setTrail([]);setMessage('');setPage(next);};
  const back=()=>{setMessage('');setPage(trail.at(-1)||'home');setTrail(t=>t.slice(0,-1));};
  const exitGame=()=>{setBalance(loadPersistedState().balance);back();};
@@ -77,6 +128,7 @@ export default function ArcadeHub(){
  const copy=async()=>{try{await navigator.clipboard.writeText(link);setMessage('Arcade link copied.');}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin demo arcade',url:link});}else await copy();}catch{/* cancelled */}};
  const claimNovice=()=>update(d=>{if(d.claimed||!d.tutorial||d.practice<1)return d;return {...d,claimed:true,points:d.points+500,history:[{date:today(),label:'Tutorial demo points',amount:500},...d.history]};});
+ if(launch)return <GameLoading key={launch.slug} game={launch} onDone={finishLaunch}/>;
  if(page==='game')return <App onLobby={exitGame} onPracticeComplete={onPracticeComplete}/>;
  const nav=[{page:'home' as const,label:'Arcade',icon:Home},{page:'promotion' as const,label:'Promotion',icon:Gift},{page:'withdraw' as const,label:'Withdrawals',icon:Wallet},{page:'support' as const,label:'Support',icon:Headphones},{page:'profile' as const,label:'Information',icon:User}];
  const primary=nav.some(n=>n.page===page);
@@ -86,7 +138,7 @@ export default function ArcadeHub(){
  {page==='home'?<header className="ah-profiletop"><span className="ah-avatar"><img src={ASSETS.topTiger} alt=""/></span><div><b>Tiger Player</b><small>Practice account</small></div><button className="ah-balance" onClick={()=>navigate('deposit')}><Coins size={18}/>{fmt(balance)}<Plus size={20}/></button></header>:<header className="ah-header">{page!=='promotion'&&page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1>{page==='withdraw'&&<button aria-label="History" onClick={()=>navigate('history')}><History/></button>}</header>}
  <div className="ah-notice">DEMO ONLY · No real money, deposits or cash withdrawals</div>
  <main className="ah-content" key={page}>
- {page==='home'&&<LobbyGames onPlay={()=>navigate('game')}/>}
+ {page==='home'&&<LobbyGames onPlay={setLaunch}/>}
  {page==='promotion'&&promotions.map(p=><Banner key={p.page} title={p.title} desc={p.desc} icon={p.icon} action={()=>navigate(p.page)}/>)}
  {page==='daily'&&<><Banner title="DAILY BONUS" desc="Optional daily check-in for virtual points" icon={<Coins/>}/><div className="ah-days">{daily.map((value,i)=>{const claimed=i<data.days.length;const available=i===data.days.length&&!data.days.includes(today());return <section className="ah-panel ah-day" key={i}><h3>DAY {i+1}</h3><Coins size={36}/><b>{value} pts</b><button className="ah-primary" disabled={!available} onClick={claimDaily}>{claimed?'Claimed':available?'CHECK IN':'Unavailable'}</button></section>;})}</div><p className="ah-muted">Missed days do not reset your progress. Points have no cash value.</p></>}
  {page==='novice'&&<><Banner title="NOVICE TASK" desc="Learn how the demo works · 500 virtual points" icon={<Trophy/>}/><section className="ah-panel"><h3>Tiger Spin tutorial</h3><p>Read the practice-mode guide.</p><p className="ah-muted">Outcomes are scripted for demonstration; credits cannot be cashed out.</p><button className="ah-primary" disabled={data.tutorial} onClick={()=>update(d=>({...d,tutorial:true}))}>{data.tutorial?'Completed':'Mark guide read'}</button></section><section className="ah-panel"><h3>Try one practice round</h3><progress value={Math.min(1,data.practice)} max={1}/><p>{Math.min(1,data.practice)}/1 complete</p><button className="ah-primary" onClick={()=>navigate('game')}>GO</button></section><button className="ah-primary ah-wide" disabled={data.claimed||!data.tutorial||data.practice<1} onClick={claimNovice}>{data.claimed?'Received':'Receive 500 demo points'}</button></>}
