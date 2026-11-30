@@ -719,7 +719,9 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
 
         {/* Uploaded wallet and gold ingot decorations */}
         <img src="/assets/icons/mega%20win/wallet.png.svg" alt="" className="pointer-events-none absolute object-contain" style={{left: 38, top: 1023, width: 48, height: 48}} />
-        <img src="/assets/icons/Tiger%20Spin%20Icons/gold_ingot.png.svg" alt="" className="pointer-events-none absolute object-contain" style={{left: 488, top: 1023, width: 48, height: 48}} />
+        {!mobileLayout && (
+          <img src="/assets/icons/Tiger%20Spin%20Icons/gold_ingot.png.svg" alt="" className="pointer-events-none absolute object-contain" style={{left: 488, top: 1023, width: 48, height: 48}} />
+        )}
         {/* Credits, Bet, Win Readouts */}
         <div
           aria-label={`Balance ${formatINR(balance)}`}
@@ -742,7 +744,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           }`}
           style={{ top: 1080, left: 487, width: 176 }}
         >
-          {formatINR(animatedWin)}
+          {formatINR(mobileLayout ? lastWin : animatedWin)}
         </div>
 
         {/* Demo Credits Footer */}
