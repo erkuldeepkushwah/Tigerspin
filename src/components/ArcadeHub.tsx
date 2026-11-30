@@ -34,11 +34,6 @@ const gameGroups = [
  {provider:'JDB', games:[['Formosa Bear','formosa-bear',true],['Olympian Temple','olympian-temple',false]]},
 ] as const;
 const lobbyCardCSS = `
-.ah-lobby-tabs{position:sticky;top:-12px;z-index:2;display:flex;gap:8px;background:#3d140d;padding:8px 0 10px;margin:0 0 12px;border-bottom:1px solid #a76b32}
-.ah-lobby-tabs button{flex:1;min-width:0;font-size:14px;font-weight:700;color:#ffdc85;border-radius:5px}
-.ah-lobby-tabs button[aria-pressed=true]{border-bottom:3px solid #f2b830;color:#fff4d7}
-.ah-lobby-group{scroll-margin-top:66px;margin-bottom:20px}
-.ah-lobby-group h2{margin:14px 0 10px}
 .ah-lobby-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3.6vw,16px)}
 .ah-lobby-grid .ah-lobby-card{position:relative;aspect-ratio:186/250;min-width:0;min-height:0;display:block;overflow:hidden;border-radius:11px;background:linear-gradient(#650b17,#d08212);border:0;padding:0;text-align:center;color:#fff}
 .ah-lobby-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -56,10 +51,9 @@ function LobbyCard({name,slug,baked,provider,onPlay}:{name:string;slug:string;ba
  </button>;
 }
 function LobbyGames({onPlay}:{onPlay:()=>void}){
- const [active,setActive]=useState<string>('PG');
- return <><style>{lobbyCardCSS}</style><div className="ah-lobby-tabs" aria-label="Game categories">{gameGroups.map(group=><button type="button" key={group.provider} aria-pressed={active===group.provider} onClick={()=>{setActive(group.provider);document.getElementById('ah-group-'+group.provider)?.scrollIntoView({block:'start',behavior:'smooth'});}}>{group.provider}</button>)}</div>
+ return <><style>{lobbyCardCSS}</style>
  <p className="ah-lobby-demo-label">All cards launch the same free Tiger Spin demo.</p>
- {gameGroups.map(group=><section className="ah-lobby-group" key={group.provider} id={'ah-group-'+group.provider}><h2>{group.provider}</h2><div className="ah-lobby-grid">{group.games.map(([name,slug,baked])=><LobbyCard key={slug} name={name} slug={slug} baked={baked} provider={group.provider} onPlay={onPlay}/>)}</div></section>)}</>;
+ <div className="ah-lobby-grid">{gameGroups.flatMap(group=>group.games.map(([name,slug,baked])=><LobbyCard key={slug} name={name} slug={slug} baked={baked} provider={group.provider} onPlay={onPlay}/>))}</div></>;
 }
 
 export default function ArcadeHub(){
