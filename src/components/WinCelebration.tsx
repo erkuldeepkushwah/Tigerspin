@@ -205,6 +205,7 @@ export function WinCelebration({
     >
       {/* Keep the cabinet visible above and below the warm, character-neutral celebration. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{background: 'radial-gradient(ellipse at 50% 47%, #fff5a9 0%, #ffdb63 20%, rgba(255,151,48,.94) 35%, rgba(255,91,96,.84) 48%, rgba(144,50,13,.26) 66%, rgba(54,17,8,.2) 83%)'}} />
+      {mobileLayout && <img src="/assets/tiger/win-bg-mobile.svg" alt="" draggable={false} width={337} height={731} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />}
       {!mobileLayout && <>
       <div aria-hidden="true" className="tiger-golden-burst pointer-events-none absolute inset-0" />
       {/* Golden radial spotlight */}
@@ -217,13 +218,13 @@ export function WinCelebration({
       </>}
       <CelebrationFrame />
       {/* The selected dashboard game's own animated winning reaction, for every win tier. */}
-      <picture key={gameSlug} className="tiger-win-character pointer-events-none absolute left-[12%] top-[12%] h-[28%] w-[76%]">
-        {failedAnimation !== pose.animated && (
+      <picture key={gameSlug} className={`tiger-win-character pointer-events-none absolute ${mobileLayout ? 'left-[16%] top-[14%] h-[24%] w-[68%]' : 'left-[12%] top-[12%] h-[28%] w-[76%]'}`}>
+        {!mobileLayout && failedAnimation !== pose.animated && (
           <source type="image/webp" media={fullEffects ? undefined : '(prefers-reduced-motion: no-preference)'} srcSet={pose.animated} />
         )}
         <img src={pose.still} alt="" draggable={false} width={256} height={256}
           onError={() => setFailedAnimation(pose.animated)}
-          className="h-full w-full object-contain" />
+          className="h-full w-full object-contain" style={{imageRendering: 'auto'}} />
       </picture>
       <style>{`@keyframes tigerWinDance { 0%,100% { transform: translateY(0) rotate(-2deg); } 25% { transform: translateY(-10px) rotate(2deg); } 50% { transform: translateY(0) rotate(2deg); } 75% { transform: translateY(-8px) rotate(-2deg); } } .tiger-win-character { animation: tigerWinDance 1.15s ease-in-out infinite; transform-origin:center bottom; } @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-win-character{animation:none;}}`}</style>
       {/* Decorative firework bursts and falling petals. */}
@@ -249,6 +250,7 @@ export function WinCelebration({
         .tiger-golden-amount{animation:tigerAmountGlow 2s ease-in-out infinite}
         @keyframes tigerAmountGlow{0%,100%{filter:drop-shadow(0 0 5px #ffb52a)}50%{filter:drop-shadow(0 0 18px #ffe36b) brightness(1.12)}}
         @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-golden-burst,.tiger-respect-motion .tiger-golden-amount{animation:none}}
+        .tiger-celebration-mobile .tiger-win-character{will-change:transform}
         .tiger-celebration-mobile .tiger-golden-amount{animation:none;filter:none}
         .tiger-celebration-mobile .tiger-firework-ray{box-shadow:none}
         .tiger-celebration-mobile .animate-sparkle-pop{filter:none}

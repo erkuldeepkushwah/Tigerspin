@@ -4,6 +4,7 @@ import { GameModal, type ModalType } from './components/GameModal';
 import { PaylineOverlay } from './components/PaylineOverlay';
 import { ReelColumn } from './components/ReelColumn';
 import { WinCelebration } from './components/WinCelebration';
+import { characterPose } from './game/characters';
 import { soundEngine, triggerHaptic } from './game/audio';
 import {
   ASSETS,
@@ -183,6 +184,20 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
       img.src = url;
     });
   }, []);
+
+  // Warm only the selected game's full-quality still and the small mobile background.
+  const hasSpun = spinId > 0;
+  useEffect(() => {
+    if (!mobileLayout) return;
+    const background = new Image();
+    background.fetchPriority = 'low';
+    background.src = '/assets/tiger/win-bg-mobile.svg';
+    if (hasSpun) {
+      const character = new Image();
+      character.fetchPriority = 'low';
+      character.src = characterPose(gameSlug, 'win').still;
+    }
+  }, [mobileLayout, gameSlug, hasSpun]);
 
   // Responsive viewport scaling tuned for mobile browsers (visualViewport-aware)
   useEffect(() => {
@@ -624,7 +639,9 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
 
         <div aria-hidden="true" className="tiger-top-scene pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{height: REEL_TOP}}>
           <img src={ASSETS.topBackground} alt="" draggable={false} className="tiger-top-background absolute inset-0 h-full w-full object-cover" />
-          <CabinetCharacter gameSlug={gameSlug} mood={characterMood} fullEffects={fullEffects} hasSpun={spinId > 0} />
+          <div className="absolute inset-0" style={{visibility: mobileLayout && celebration ? 'hidden' : 'visible'}}>
+            <CabinetCharacter gameSlug={gameSlug} mood={characterMood} fullEffects={fullEffects} hasSpun={hasSpun} />
+          </div>
         </div>
 
         {/* Cover baked-in symbols and control artwork; only live SVG icons are visible. */}

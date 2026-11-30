@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="337" height="731" viewBox="0 0 337 731">
+<defs>
+ <linearGradient id="base" x2="0" y2="1"><stop stop-color="#55201e"/><stop offset=".47" stop-color="#d64b36"/><stop offset="1" stop-color="#4b190c"/></linearGradient>
+ <radialGradient id="sun" cx=".5" cy=".47" r=".57"><stop stop-color="#fff9bd"/><stop offset=".34" stop-color="#ffe16b"/><stop offset=".61" stop-color="#ffaf48"/><stop offset=".82" stop-color="#f56c58" stop-opacity=".8"/><stop offset="1" stop-color="#f46b43" stop-opacity="0"/></radialGradient>
+ <pattern id="waves" width="32" height="20" patternUnits="userSpaceOnUse"><path d="M-16 20Q0-1 16 20T48 20M-16 14Q0-7 16 14T48 14" fill="none" stroke="#ffc87a" stroke-opacity=".15" stroke-width="1"/></pattern>
+</defs>
+<path fill="url(#base)" d="M0 0h337v731H0z"/>
+<path fill="url(#sun)" d="M0 0h337v731H0z"/>
+<circle cx="168.5" cy="347" r="151" fill="none" stroke="#ffe399" stroke-opacity=".32" stroke-width="3"/>
+<circle cx="168.5" cy="347" r="143" fill="none" stroke="#ffedaa" stroke-opacity=".3" stroke-width="6" stroke-dasharray="13 9"/>
+<g fill="none" stroke="#ffd299" stroke-width="2" stroke-linecap="round" opacity=".48">
+ <path d="M-8 175q25-36 55-18 19-26 38-12 10 9 2 16-7 7-13 0M0 195q17-13 39-5M345 175q-25-36-55-18-19-26-38-12-10 9-2 16 7 7 13 0M337 195q-17-13-39-5"/>
+ <path d="M-9 531q32-22 56 4 24-13 42 1 12 10 3 19-9 7-15-2M346 531q-32-22-56 4-24-13-42 1-12 10-3 19 9 7 15-2"/>
+</g>
+<path fill="url(#waves)" d="M0 0h337v100H0zM0 620h337v111H0z"/>
+</svg>
