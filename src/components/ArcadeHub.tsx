@@ -51,7 +51,7 @@ const lobbyCardCSS = `
 function LobbyCard({name,slug,baked,provider,onPlay}:{name:string;slug:string;baked:boolean;provider:string;onPlay:()=>void}){
  const [missing,setMissing]=useState(false);
  return <button type="button" className={'ah-lobby-card'+(missing?' ah-lobby-missing':'')} aria-label={name+' — opens Tiger Spin demo'} onClick={onPlay}>
- {!missing&&<img src={'/assets/game-logos/'+slug+'.png'} alt="" loading="lazy" onError={()=>setMissing(true)}/>}
+ {!missing&&<img src={'/assets/icons/game%20logo/'+slug+'.png'} alt="" loading="lazy" onError={()=>setMissing(true)}/>}
  {(!baked||missing)&&<span className="ah-lobby-label">{name}<small>{provider}</small></span>}
  </button>;
 }
