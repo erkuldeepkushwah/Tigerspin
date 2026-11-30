@@ -174,10 +174,6 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   useEffect(() => {
     const urls = [
       ...SYMBOLS.map((symbol) => symbol.image),
-      '/assets/tiger/golden-win-background.png',
-      '/assets/tiger/golden-bull.png',
-      '/assets/tiger/dancing-tiger.png',
-      '/assets/tiger/dancing-tiger2.png',
       '/assets/icons/super-mega-win-assets/gold-coin.svg',
     ];
     urls.forEach((url) => {
@@ -914,6 +910,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
 
         {/* Mega Win / Super Win Full-Cabinet Celebration Overlay */}
         <WinCelebration
+          gameSlug={gameSlug}
           tier={celebration?.tier ?? null}
           amount={celebration?.amount ?? 0}
           autoSpinActive={autoSpin}

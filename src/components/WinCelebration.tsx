@@ -1,7 +1,9 @@
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { BOARD_HEIGHT, BOARD_WIDTH, formatINR } from '../game/constants';
+import { characterPose } from '../game/characters';
 
 interface WinCelebrationProps {
+  gameSlug: string;
   tier: 'big' | 'mega' | 'super' | null;
   amount: number;
   autoSpinActive: boolean;
@@ -50,7 +52,7 @@ function CelebrationFrame() {
         <path d="M282 548H392L423 608L392 668H282L251 608Z" fill="url(#winFrameWaves)" stroke="url(#winFrameGold)" strokeWidth="8"/>
       </g>
       <g fill="none" stroke="#ffe18a" strokeWidth="5" strokeLinecap="round"><path d="M31 73Q65 111 124 110M643 73Q609 111 550 110M38 573Q85 551 142 555M636 573Q589 551 532 555"/></g>
-      <text x="337" y="631" fontSize="62" textAnchor="middle" fontFamily="serif" fontWeight="bold" fill="#ffe594">虎</text>
+      <text x="337" y="631" fontSize="62" textAnchor="middle" fontFamily="serif" fontWeight="bold" fill="#ffe594">★</text>
     </svg>
   );
 }
@@ -89,6 +91,7 @@ function WinLettering({ tier, value }: { tier: 'big' | 'mega' | 'super'; value: 
 }
 
 export function WinCelebration({
+  gameSlug,
   tier,
   amount,
   autoSpinActive,
@@ -96,6 +99,8 @@ export function WinCelebration({
   onDismiss,
 }: WinCelebrationProps) {
   const [displayAmount, setDisplayAmount] = useState(0);
+  const [failedAnimation, setFailedAnimation] = useState<string>();
+  const pose = characterPose(gameSlug, 'win');
 
   const coins = useMemo<CoinParticle[]>(
     () =>
@@ -183,7 +188,7 @@ export function WinCelebration({
           if (displayAmount >= amount) onDismiss();
         }
       }}
-      className="tiger-celebration-screen animate-overlay-in absolute inset-0 z-[100] cursor-pointer overflow-hidden bg-black/90"
+      className="tiger-celebration-screen animate-overlay-in absolute inset-0 z-[100] cursor-pointer overflow-hidden bg-black/35"
       style={{
         width: BOARD_WIDTH,
         height: BOARD_HEIGHT,
@@ -192,8 +197,8 @@ export function WinCelebration({
         transform: 'translateZ(0)',
       }}
     >
-      {/* Shared uploaded celebration background for all win tiers. */}
-      <img src="/assets/tiger/golden-win-background.png" alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+      {/* Keep the cabinet visible above and below the warm, character-neutral celebration. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{background: 'radial-gradient(ellipse at 50% 47%, #fff5a9 0%, #ffdb63 20%, rgba(255,151,48,.94) 35%, rgba(255,91,96,.84) 48%, rgba(144,50,13,.26) 66%, rgba(54,17,8,.2) 83%)'}} />
       <div aria-hidden="true" className="tiger-golden-burst pointer-events-none absolute inset-0" />
       {/* Golden radial spotlight */}
       <div
@@ -203,21 +208,16 @@ export function WinCelebration({
 
       <div aria-hidden="true" className="tiger-celebration-glow pointer-events-none absolute inset-0" style={{background:'radial-gradient(ellipse at 50% 45%,rgba(255,215,65,.35),transparent 60%),radial-gradient(ellipse at 15% 82%,rgba(255,110,20,.5),transparent 30%),radial-gradient(ellipse at 85% 82%,rgba(255,110,20,.5),transparent 30%)'}} />
       <CelebrationFrame />
-      {tier === 'big' ? (
-        <div className="pointer-events-none absolute inset-0">
-          
-          <img src="/assets/tiger/golden-bull.png" alt="" draggable={false} className="tiger-win-character absolute left-[17%] top-[69%] h-[21%] w-[66%] object-contain" />
-        </div>
-      ) : (
-        <>
-          
-          <div className="tiger-win-character pointer-events-none absolute left-[16%] top-[17%] h-[25%] w-[68%]">
-            <img src="/assets/tiger/dancing-tiger.png" alt="" draggable={false} className="tiger-pose-one absolute inset-0 h-full w-full object-contain" />
-            <img src="/assets/tiger/dancing-tiger2.png" alt="" draggable={false} className="tiger-pose-two absolute inset-0 h-full w-full object-contain" />
-          </div>
-        </>
-      )}
-      <style>{`@keyframes tigerWinDance { 0%,100% { transform: translateY(0) rotate(-3deg); } 25% { transform: translateY(-12px) rotate(3deg); } 50% { transform: translateY(0) rotate(3deg); } 75% { transform: translateY(-10px) rotate(-3deg); } } .tiger-win-character { animation: tigerWinDance 1.15s ease-in-out infinite; transform-origin:center bottom; } @keyframes tigerPoseOne{0%,49.99%{opacity:1}50%,100%{opacity:0}} @keyframes tigerPoseTwo{0%,49.99%{opacity:0}50%,100%{opacity:1}} .tiger-pose-one{animation:tigerPoseOne 4s step-end infinite} .tiger-pose-two{animation:tigerPoseTwo 4s step-end infinite} @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-win-character,.tiger-respect-motion .tiger-pose-one,.tiger-respect-motion .tiger-pose-two{animation:none;}.tiger-respect-motion .tiger-pose-two{opacity:0;}}`}</style>
+      {/* The selected dashboard game's own animated winning reaction, for every win tier. */}
+      <picture key={gameSlug} className="tiger-win-character pointer-events-none absolute left-[12%] top-[12%] h-[28%] w-[76%]">
+        {failedAnimation !== pose.animated && (
+          <source type="image/webp" media={fullEffects ? undefined : '(prefers-reduced-motion: no-preference)'} srcSet={pose.animated} />
+        )}
+        <img src={pose.still} alt="" draggable={false} width={256} height={256}
+          onError={() => setFailedAnimation(pose.animated)}
+          className="h-full w-full object-contain" />
+      </picture>
+      <style>{`@keyframes tigerWinDance { 0%,100% { transform: translateY(0) rotate(-2deg); } 25% { transform: translateY(-10px) rotate(2deg); } 50% { transform: translateY(0) rotate(2deg); } 75% { transform: translateY(-8px) rotate(-2deg); } } .tiger-win-character { animation: tigerWinDance 1.15s ease-in-out infinite; transform-origin:center bottom; } @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-win-character{animation:none;}}`}</style>
       {/* Decorative firework bursts and falling petals. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {[{x:12,y:77,d:0},{x:86,y:80,d:.7},{x:88,y:18,d:1.3},{x:15,y:24,d:2}].map((burst,i)=>(
@@ -299,7 +299,7 @@ export function WinCelebration({
       {/* Subtle tap-to-continue cue */}
       <div
         className="pointer-events-none absolute left-0 w-full text-center"
-        style={{ top: tier === 'big' ? 1340 : 1090 }}
+        style={{ top: 1090 }}
       >
         <span className="inline-block rounded-full border border-[#ffe28c]/45 bg-[#2a0c06]/80 px-6 py-2 text-[20px] font-bold tracking-[0.16em] text-[#ffe9b4]/90 shadow-lg">
           TAP TO CONTINUE
