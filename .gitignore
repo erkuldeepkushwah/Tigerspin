@@ -10,3 +10,6 @@ coverage/
 # Generated SVG artwork wrappers
 public/assets/**/*.png.svg
 public/assets/**/*.webp.svg
+
+# Generated compressed game loading artwork
+public/game-loading/

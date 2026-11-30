@@ -5,8 +5,11 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import { generateSvgAssets } from './scripts/generate-svg-assets.mjs';
 
-export default defineConfig(() => {
+import { generateLoadingAssets } from './scripts/optimize-loading-assets.mjs';
+
+export default defineConfig(async () => {
   generateSvgAssets();
+  await generateLoadingAssets();
   return {
     plugins: [
       react(),
