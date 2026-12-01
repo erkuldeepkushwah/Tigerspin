@@ -4,18 +4,19 @@ import './dailyBonus.css';
 
 interface RewardPageProps {
   title: string;
-  onBack: () => void;
+  onBack?: () => void;
+  footer?: ReactNode;
   children: ReactNode;
 }
 
-export function RewardPage({ title, onBack, children }: RewardPageProps) {
+export function RewardPage({ title, onBack, footer, children }: RewardPageProps) {
   return (
-    <div className="db-frame">
+    <div className={footer ? 'db-frame db-frame-with-footer' : 'db-frame'}>
       <main className="db-page" aria-labelledby="reward-page-title">
         <header className="db-header">
-          <button type="button" className="db-back" aria-label="Back" onClick={onBack}>
+          {onBack && <button type="button" className="db-back" aria-label="Back" onClick={onBack}>
             <ArrowLeft aria-hidden="true" />
-          </button>
+          </button>}
           <div className="db-heading">
             <span className="db-art db-laurel" aria-hidden="true" />
             <h1 id="reward-page-title">
@@ -33,6 +34,7 @@ export function RewardPage({ title, onBack, children }: RewardPageProps) {
 
         {children}
       </main>
+      {footer}
     </div>
   );
 }

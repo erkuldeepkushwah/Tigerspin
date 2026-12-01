@@ -1,0 +1,152 @@
+.db-frame-with-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+.db-frame-with-footer .db-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: radial-gradient(ellipse at 42% 78%, #470855 0%, transparent 60%),
+    linear-gradient(#2e0838, #16061d 70%);
+}
+
+.db-frame-with-footer .db-heading { grid-column: 2; }
+.db-frame-with-footer .db-notice { margin-bottom: clamp(12px, 3.4vw, 20px); }
+
+.ph-offers {
+  --ph-art: url('./promotionHomeArtwork.webp');
+  display: grid;
+  gap: clamp(8px, 2.7vw, 15px);
+}
+
+.ph-offer {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 19% minmax(0, 1fr) 20px;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(98px, 24vw, 130px);
+  padding: 7px clamp(6px, 2vw, 12px);
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: clamp(14px, 5vw, 26px);
+  background: radial-gradient(ellipse at 68% 4%, #600e65, #260631 58%, #1f0927) padding-box, var(--db-gold) border-box;
+  box-shadow: 0 0 9px #ff8c3d56, inset 0 1px 6px #ff65dc55;
+  color: #fff4fc;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ph-art {
+  display: block;
+  background: var(--ph-art) no-repeat;
+  pointer-events: none;
+}
+
+.ph-icon {
+  width: 100%;
+  aspect-ratio: 177 / 165;
+  background-size: 613.56% 877.58%;
+  background-position: 6.49% var(--ph-icon-y);
+  mask-image: radial-gradient(ellipse, #000 55%, transparent 79%);
+}
+
+.ph-copy {
+  display: flex;
+  min-height: clamp(65px, 17vw, 92px);
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding-left: clamp(7px, 2.4vw, 14px);
+  border-left: 1px solid #ff8ec866;
+}
+
+.ph-copy strong {
+  font-size: clamp(13px, 4.15vw, 25px);
+  font-style: italic;
+  font-weight: 950;
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-shadow: 0 1px #873a57, 0 2px 4px #1b031f;
+}
+
+.ph-copy em { color: #ffe280; }
+
+.ph-copy > span {
+  width: min(65%, 242px);
+  font-size: clamp(10px, 3vw, 16px);
+  font-weight: 620;
+  line-height: 1.25;
+  text-shadow: 0 2px 3px #1b031f;
+}
+
+.ph-illustration {
+  position: absolute;
+  z-index: -1;
+  inset: 3px 5% 2px auto;
+  width: 37%;
+  background-size: 329.09% 689.52%;
+  background-position: 84.66% var(--ph-illustration-y);
+  mask-image: linear-gradient(90deg, transparent 14%, #000 28%, #000 92%, transparent);
+}
+
+.ph-invite { --ph-icon-y: 16.30%; --ph-illustration-y: 14.70%; }
+.ph-novice { --ph-icon-y: 36.24%; --ph-illustration-y: 35.54%; }
+.ph-daily { --ph-icon-y: 56.12%; --ph-illustration-y: 56.22%; }
+
+.ph-arrow {
+  justify-self: end;
+  width: clamp(15px, 4.5vw, 23px);
+  color: #ffda72;
+  stroke-width: 3;
+  filter: drop-shadow(0 1px 3px #ce5116);
+}
+
+.ph-offer:active, .ph-nav button:active { filter: brightness(1.16); }
+.ph-offer:focus-visible { outline-offset: -4px !important; }
+
+.ph-nav {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(100%, 570px);
+  flex: none;
+  padding: 3px 3px max(3px, env(safe-area-inset-bottom));
+  border: 2px solid transparent;
+  border-radius: clamp(15px, 6vw, 28px);
+  background: linear-gradient(#3b0a48, #200627 70%, #320d3c) padding-box,
+    linear-gradient(165deg, #ffdf6a, #dc4f99 35%, #780f83 80%) border-box;
+  box-shadow: inset 0 1px 8px #d831dd63;
+}
+
+.ph-nav button {
+  display: flex;
+  min-width: 0;
+  min-height: clamp(43px, 12vw, 60px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 0;
+  border: 1px solid transparent;
+  border-radius: clamp(10px, 3vw, 17px);
+  color: #fff5fe;
+  font-size: clamp(9px, 2.72vw, 14px);
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ph-nav svg { width: clamp(17px, 5.4vw, 26px); height: auto; stroke-width: 2.2; }
+
+.ph-nav button[aria-current] {
+  border-color: #ffe59c;
+  background: radial-gradient(ellipse at 50% 0%, #a34128, #4f1024 64%, #360b2a);
+  box-shadow: 0 0 8px #ff954d91, inset 0 0 8px #f07a404f;
+  color: #ffe35d;
+}

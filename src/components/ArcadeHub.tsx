@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowDownToLine, ArrowUpToLine, ChevronRight, CircleHelp, Gift, Globe, Headphones, Home, Info, Plus, RefreshCw, Share2, User, Wallet, Coins, Trophy, History } from 'lucide-react';
+import { ArrowLeft, ArrowDownToLine, ArrowUpToLine, ChevronRight, CircleHelp, Gift, Globe, Headphones, Home, Info, Plus, RefreshCw, Share2, User, Wallet, Coins, History } from 'lucide-react';
 import { DailyBonus } from './DailyBonus';
+import { PromotionHome } from './PromotionHome';
 import { InviteFriends, NoviceTask } from './PromotionRewards';
 import { characterPose, characterPreview } from '../game/characters';
 import { ASSETS, DEFAULT_BALANCE, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
@@ -19,7 +20,7 @@ function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function fmt(n:number){return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
-const titles:Partial<Record<Page,string>>={promotion:'Promotion',withdraw:'Withdrawals · Demo',support:'Customer Service',profile:'Information',deposit:'Demo credits',account:'Demo withdrawal account',history:'Demo history',about:'About',language:'Language'};
+const titles:Partial<Record<Page,string>>={withdraw:'Withdrawals · Demo',support:'Customer Service',profile:'Information',deposit:'Demo credits',account:'Demo withdrawal account',history:'Demo history',about:'About',language:'Language'};
 const faq=[
  ['How can I withdraw funds?','This is a practice arcade. Credits have no cash value and cannot be withdrawn.'],
  ['Is this platform worth trusting?','Tiger Spin is a scripted practice game, not a real-money service. Never enter bank or payment credentials.'],
@@ -210,16 +211,15 @@ export default function ArcadeHub(){
    onClaim={claimNovice}
   />
  );
+ if (page === 'promotion') return <PromotionHome onOpen={navigate} onTab={tab} />;
  const nav=[{page:'home' as const,label:'Arcade',icon:Home},{page:'promotion' as const,label:'Promotion',icon:Gift},{page:'withdraw' as const,label:'Withdrawals',icon:Wallet},{page:'support' as const,label:'Support',icon:Headphones},{page:'profile' as const,label:'Information',icon:User}];
  const primary=nav.some(n=>n.page===page);
- const promotions=[{page:'invite' as const,title:'INVITE FRIENDS',desc:'Share the free demo arcade',icon:<Share2/>},{page:'novice' as const,title:'NOVICE REWARD',desc:'Complete the practice tutorial · 500 demo points',icon:<Trophy/>},{page:'daily' as const,title:'DAILY BONUS',desc:'Optional check-in · virtual points only',icon:<Coins/>}];
  return <div className="ah-frame">
  <div className="ah-shell">
- {page==='home'?<header className="ah-profiletop"><span className="ah-avatar"><img src={avatar} alt="" width={48} height={48} decoding="async"/></span><div><b>Tiger Player</b><small>Practice account</small></div><button className="ah-balance" onClick={()=>navigate('deposit')}><Coins size={18}/>{fmt(balance)}<Plus size={20}/></button></header>:<header className="ah-header">{page!=='promotion'&&page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1>{page==='withdraw'&&<button aria-label="History" onClick={()=>navigate('history')}><History/></button>}</header>}
+ {page==='home'?<header className="ah-profiletop"><span className="ah-avatar"><img src={avatar} alt="" width={48} height={48} decoding="async"/></span><div><b>Tiger Player</b><small>Practice account</small></div><button className="ah-balance" onClick={()=>navigate('deposit')}><Coins size={18}/>{fmt(balance)}<Plus size={20}/></button></header>:<header className="ah-header">{page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1>{page==='withdraw'&&<button aria-label="History" onClick={()=>navigate('history')}><History/></button>}</header>}
  <div className="ah-notice">DEMO ONLY · No real money, deposits or cash withdrawals</div>
  <main className="ah-content" key={page}>
  {page==='home'&&<LobbyGames onPlay={startLaunch}/>}
- {page==='promotion'&&promotions.map(p=><Banner key={p.page} title={p.title} desc={p.desc} icon={p.icon} action={()=>navigate(p.page)}/>)}
  {page==='withdraw'&&<><section className="ah-panel"><div className="ah-row"><div><strong className="ah-big">{fmt(balance)} credits</strong><p>Account balance</p></div><button aria-label="Refresh balance" onClick={()=>setBalance(loadPersistedState().balance)}><RefreshCw/></button></div><hr/><p>Withdrawable amount: <b>0.00</b></p></section><div className="ah-amounts">{amounts.map(n=><button key={n} className={amount===String(n)?'selected':''} onClick={()=>setAmount(String(n))}>{fmt(n)}</button>)}</div><input aria-label="Demo withdrawal amount" className="ah-input" inputMode="numeric" value={amount} onChange={e=>setAmount(e.target.value.replace(/[^0-9]/g,''))}/><button className="ah-primary ah-wide" disabled={!Number.isFinite(Number(amount))||Number(amount)<=0} onClick={()=>navigate('account')}>Preview withdrawal</button><p className="ah-muted">Preview only. No actual funds can be withdrawn.</p></>}
  {page==='account'&&<section className="ah-panel"><h3>Withdrawal amount: {fmt(Number(amount)||0)} demo credits</h3><p>This is an example form. No personal or banking information is collected.</p>{['Account Name','Bank Name','Account Number','IFSC','Phone number'].map((label,i)=><label className="ah-field" key={label}>{label}<input disabled value={['Demo Player','Example Bank','•••• 0000','DEMO0000000','••••••0000'][i]} readOnly/></label>)}<button className="ah-primary ah-wide" onClick={()=>{setMessage('Preview complete. No payment or transfer was made.');}}>Confirm preview</button></section>}
  {page==='deposit'&&<section className="ah-panel"><h3>Practice balance</h3><p className="ah-big">{fmt(balance)} credits</p><p>Free credits are for this local demo only.</p><button className="ah-primary ah-wide" onClick={addCredits}><Plus/> Add 500 free credits</button><button className="ah-outline ah-wide" onClick={resetCredits}>Reset demo balance</button></section>}
