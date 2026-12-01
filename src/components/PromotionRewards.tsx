@@ -1,4 +1,4 @@
-import { BookOpen, Check, Copy, Gift, Link, LockKeyhole, Play, Share2 } from 'lucide-react';
+import { BookOpen, Check, Copy, Gift, Link, LockKeyhole, Play, Share2, Youtube } from 'lucide-react';
 import { RewardPage } from './RewardPage';
 import './promotionRewards.css';
 
@@ -95,6 +95,7 @@ interface NoviceTaskProps {
   reward: number;
   guideRead: boolean;
   practiceComplete: boolean;
+  watchComplete: boolean;
   claimed: boolean;
   onBack: () => void;
   onRead: () => void;
@@ -102,7 +103,7 @@ interface NoviceTaskProps {
   onClaim: () => void;
 }
 
-export function NoviceTask({ reward, guideRead, practiceComplete, claimed, onBack, onRead, onPlay, onClaim }: NoviceTaskProps) {
+export function NoviceTask({ reward, guideRead, practiceComplete, watchComplete, claimed, onBack, onRead, onPlay, onClaim }: NoviceTaskProps) {
   return (
     <RewardPage title="Novice Task" onBack={onBack}>
       <div className="promo-novice">
@@ -130,11 +131,11 @@ export function NoviceTask({ reward, guideRead, practiceComplete, claimed, onBac
           </div>
         </section>
 
-        <button type="button" className="promo-panel promo-claim" disabled={claimed || !guideRead || !practiceComplete} onClick={onClaim}>
+        <button type="button" className="promo-panel promo-claim" disabled={claimed || !guideRead || !practiceComplete || !watchComplete} onClick={onClaim}>
           <span className="promo-art promo-gift" aria-hidden="true" />
           <span className="promo-claim-label">
             {claimed && <Check aria-hidden="true" />}
-            {!claimed && (!guideRead || !practiceComplete) && <LockKeyhole aria-hidden="true" />}
+            {!claimed && (!guideRead || !practiceComplete || !watchComplete) && <LockKeyhole aria-hidden="true" />}
             {claimed ? 'Received' : 'Receive'} <strong>{reward}</strong> virtual points
           </span>
         </button>
