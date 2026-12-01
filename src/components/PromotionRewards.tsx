@@ -1,0 +1,151 @@
+import type { ReactNode } from 'react';
+import { BookOpen, Check, Copy, Gift, Link, LockKeyhole, Play, Share2 } from 'lucide-react';
+import { RewardPage } from './RewardPage';
+import './promotionRewards.css';
+
+interface RewardHeroProps {
+  lead: string;
+  emphasis: string;
+  children: ReactNode;
+}
+
+function RewardHero({ lead, emphasis, children }: RewardHeroProps) {
+  return (
+    <div className="db-hero promo-hero">
+      <span className="promo-art promo-hero-art" aria-hidden="true" />
+      <div className="db-hero-copy">
+        <strong aria-hidden="true">{lead} <em>{emphasis}</em></strong>
+        <p>{children}</p>
+      </div>
+    </div>
+  );
+}
+
+interface InviteFriendsProps {
+  points: number;
+  link: string;
+  message: string;
+  onBack: () => void;
+  onCopy: (copiedMessage?: string) => void;
+  onShare: () => void;
+}
+
+export function InviteFriends({ points, link, message, onBack, onCopy, onShare }: InviteFriendsProps) {
+  const shareTitle = 'Tiger Spin demo arcade';
+  const encodedLink = encodeURIComponent(link);
+  const socials = [
+    { name: 'WhatsApp', icon: 'whatsapp', href: `https://wa.me/?text=${encodeURIComponent(`${shareTitle} ${link}`)}` },
+    { name: 'Telegram', icon: 'telegram', href: `https://t.me/share/url?url=${encodedLink}&text=${encodeURIComponent(shareTitle)}` },
+    { name: 'Facebook', icon: 'facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${encodedLink}` },
+  ];
+
+  return (
+    <RewardPage title="Invite Friends" onBack={onBack}>
+      <div className="promo-invite">
+        <RewardHero lead="Invite" emphasis="Friends">Share the demo arcade with your friends</RewardHero>
+
+        <section className="promo-panel promo-feature">
+          <span className="promo-art promo-people" aria-hidden="true" />
+          <div className="promo-feature-copy">
+            <h2>My Invitation</h2>
+            <p>No tracked registrations or referral payments in demo mode.</p>
+          </div>
+        </section>
+
+        <section className="promo-panel promo-feature">
+          <span className="promo-art promo-coins" aria-hidden="true" />
+          <div className="promo-feature-copy">
+            <h2>My Rewards</h2>
+            <div className="promo-points"><strong>₹{points.toLocaleString('en-IN')}</strong><span>virtual points</span></div>
+            <p>Earned from optional check-in and tutorial. No cash value.</p>
+          </div>
+        </section>
+
+        <section className="promo-panel promo-share">
+          <h2><Share2 aria-hidden="true" /> Share to your social media</h2>
+          <div className="promo-socials" aria-label="Sharing options" role="group">
+            {socials.map(({ name, icon, href }) => (
+              <a href={href} target="_blank" rel="noopener noreferrer" key={name}>
+                <span className={`promo-art promo-social-icon promo-social-${icon}`} aria-hidden="true" />
+                {name}
+              </a>
+            ))}
+            <button type="button" aria-label="Copy link for Instagram" onClick={() => onCopy('Link copied. Paste it into Instagram.')}>
+              <span className="promo-art promo-social-icon promo-social-instagram" aria-hidden="true" />
+              Instagram
+            </button>
+            <button type="button" aria-label="More sharing options" onClick={onShare}>
+              <span className="promo-art promo-social-icon promo-social-more" aria-hidden="true" />
+              More
+            </button>
+          </div>
+          <button type="button" className="promo-action" onClick={onShare}><Share2 aria-hidden="true" /> Share Link</button>
+          <div className="promo-copy">
+            <label className="promo-link">
+              <Link aria-hidden="true" />
+              <input aria-label="Share link" value={link} readOnly onFocus={event => event.currentTarget.select()} />
+            </label>
+            <button type="button" className="promo-action" onClick={() => onCopy()}><Copy aria-hidden="true" /> Copy</button>
+          </div>
+          <p className={message ? 'promo-message' : 'sr-only'} role="status">{message}</p>
+        </section>
+      </div>
+    </RewardPage>
+  );
+}
+
+interface NoviceTaskProps {
+  reward: number;
+  guideRead: boolean;
+  practiceComplete: boolean;
+  claimed: boolean;
+  onBack: () => void;
+  onRead: () => void;
+  onPlay: () => void;
+  onClaim: () => void;
+}
+
+export function NoviceTask({ reward, guideRead, practiceComplete, claimed, onBack, onRead, onPlay, onClaim }: NoviceTaskProps) {
+  return (
+    <RewardPage title="Novice Task" onBack={onBack}>
+      <div className="promo-novice">
+        <RewardHero lead="Novice" emphasis="Task">
+          Learn how the demo works · <b>{reward}</b> virtual points
+        </RewardHero>
+
+        <section className="promo-panel promo-feature">
+          <span className="promo-art promo-book" aria-hidden="true" />
+          <div className="promo-feature-copy">
+            <h2>Tiger Spin tutorial</h2>
+            <p>Read the practice-mode guide.</p>
+            <p className="promo-detail">Outcomes are scripted for demonstration. Credits cannot be cashed out.</p>
+            <button type="button" className="promo-action" disabled={guideRead} onClick={onRead}>
+              {guideRead ? <Check aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
+              {guideRead ? 'Completed' : 'Mark guide read'}
+            </button>
+          </div>
+        </section>
+
+        <section className="promo-panel promo-feature">
+          <span className="promo-art promo-controller" aria-hidden="true" />
+          <div className="promo-feature-copy">
+            <h2>Try one practice round</h2>
+            <progress className="promo-progress" aria-label="Practice rounds completed" value={Number(practiceComplete)} max={1} />
+            <p>{Number(practiceComplete)}/1 complete</p>
+            <button type="button" className="promo-action promo-play" onClick={onPlay}><Play aria-hidden="true" /> GO</button>
+          </div>
+        </section>
+
+        <button type="button" className="promo-panel promo-claim" disabled={claimed || !guideRead || !practiceComplete} onClick={onClaim}>
+          <span className="promo-art promo-gift" aria-hidden="true" />
+          <span className="promo-claim-label">
+            {claimed && <Check aria-hidden="true" />}
+            {!claimed && (!guideRead || !practiceComplete) && <LockKeyhole aria-hidden="true" />}
+            {claimed ? 'Received' : 'Receive'} <strong>{reward}</strong> demo points
+          </span>
+        </button>
+        <p className="sr-only" role="status">{claimed ? `${reward} demo points received.` : ''}</p>
+      </div>
+    </RewardPage>
+  );
+}

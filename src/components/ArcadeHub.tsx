@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowDownToLine, ArrowUpToLine, ChevronRight, CircleHelp, Gift, Globe, Headphones, Home, Info, Plus, RefreshCw, Share2, User, Wallet, Copy, Coins, Trophy, History } from 'lucide-react';
+import { ArrowLeft, ArrowDownToLine, ArrowUpToLine, ChevronRight, CircleHelp, Gift, Globe, Headphones, Home, Info, Plus, RefreshCw, Share2, User, Wallet, Coins, Trophy, History } from 'lucide-react';
 import { DailyBonus } from './DailyBonus';
+import { InviteFriends, NoviceTask } from './PromotionRewards';
 import { characterPose, characterPreview } from '../game/characters';
 import { ASSETS, DEFAULT_BALANCE, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
 import { loadPersistedState, savePersistedState } from '../game/engine';
@@ -12,12 +13,13 @@ type Data = { days:string[]; practice:number; tutorial:boolean; claimed:boolean;
 const KEY='tiger-hub-v1';
 const amounts=[100,1000,2000,5000,10000,20000,50000,100000,200000];
 const daily=[10,30,20,20,20,20,50];
+const noviceReward = 500;
 const initial:Data={days:[],practice:0,tutorial:false,claimed:false,points:0,history:[],language:'English'};
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function fmt(n:number){return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
-const titles:Partial<Record<Page,string>>={promotion:'Promotion',withdraw:'Withdrawals · Demo',support:'Customer Service',profile:'Information',invite:'Invite',novice:'Novice task',deposit:'Demo credits',account:'Demo withdrawal account',history:'Demo history',about:'About',language:'Language'};
+const titles:Partial<Record<Page,string>>={promotion:'Promotion',withdraw:'Withdrawals · Demo',support:'Customer Service',profile:'Information',deposit:'Demo credits',account:'Demo withdrawal account',history:'Demo history',about:'About',language:'Language'};
 const faq=[
  ['How can I withdraw funds?','This is a practice arcade. Credits have no cash value and cannot be withdrawn.'],
  ['Is this platform worth trusting?','Tiger Spin is a scripted practice game, not a real-money service. Never enter bank or payment credentials.'],
@@ -179,9 +181,9 @@ export default function ArcadeHub(){
  const addCredits=()=>{const current=loadPersistedState();const next={...current,balance:current.balance+500};savePersistedState(next);setBalance(next.balance);update(d=>({...d,history:[{date:today(),label:'Free demo credits',amount:500},...d.history]}));setMessage('500 free practice credits added.');};
  const resetCredits=()=>{const current=loadPersistedState();savePersistedState({...current,balance:DEFAULT_BALANCE});setBalance(DEFAULT_BALANCE);setMessage('Practice balance reset.');};
  const link=typeof window!=='undefined'?window.location.origin+window.location.pathname:'';
- const copy=async()=>{try{await navigator.clipboard.writeText(link);setMessage('Arcade link copied.');}catch{setMessage('Copy the link manually.');}};
+ const copy=async(copiedMessage = 'Arcade link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin demo arcade',url:link});}else await copy();}catch{/* cancelled */}};
- const claimNovice=()=>update(d=>{if(d.claimed||!d.tutorial||d.practice<1)return d;return {...d,claimed:true,points:d.points+500,history:[{date:today(),label:'Tutorial demo points',amount:500},...d.history]};});
+ const claimNovice=()=>update(d=>{if(d.claimed||!d.tutorial||d.practice<1)return d;return {...d,claimed:true,points:d.points+noviceReward,history:[{date:today(),label:'Tutorial demo points',amount:noviceReward},...d.history]};});
  if(launch && page !== 'game')return <GameOpening key={launch.slug} game={launch} mobile={launch.mobileLoading}/>;
  if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} onPracticeComplete={onPracticeComplete}/>;
  if (page === 'daily') return (
@@ -191,6 +193,21 @@ export default function ArcadeHub(){
    claimedToday={data.days.includes(today())}
    onBack={back}
    onClaim={claimDaily}
+  />
+ );
+ if (page === 'invite') return (
+  <InviteFriends points={data.points} link={link} message={message} onBack={back} onCopy={copy} onShare={share} />
+ );
+ if (page === 'novice') return (
+  <NoviceTask
+   reward={noviceReward}
+   guideRead={data.tutorial}
+   practiceComplete={data.practice >= 1}
+   claimed={data.claimed}
+   onBack={back}
+   onRead={() => update(d => ({ ...d, tutorial: true }))}
+   onPlay={() => startLaunch(tigerGame)}
+   onClaim={claimNovice}
   />
  );
  const nav=[{page:'home' as const,label:'Arcade',icon:Home},{page:'promotion' as const,label:'Promotion',icon:Gift},{page:'withdraw' as const,label:'Withdrawals',icon:Wallet},{page:'support' as const,label:'Support',icon:Headphones},{page:'profile' as const,label:'Information',icon:User}];
@@ -203,8 +220,6 @@ export default function ArcadeHub(){
  <main className="ah-content" key={page}>
  {page==='home'&&<LobbyGames onPlay={startLaunch}/>}
  {page==='promotion'&&promotions.map(p=><Banner key={p.page} title={p.title} desc={p.desc} icon={p.icon} action={()=>navigate(p.page)}/>)}
- {page==='novice'&&<><Banner title="NOVICE TASK" desc="Learn how the demo works · 500 virtual points" icon={<Trophy/>}/><section className="ah-panel"><h3>Tiger Spin tutorial</h3><p>Read the practice-mode guide.</p><p className="ah-muted">Outcomes are scripted for demonstration; credits cannot be cashed out.</p><button className="ah-primary" disabled={data.tutorial} onClick={()=>update(d=>({...d,tutorial:true}))}>{data.tutorial?'Completed':'Mark guide read'}</button></section><section className="ah-panel"><h3>Try one practice round</h3><progress value={Math.min(1,data.practice)} max={1}/><p>{Math.min(1,data.practice)}/1 complete</p><button className="ah-primary" onClick={()=>startLaunch(tigerGame)}>GO</button></section><button className="ah-primary ah-wide" disabled={data.claimed||!data.tutorial||data.practice<1} onClick={claimNovice}>{data.claimed?'Received':'Receive 500 demo points'}</button></>}
- {page==='invite'&&<><Banner title="INVITE FRIENDS" desc="Share the demo arcade" icon={<Share2/>}/><section className="ah-panel"><h3>My invitation</h3><p>No tracked registrations or referral payments in demo mode.</p></section><section className="ah-panel"><h3>My Rewards</h3><p className="ah-big">{data.points} virtual points</p><p className="ah-muted">Earned from optional check-in and tutorial. Not cash.</p></section><section className="ah-panel"><h3>Share to your social media</h3><button className="ah-primary" onClick={share}><Share2 size={18}/> Share link</button><div className="ah-copy"><input aria-label="Share link" readOnly value={link}/><button className="ah-primary" onClick={copy}><Copy size={16}/> Copy</button></div></section></>}
  {page==='withdraw'&&<><section className="ah-panel"><div className="ah-row"><div><strong className="ah-big">{fmt(balance)} credits</strong><p>Account balance</p></div><button aria-label="Refresh balance" onClick={()=>setBalance(loadPersistedState().balance)}><RefreshCw/></button></div><hr/><p>Withdrawable amount: <b>0.00</b></p></section><div className="ah-amounts">{amounts.map(n=><button key={n} className={amount===String(n)?'selected':''} onClick={()=>setAmount(String(n))}>{fmt(n)}</button>)}</div><input aria-label="Demo withdrawal amount" className="ah-input" inputMode="numeric" value={amount} onChange={e=>setAmount(e.target.value.replace(/[^0-9]/g,''))}/><button className="ah-primary ah-wide" disabled={!Number.isFinite(Number(amount))||Number(amount)<=0} onClick={()=>navigate('account')}>Preview withdrawal</button><p className="ah-muted">Preview only. No actual funds can be withdrawn.</p></>}
  {page==='account'&&<section className="ah-panel"><h3>Withdrawal amount: {fmt(Number(amount)||0)} demo credits</h3><p>This is an example form. No personal or banking information is collected.</p>{['Account Name','Bank Name','Account Number','IFSC','Phone number'].map((label,i)=><label className="ah-field" key={label}>{label}<input disabled value={['Demo Player','Example Bank','•••• 0000','DEMO0000000','••••••0000'][i]} readOnly/></label>)}<button className="ah-primary ah-wide" onClick={()=>{setMessage('Preview complete. No payment or transfer was made.');}}>Confirm preview</button></section>}
  {page==='deposit'&&<section className="ah-panel"><h3>Practice balance</h3><p className="ah-big">{fmt(balance)} credits</p><p>Free credits are for this local demo only.</p><button className="ah-primary ah-wide" onClick={addCredits}><Plus/> Add 500 free credits</button><button className="ah-outline ah-wide" onClick={resetCredits}>Reset demo balance</button></section>}
