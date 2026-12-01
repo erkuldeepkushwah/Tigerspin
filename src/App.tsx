@@ -110,7 +110,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   const [winCrush, setWinCrush] = useState(false);
 
   const [lastWin, setLastWin] = useState(0);
-  // Mobile displays the last successful demo win, not a credit for the current spin.
+  // Mobile displays the last successful win, not a credit for the current spin.
   const [lastSuccessfulWin, setLastSuccessfulWin] = useState(0);
   const [evaluation, setEvaluation] = useState<SpinEvaluation | null>(null);
   const [showWinVisuals, setShowWinVisuals] = useState(false);
@@ -163,7 +163,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
     soundEngine.setEnabled(soundEnabled);
   }, [soundEnabled]);
 
-  // Persist user preferences and demo balance
+  // Persist user preferences and Practice balance
   useEffect(() => {
     savePersistedState({
       balance,
@@ -572,7 +572,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
     setLastWin(0);
     setLastSuccessfulWin(0);
     setShowWinVisuals(false);
-    updateBanner(`Demo balance reset to ${formatINR(DEFAULT_BALANCE)}`);
+    updateBanner(`Practice balance reset to ${formatINR(DEFAULT_BALANCE)}`);
   }, [updateBanner]);
 
   // Tactile press helpers for board hotspots
@@ -722,7 +722,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
         </div>
         <div
           aria-label={`${mobileLayout ? 'Last successful win' : 'Last win'} ${formatINR(mobileLayout ? lastSuccessfulWin : lastWin)}`}
-          title={mobileLayout ? 'Last successful demo win' : undefined}
+          title={mobileLayout ? 'Last successful win' : undefined}
           className={`tiger-money-text pointer-events-none absolute text-center text-[22px] font-extrabold leading-none transition-transform duration-200 ${
             showWinVisuals && lastWin > 0 ? 'scale-105 text-[#fff7b2]' : ''
           }`}
@@ -731,12 +731,12 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           {formatINR(mobileLayout ? lastSuccessfulWin : animatedWin)}
         </div>
 
-        {/* Demo Credits Footer */}
+        {/* Practice credits Footer */}
         <div
           className="pointer-events-none absolute left-0 w-full text-center text-[15px] font-extrabold tracking-[0.14em] text-[#ffd498]/75"
           style={{ top: 1370 }}
         >
-          PRACTICE MODE · SCRIPTED WINS · DEMO CREDITS
+          PRACTICE MODE · SCRIPTED WINS · Practice creditS
         </div>
 
         {/* === INTERACTIVE BOARD HOTSPOTS (aligned pixel-for-pixel to board.webp) === */}

@@ -31,7 +31,7 @@ interface InviteFriendsProps {
 }
 
 export function InviteFriends({ points, link, message, onBack, onCopy, onShare }: InviteFriendsProps) {
-  const shareTitle = 'Tiger Spin demo arcade';
+  const shareTitle = 'Tiger Spin arcade';
   const encodedLink = encodeURIComponent(link);
   const socials = [
     { name: 'WhatsApp', icon: 'whatsapp', href: `https://wa.me/?text=${encodeURIComponent(`${shareTitle} ${link}`)}` },
@@ -42,13 +42,13 @@ export function InviteFriends({ points, link, message, onBack, onCopy, onShare }
   return (
     <RewardPage title="Invite Friends" onBack={onBack}>
       <div className="promo-invite">
-        <RewardHero lead="Invite" emphasis="Friends">Share the demo arcade with your friends</RewardHero>
+        <RewardHero lead="Invite" emphasis="Friends">Share the arcade with your friends</RewardHero>
 
         <section className="promo-panel promo-feature">
           <span className="promo-art promo-people" aria-hidden="true" />
           <div className="promo-feature-copy">
             <h2>My Invitation</h2>
-            <p>No tracked registrations or referral payments in demo mode.</p>
+            <p>No tracked registrations or referral payments.</p>
           </div>
         </section>
 
@@ -110,7 +110,7 @@ export function NoviceTask({ reward, guideRead, practiceComplete, claimed, onBac
     <RewardPage title="Novice Task" onBack={onBack}>
       <div className="promo-novice">
         <RewardHero lead="Novice" emphasis="Task">
-          Learn how the demo works · <b>{reward}</b> virtual points
+          Learn how the game works · <b>{reward}</b> virtual points
         </RewardHero>
 
         <section className="promo-panel promo-feature">
@@ -118,7 +118,7 @@ export function NoviceTask({ reward, guideRead, practiceComplete, claimed, onBac
           <div className="promo-feature-copy">
             <h2>Tiger Spin tutorial</h2>
             <p>Read the practice-mode guide.</p>
-            <p className="promo-detail">Outcomes are scripted for demonstration. Credits cannot be cashed out.</p>
+            <p className="promo-detail">Outcomes are scripted. Credits cannot be cashed out.</p>
             <button type="button" className="promo-action" disabled={guideRead} onClick={onRead}>
               {guideRead ? <Check aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
               {guideRead ? 'Completed' : 'Mark guide read'}
@@ -141,10 +141,10 @@ export function NoviceTask({ reward, guideRead, practiceComplete, claimed, onBac
           <span className="promo-claim-label">
             {claimed && <Check aria-hidden="true" />}
             {!claimed && (!guideRead || !practiceComplete) && <LockKeyhole aria-hidden="true" />}
-            {claimed ? 'Received' : 'Receive'} <strong>{reward}</strong> demo points
+            {claimed ? 'Received' : 'Receive'} <strong>{reward}</strong> virtual points
           </span>
         </button>
-        <p className="sr-only" role="status">{claimed ? `${reward} demo points received.` : ''}</p>
+        <p className="sr-only" role="status">{claimed ? `${reward} virtual points received.` : ''}</p>
       </div>
     </RewardPage>
   );

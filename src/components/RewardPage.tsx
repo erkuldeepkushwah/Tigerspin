@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, Info } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import './dailyBonus.css';
 
 interface RewardPageProps {
@@ -27,10 +27,6 @@ export function RewardPage({ title, onBack, footer, children }: RewardPageProps)
           </div>
         </header>
 
-        <p className="db-notice">
-          <Info aria-hidden="true" />
-          <span><strong>DEMO ONLY</strong> · No real money, deposits or cash withdrawals</span>
-        </p>
 
         {children}
       </main>

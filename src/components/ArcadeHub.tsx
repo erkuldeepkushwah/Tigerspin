@@ -20,7 +20,7 @@ const initial:Data={withdrawals:[],days:[],practice:0,tutorial:false,claimed:fal
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
-const titles:Partial<Record<Page,string>>={withdraw:'Withdrawal',support:'Customer Service',profile:'My Account',history:'Demo history',about:'About',language:'Language'};
+const titles:Partial<Record<Page,string>>={withdraw:'Withdrawal',support:'Customer Service',profile:'My Account',history:'Activity history',about:'About',language:'Language'};
 const faq=[
  ['Is this platform worth trusting?','Tiger Spin is a scripted practice game, not a real-money service. Never enter bank or payment credentials.'],
  ['Why is the game loading slowly or not opening?','Try refreshing the page or switching off full effects in game settings.'],
@@ -90,7 +90,7 @@ function LobbyCard({ name, slug, baked, provider, firstRow, onPlay }:
   <button
    type="button"
    className={`ah-lobby-card${art === 'ready' ? '' : ' ah-lobby-missing'}`}
-   aria-label={`${name} — opens Tiger Spin demo`}
+   aria-label={`${name} — opens Tiger Spin`}
    onClick={onPlay}
   >
    {art !== 'missing' && <img
@@ -112,7 +112,6 @@ function LobbyCard({ name, slug, baked, provider, firstRow, onPlay }:
 function LobbyGames({ onPlay }: { onPlay: (game: GameLaunch) => void }) {
  return (
   <>
-   <p className="ah-lobby-demo-label">All cards launch the same free Tiger Spin demo.</p>
    <div className="ah-lobby-grid">
     {gameGroups.flatMap((group, groupIndex) => group.games.map(([name, slug, baked], index) => (
      <LobbyCard
@@ -175,11 +174,11 @@ export default function ArcadeHub(){
  const tab=(next:Page)=>{setTrail([]);setMessage('');setPage(next);};
  const back=()=>{setMessage('');setPage(trail.at(-1)||'home');setTrail(t=>t.slice(0,-1));};
  const exitGame=()=>{setBalance(loadPersistedState().balance);setLaunch(null);back();};
- const claimDaily=()=>{const date=today();update(d=>{if(d.days.includes(date)||d.days.length>=daily.length)return d;const value=daily[d.days.length];return {...d,days:[...d.days,date],points:d.points+value,history:[{date,label:'Daily demo points',amount:value},...d.history]};});};
+ const claimDaily=()=>{const date=today();update(d=>{if(d.days.includes(date)||d.days.length>=daily.length)return d;const value=daily[d.days.length];return {...d,days:[...d.days,date],points:d.points+value,history:[{date,label:'Daily virtual points',amount:value},...d.history]};});};
  const link=typeof window!=='undefined'?window.location.origin+window.location.pathname:'';
  const copy=async(copiedMessage = 'Arcade link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
- const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin demo arcade',url:link});}else await copy();}catch{/* cancelled */}};
- const claimNovice=()=>update(d=>{if(d.claimed||!d.tutorial||d.practice<1)return d;return {...d,claimed:true,points:d.points+noviceReward,history:[{date:today(),label:'Tutorial demo points',amount:noviceReward},...d.history]};});
+ const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin arcade',url:link});}else await copy();}catch{/* cancelled */}};
+ const claimNovice=()=>update(d=>{if(d.claimed||!d.tutorial||d.practice<1)return d;return {...d,claimed:true,points:d.points+noviceReward,history:[{date:today(),label:'Tutorial virtual points',amount:noviceReward},...d.history]};});
  if(launch && page !== 'game')return <GameOpening key={launch.slug} game={launch} mobile={launch.mobileLoading}/>;
  if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} onPracticeComplete={onPracticeComplete}/>;
  if (page === 'daily') return (
@@ -215,7 +214,6 @@ export default function ArcadeHub(){
    <button type="button" className="ah-player-name" aria-label="My Account" onClick={()=>tab('profile')}><b>{data.name}</b><small>Practice account</small></button>
    <span className="ah-account-link" role="group" aria-label={`Wallet, ${balance} practice coins`}><img alt="" width={47} height={33} src="data:image/webp;base64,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"/>{balance.toLocaleString('en-IN',{minimumFractionDigits:2, maximumFractionDigits:2})}</span>
  </header>:<header className="ah-header">{page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1></header>}
- {page!=='home'&&<div className="ah-notice">DEMO ONLY · No real money, deposits or cash withdrawals</div>}
  <main className="ah-content" key={page}>
  {page==='home'&&<LobbyGames onPlay={startLaunch}/>}
  {page==='withdraw'&&<section className="ah-panel">
@@ -231,7 +229,7 @@ export default function ArcadeHub(){
      const request={date:today(),amount,method,destination};
      update(d=>({...d,withdrawals:[request,...d.withdrawals]}));
      form.reset();
-     setMessage('Waiting · 5–7 days. Demo request saved on this device.');
+     setMessage('Waiting · 5–7 days. Request saved on this device.');
    }}>
     <label className="ah-field">Winning amount (₹)<input required name="amount" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder="Enter amount"/></label>
     <label className="ah-field">Payout method<select value={method} onChange={event=>{setMethod(event.target.value);setMessage('');}}>
@@ -246,8 +244,8 @@ export default function ArcadeHub(){
    </form>
    {data.withdrawals.length>0&&<section><h3>Saved requests</h3>{data.withdrawals.map((item,i)=><div className="ah-row ah-log" key={i}><span>{item.method}<small>{item.date} · {item.destination}</small><small>Waiting · 5–7 days</small></span><b>₹{item.amount.toLocaleString('en-IN')}</b></div>)}</section>}
  </section>}
- {page==='history'&&<section className="ah-panel"><h3>Local activity</h3>{data.history.length?data.history.map((e,i)=><div className="ah-row ah-log" key={i}><span>{e.label}<small>{e.date}</small></span><b>+{e.amount}</b></div>):<p>No activity yet.</p>}</section>}
- {page==='support'&&<><Banner title="CUSTOMER SERVICE" desc="Demo help and frequently asked questions" icon={<Headphones/>}/><h2>Common problems</h2>{faq.map(([q,a],i)=><section key={q} className="ah-panel ah-faq"><button aria-expanded={faqOpen===i} onClick={()=>setFaqOpen(faqOpen===i?null:i)}>{q}<ChevronRight/></button>{faqOpen===i&&<p>{a}</p>}</section>)}</>}
+ {page==='history'&&<section className="ah-panel"><h3>Local activity</h3>{data.history.length?data.history.map((e,i)=><div className="ah-row ah-log" key={i}><span>{e.label.replace(/\bdemo\b/gi,'virtual')}<small>{e.date}</small></span><b>+{e.amount}</b></div>):<p>No activity yet.</p>}</section>}
+ {page==='support'&&<><Banner title="CUSTOMER SERVICE" desc="Help and frequently asked questions" icon={<Headphones/>}/><h2>Common problems</h2>{faq.map(([q,a],i)=><section key={q} className="ah-panel ah-faq"><button aria-expanded={faqOpen===i} onClick={()=>setFaqOpen(faqOpen===i?null:i)}>{q}<ChevronRight/></button>{faqOpen===i&&<p>{a}</p>}</section>)}</>}
  {page==='profile'&&<>
    <section className="ah-panel">
     <div className="ah-row ah-account-profile">
@@ -267,7 +265,7 @@ export default function ArcadeHub(){
    </section>
    <section className="ah-panel">{([{page:'invite',label:'Invite',icon:Share2},{page:'language',label:'Language',icon:Globe},{page:'history',label:'History',icon:History},{page:'about',label:'About',icon:Info}] as const).map(item=><button className="ah-menu" key={item.page} onClick={()=>navigate(item.page)}><item.icon/>{item.label}<ChevronRight/></button>)}</section></>}
  {page==='language'&&<section className="ah-panel"><h3>English</h3><p>English is the currently supported interface language.</p><p>हिंदी इंटरफ़ेस अभी उपलब्ध नहीं है।</p></section>}
- {page==='about'&&<section className="ah-panel"><h3><CircleHelp size={20}/> Tiger Spin Demo Arcade</h3><p>Free, scripted practice game. No real gambling, paid deposits, financial account collection, or cash prizes. Activity is stored on this device.</p></section>}
+ {page==='about'&&<section className="ah-panel"><h3><CircleHelp size={20}/> Tiger Spin Arcade</h3><p>Free, scripted practice game. No real gambling, paid deposits, financial account collection, or cash prizes. Activity is stored on this device.</p></section>}
  {message&&<p className="ah-message" role="status">{message}</p>}
  </main>
  {navigation}
