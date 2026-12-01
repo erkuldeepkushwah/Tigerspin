@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Check, Copy, Gift, Link, LockKeyhole, Play, Share2, Youtube } from 'lucide-react';
 import { RewardPage } from './RewardPage';
 import './promotionRewards.css';
@@ -95,7 +96,7 @@ interface NoviceTaskProps {
   reward: number;
   guideRead: boolean;
   practiceComplete: boolean;
-  watchComplete: boolean;
+  watchComplete: boolean;\n  onWatchComplete: () => void;
   claimed: boolean;
   onBack: () => void;
   onRead: () => void;
@@ -103,11 +104,29 @@ interface NoviceTaskProps {
   onClaim: () => void;
 }
 
-export function NoviceTask({ reward, guideRead, practiceComplete, watchComplete, claimed, onBack, onRead, onPlay, onClaim }: NoviceTaskProps) {
+interface YouTubeApiWindow extends Window {YT?:{Player:new(element:HTMLElement,options:unknown)=>{destroy:()=>void;getCurrentTime:()=>number}};onYouTubeIframeAPIReady?:()=>void}
+function TutorialVideo({completed,onComplete}:{completed:boolean;onComplete:()=>void}){
+ const host=useRef<HTMLDivElement>(null);const [seconds,setSeconds]=useState(0);
+ useEffect(()=>{let active=true,timer=0,elapsed=0,lastTime=0;let player:{destroy:()=>void;getCurrentTime:()=>number}|undefined;const view=window as YouTubeApiWindow;
+ const create=()=>{if(!active||!host.current||!view.YT?.Player)return;player=new view.YT.Player(host.current,{videoId:'dLT8z1LmYbM',playerVars:{origin:window.location.origin,rel:0},events:{onStateChange:(event:{data:number})=>{if(timer)window.clearInterval(timer);timer=0;if(event.data!==1||completed)return;lastTime=player?.getCurrentTime()??0;timer=window.setInterval(()=>{const current=player?.getCurrentTime()??lastTime;const delta=current-lastTime;if(delta>0&&delta<1.5)elapsed+=delta;lastTime=current;setSeconds(Math.min(20,Math.floor(elapsed)));if(elapsed>=20){window.clearInterval(timer);timer=0;onComplete()}},250)}}})};
+ if(view.YT?.Player)create();else{const prior=view.onYouTubeIframeAPIReady;view.onYouTubeIframeAPIReady=()=>{prior?.();create()};if(!document.querySelector('script[data-youtube-iframe-api]')){const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.dataset.youtubeIframeApi='true';document.head.append(script)}}
+ return()=>{active=false;if(timer)window.clearInterval(timer);player?.destroy()};
+ },[completed,onComplete]);
+ return <><div className="promo-video-frame"><div ref={host}/></div><p>{completed?'Video watched':`Watch for 20 seconds · ${seconds}/20`}</p><progress className="promo-progress" aria-label="Video watch progress" value={completed?20:seconds} max={20}/></>;
+}
+
+export function NoviceTask({ reward, guideRead, practiceComplete, watchComplete, onWatchComplete, claimed, onBack, onRead, onPlay, onClaim }: NoviceTaskProps) {
   return (
     <RewardPage title="Novice Task" onBack={onBack}>
       <div className="promo-novice">
         <RewardHero lead="Novice" emphasis="Task" />
+
+        <section className="promo-panel promo-feature">
+          <div className="promo-feature-copy promo-video-task">
+            <h2><Youtube aria-hidden="true" /> Watch the video</h2>
+            <TutorialVideo completed={watchComplete} onComplete={onWatchComplete} />
+          </div>
+        </section>
 
         <section className="promo-panel promo-feature">
           <span className="promo-art promo-book" aria-hidden="true" />
@@ -136,7 +155,7 @@ export function NoviceTask({ reward, guideRead, practiceComplete, watchComplete,
           <span className="promo-claim-label">
             {claimed && <Check aria-hidden="true" />}
             {!claimed && (!guideRead || !practiceComplete || !watchComplete) && <LockKeyhole aria-hidden="true" />}
-            {claimed ? 'Received' : 'Receive'} <strong>{reward}</strong> virtual points
+            {claimed ? 'Received' : 'Receive'} <strong>₹{reward}</strong>
           </span>
         </button>
         <p className="sr-only" role="status">{claimed ? `${reward} virtual points received.` : ''}</p>
