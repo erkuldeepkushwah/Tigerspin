@@ -5,7 +5,7 @@ import './promotionHome.css';
 
 const offers = [
   { page: 'invite', title: 'Invite', accent: 'Friends', description: 'Share the arcade with your friends.' },
-  { page: 'novice', title: 'Novice', accent: 'Task', description: 'Watch YouTube videos.' },
+  { page: 'novice', title: 'Watch', accent: 'Videos', description: 'Browse 7 YouTube videos.' },
   { page: 'daily', title: 'Daily', accent: 'Bonus', description: 'Optional daily check-in for virtual rewards.' },
 ] as const;
 
