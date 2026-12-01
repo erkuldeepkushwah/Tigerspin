@@ -12,7 +12,7 @@ import './arcadeHub.css';
 type Page = 'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
 type Entry = { date:string; label:string; amount:number };
 type WithdrawalDraft = { date:string; amount:number; method:string; destination:string };
-type Data = { withdrawals:WithdrawalDraft[]; days:string[]; practice:number; tutorial:boolean; claimed:boolean; points:number; history:Entry[]; language:string; name:string };
+type Data = { withdrawals:WithdrawalDraft[]; days:string[]; practice:number; tutorial:boolean; videoWatched:boolean; claimed:boolean; points:number; history:Entry[]; language:string; name:string };
 const KEY='tiger-hub-v1';
 const daily=[10,30,20,20,20,20,50];
 const noviceReward = 50;
