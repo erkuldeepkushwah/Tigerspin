@@ -12,10 +12,10 @@ import './arcadeHub.css';
 type Page = 'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
 type Entry = { date:string; label:string; amount:number };
 type WithdrawalDraft = { date:string; amount:number; method:string; destination:string };
-type Data = { withdrawals:WithdrawalDraft[]; days:string[]; practice:number; points:number; history:Entry[]; language:string; name:string };
+type Data = { withdrawals:WithdrawalDraft[]; days:string[]; practice:number; points:number; watchedVideos:string[]; history:Entry[]; language:string; name:string };
 const KEY='tiger-hub-v1';
 const daily=[10,30,20,20,20,20,50];
-const initial:Data={withdrawals:[],days:[],practice:0,points:0,history:[],language:'English',name:'Tiger Player'};
+const initial:Data={withdrawals:[],days:[],practice:0,points:0,watchedVideos:[],history:[],language:'English',name:'Tiger Player'};
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -171,6 +171,10 @@ export default function ArcadeHub(){
  const back=()=>{setMessage('');setPage(trail.at(-1)||'home');setTrail(t=>t.slice(0,-1));};
  const exitGame=()=>{setBalance(loadPersistedState().balance);setLaunch(null);back();};
  const claimDaily=()=>{const date=today();update(d=>{if(d.days.includes(date)||d.days.length>=daily.length)return d;const value=daily[d.days.length];return {...d,days:[...d.days,date],points:d.points+value,history:[{date,label:'Daily virtual points',amount:value},...d.history]};});};
+ const rewardVideo=(id:string)=>update(d=>{
+  if(d.watchedVideos?.includes(id))return d;
+  return {...d,watchedVideos:[...(d.watchedVideos||[]),id],points:d.points+50,history:[{date:today(),label:'Video watch reward',amount:50},...d.history]};
+ });
  const link=typeof window!=='undefined'?window.location.origin+window.location.pathname:'';
  const copy=async(copiedMessage = 'Arcade link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin arcade',url:link});}else await copy();}catch{/* cancelled */}};
@@ -188,7 +192,7 @@ export default function ArcadeHub(){
  if (page === 'invite') return (
   <InviteFriends points={data.points} link={link} message={message} onBack={back} onCopy={copy} onShare={share} />
  );
- if (page === 'novice') return <NoviceTask onBack={back} />;
+ if (page === 'novice') return <NoviceTask onBack={back} points={data.points} watchedVideos={data.watchedVideos||[]} onReward={rewardVideo} />;
  const navigation = <ArcadeNavigation current={page} onTab={tab} />;
  if (page === 'promotion') return <PromotionHome onOpen={navigate} navigation={navigation} />;
  return <div className="ah-frame">

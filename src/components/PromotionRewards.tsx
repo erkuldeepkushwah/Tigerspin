@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Copy, Link, Share2, Youtube } from 'lucide-react';
 import { RewardPage } from './RewardPage';
 import './promotionRewards.css';
@@ -102,23 +102,93 @@ const noviceVideos = [
   { id: '35NH6I8MS2o', label: 'Video 6' },
 ];
 
-function NoviceVideo({ id, label, active, onPlay }: { id: string; label: string; active: boolean; onPlay: () => void }) {
-  if (active) {
-    return (
-      <iframe
-        className="promo-video-frame"
-        title={`YouTube · ${label}`}
-        src={`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1`}
-        width={560}
-        height={315}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allowFullScreen
-      />
-    );
-  }
+type VideoPlayer = {
+  getCurrentTime: () => number;
+  destroy: () => void;
+};
+type YouTubeApi = {
+  Player: new (element: HTMLElement, options: {
+    videoId: string;
+    width: string;
+    height: string;
+    playerVars: Record<string, string | number>;
+    events: { onStateChange: (event: { data: number }) => void };
+  }) => VideoPlayer;
+  PlayerState: { PLAYING: number };
+};
 
-  return (
+let apiPromise: Promise<YouTubeApi> | null = null;
+function youtubeApi(): Promise<YouTubeApi> {
+  if (apiPromise) return apiPromise;
+  apiPromise = new Promise((resolve, reject) => {
+    const global = window as typeof window & { YT?: YouTubeApi; onYouTubeIframeAPIReady?: () => void };
+    if (global.YT?.Player) { resolve(global.YT); return; }
+    const previous = global.onYouTubeIframeAPIReady;
+    global.onYouTubeIframeAPIReady = () => { previous?.(); resolve(global.YT!); };
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.onerror = () => { apiPromise = null; reject(new Error('Video player unavailable')); };
+    document.head.append(script);
+  });
+  return apiPromise;
+}
+
+function NoviceVideo({ id, label, active, earned, onPlay, onReward }: {
+  id: string; label: string; active: boolean; earned: boolean; onPlay: () => void; onReward: (id: string) => void;
+}) {
+  const playerHost = useRef<HTMLDivElement>(null);
+  const [seconds, setSeconds] = useState(0);
+  const [error, setError] = useState(false);
+  const earnedRef = useRef(earned);
+  const rewardRef = useRef(onReward);
+  earnedRef.current = earned;
+  rewardRef.current = onReward;
+
+  useEffect(() => {
+    if (!active || !playerHost.current) return;
+    let cancelled = false;
+    let playing = false;
+    let player: VideoPlayer | undefined;
+    let lastPosition = 0;
+    let watched = 0;
+    const interval = window.setInterval(() => {
+      if (!playing || document.hidden || earnedRef.current || !player) return;
+      const position = player.getCurrentTime();
+      const elapsed = position - lastPosition;
+      lastPosition = position;
+      if (elapsed <= 0 || elapsed > 1.5) return;
+      watched += elapsed;
+      setSeconds(Math.min(25, Math.floor(watched)));
+      if (watched >= 25) {
+        playing = false;
+        earnedRef.current = true;
+        rewardRef.current(id);
+      }
+    }, 500);
+    void youtubeApi().then(api => {
+      if (cancelled || !playerHost.current) return;
+      player = new api.Player(playerHost.current, {
+        videoId: id,
+        width: '100%',
+        height: '100%',
+        playerVars: { autoplay: 1, playsinline: 1, origin: window.location.origin },
+        events: {
+          onStateChange: event => {
+            playing = event.data === api.PlayerState.PLAYING;
+            lastPosition = player?.getCurrentTime() ?? 0;
+          },
+        },
+      });
+    }).catch(() => { if (!cancelled) setError(true); });
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+      player?.destroy();
+    };
+  }, [active, id]);
+
+  return <div className="promo-video-item">
+  {active ? <div className="promo-video-frame"><div ref={playerHost} aria-label={`YouTube · ${label}`} /></div> : (
     <button
       type="button"
       className="promo-video-cover"
@@ -127,18 +197,25 @@ function NoviceVideo({ id, label, active, onPlay }: { id: string; label: string;
     >
       <img src={`/promotion/videos/${id}.webp`} alt="" width={768} height={432} loading="lazy" decoding="async" />
     </button>
-  );
+  )}
+  <p className="promo-video-reward" role="status">
+    {earned ? '₹50 virtual points added' : error ? 'Video unavailable. Try again.' : active ? `Watch 25 sec · ${seconds}/25 sec · Earn ₹50 virtual points` : 'Watch 25 sec · Earn ₹50 virtual points'}
+  </p>
+  </div>;
 }
 
-export function NoviceTask({ onBack }: { onBack: () => void }) {
+export function NoviceTask({ onBack, points, watchedVideos, onReward }: {
+  onBack: () => void; points: number; watchedVideos: string[]; onReward: (id: string) => void;
+}) {
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
   return (
     <RewardPage title="Novice Task" onBack={onBack}>
       <section className="promo-video-list" aria-labelledby="novice-video-heading">
         <h2 id="novice-video-heading"><Youtube aria-hidden="true" /> YouTube videos</h2>
+        <p className="promo-video-balance">Rewards ₹{points.toLocaleString('en-IN')} · virtual points</p>
         {noviceVideos.map(({ id, label }) => (
-          <NoviceVideo key={id} id={id} label={label} active={activeVideoId === id} onPlay={() => setActiveVideoId(id)} />
+          <NoviceVideo key={id} id={id} label={label} active={activeVideoId === id} earned={watchedVideos.includes(id)} onPlay={() => setActiveVideoId(id)} onReward={onReward} />
         ))}
       </section>
     </RewardPage>

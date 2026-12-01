@@ -258,6 +258,15 @@
 }
 
 .promo-video-frame { min-height: 200px; }
+.promo-video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+.promo-video-reward, .promo-video-balance {
+  margin: 5px 0 0;
+  color: #ffea73;
+  font-size: 14px;
+}
+
+.promo-video-item { min-width: 0; }
 
 .promo-video-cover {
   overflow: hidden;
