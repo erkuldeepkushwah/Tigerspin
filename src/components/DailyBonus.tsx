@@ -50,7 +50,7 @@ export function DailyBonus({ rewards, claimedCount, claimedToday, onBack, onClai
 
       <p className="db-footnote">
         <Info aria-hidden="true" />
-        <span>Missed days do not reset your progress. Rewards have no cash value.</span>
+        <span>Missed days do not reset your progress.</span>
       </p>
       <p className="sr-only" role="status">
         {claimedToday ? `Day ${claimedCount} reward claimed.` : ''}

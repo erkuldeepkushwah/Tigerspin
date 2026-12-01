@@ -731,14 +731,6 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           {formatINR(mobileLayout ? lastSuccessfulWin : animatedWin)}
         </div>
 
-        {/* Practice credits Footer */}
-        <div
-          className="pointer-events-none absolute left-0 w-full text-center text-[15px] font-extrabold tracking-[0.14em] text-[#ffd498]/75"
-          style={{ top: 1370 }}
-        >
-          PRACTICE MODE · SCRIPTED WINS · Practice creditS
-        </div>
-
         {/* === INTERACTIVE BOARD HOTSPOTS (aligned pixel-for-pixel to board.webp) === */}
 
         {/* Pause Button */}

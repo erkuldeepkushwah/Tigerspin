@@ -95,7 +95,7 @@
 
 .db-laurel-right { transform: scaleX(-1); }
 
-.db-notice, .db-footnote {
+.db-footnote {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,15 +108,7 @@
   line-height: 1.35;
 }
 
-.db-notice {
-  width: fit-content;
-  margin: 0 auto 11px;
-  padding: 5px 10px;
-  border: 1px solid #b47331;
-  background: #200618c9;
-}
-
-.db-notice svg, .db-footnote svg {
+.db-footnote svg {
   width: 1.35em;
   height: 1.35em;
   flex: none;

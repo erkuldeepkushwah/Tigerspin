@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { BookOpen, Check, Copy, Gift, Link, LockKeyhole, Play, Share2 } from 'lucide-react';
 import { RewardPage } from './RewardPage';
 import './promotionRewards.css';
@@ -6,16 +5,14 @@ import './promotionRewards.css';
 interface RewardHeroProps {
   lead: string;
   emphasis: string;
-  children: ReactNode;
 }
 
-function RewardHero({ lead, emphasis, children }: RewardHeroProps) {
+function RewardHero({ lead, emphasis }: RewardHeroProps) {
   return (
     <div className="db-hero promo-hero">
       <span className="promo-art promo-hero-art" aria-hidden="true" />
       <div className="db-hero-copy">
         <strong aria-hidden="true">{lead} <em>{emphasis}</em></strong>
-        <p>{children}</p>
       </div>
     </div>
   );
@@ -42,7 +39,7 @@ export function InviteFriends({ points, link, message, onBack, onCopy, onShare }
   return (
     <RewardPage title="Invite Friends" onBack={onBack}>
       <div className="promo-invite">
-        <RewardHero lead="Invite" emphasis="Friends">Share the arcade with your friends</RewardHero>
+        <RewardHero lead="Invite" emphasis="Friends" />
 
         <section className="promo-panel promo-feature">
           <span className="promo-art promo-people" aria-hidden="true" />
@@ -109,16 +106,13 @@ export function NoviceTask({ reward, guideRead, practiceComplete, claimed, onBac
   return (
     <RewardPage title="Novice Task" onBack={onBack}>
       <div className="promo-novice">
-        <RewardHero lead="Novice" emphasis="Task">
-          Learn how the game works · <b>{reward}</b> virtual points
-        </RewardHero>
+        <RewardHero lead="Novice" emphasis="Task" />
 
         <section className="promo-panel promo-feature">
           <span className="promo-art promo-book" aria-hidden="true" />
           <div className="promo-feature-copy">
             <h2>Tiger Spin tutorial</h2>
-            <p>Read the practice-mode guide.</p>
-            <p className="promo-detail">Outcomes are scripted. Credits cannot be cashed out.</p>
+            <p>Tap Spin to play one round.</p>
             <button type="button" className="promo-action" disabled={guideRead} onClick={onRead}>
               {guideRead ? <Check aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
               {guideRead ? 'Completed' : 'Mark guide read'}

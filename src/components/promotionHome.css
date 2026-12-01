@@ -15,7 +15,6 @@
 }
 
 .db-frame-with-footer .db-heading { grid-column: 2; }
-.db-frame-with-footer .db-notice { margin-bottom: clamp(12px, 3.4vw, 20px); }
 
 .ph-offers {
   --ph-art: url('./promotionHomeArtwork.webp');
