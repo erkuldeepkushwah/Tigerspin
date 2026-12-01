@@ -324,9 +324,33 @@
   .promo-hero .db-hero-copy { width: 54%; }
 }
 
-.promo-video-task { width:100%; }
-.promo-video-task h2 { display:flex; align-items:center; gap:7px; }
-.promo-video-frame { width:100%; aspect-ratio:16/9; margin:8px 0; overflow:hidden; border-radius:10px; background:#100813; }
-.promo-video-frame iframe { display:block; width:100%; height:100%; border:0; }
-.promo-video-frame > div { width:100%; height:100%; }
-.promo-video-task .promo-progress { accent-color:#f2b830; }
+.promo-video-task { padding: clamp(9px, 2.8vw, 17px); }
+
+.promo-video-task h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.promo-video-task h2 svg { width: 1.2em; flex: none; }
+.promo-video-task label { display: grid; gap: 5px; margin: 12px 0; }
+.promo-video-task select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #9a618c;
+  border-radius: 8px;
+  color: #fff4fc;
+  background: #311339;
+  font: inherit;
+}
+
+.promo-video-frame {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 10px;
+  background: #100813;
+}
