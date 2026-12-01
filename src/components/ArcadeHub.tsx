@@ -11,11 +11,12 @@ import './arcadeHub.css';
 
 type Page = 'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
 type Entry = { date:string; label:string; amount:number };
-type Data = { days:string[]; practice:number; tutorial:boolean; claimed:boolean; points:number; history:Entry[]; language:string; name:string };
+type WithdrawalDraft = { date:string; amount:number; method:string; destination:string };
+type Data = { withdrawals:WithdrawalDraft[]; days:string[]; practice:number; tutorial:boolean; claimed:boolean; points:number; history:Entry[]; language:string; name:string };
 const KEY='tiger-hub-v1';
 const daily=[10,30,20,20,20,20,50];
 const noviceReward = 500;
-const initial:Data={days:[],practice:0,tutorial:false,claimed:false,points:0,history:[],language:'English',name:'Tiger Player'};
+const initial:Data={withdrawals:[],days:[],practice:0,tutorial:false,claimed:false,points:0,history:[],language:'English',name:'Tiger Player'};
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -218,13 +219,32 @@ export default function ArcadeHub(){
  <main className="ah-content" key={page}>
  {page==='home'&&<LobbyGames onPlay={startLaunch}/>}
  {page==='withdraw'&&<section className="ah-panel">
-   <h2>Available to withdraw</h2><strong className="ah-big">₹0.00</strong>
-   <label className="ah-field">Withdrawal method
-    <select value={method} onChange={event=>setMethod(event.target.value)}>
+   <h2>Withdrawal request</h2>
+   <p>Use sample details. Requests are saved on this device while payouts are offline.</p>
+   <form className="ah-account-form" autoComplete="off" onSubmit={event=>{
+     event.preventDefault();
+     const form=event.currentTarget;
+     const fields=new FormData(form);
+     const amount=Number(fields.get('amount'));
+     const account=String(fields.get('destination')??'').trim();
+     const destination=method==='Bank transfer' ? 'Account ending '+account.slice(-4) : 'UPI ••••@'+account.split('@')[1];
+     const request={date:today(),amount,method,destination};
+     update(d=>({...d,withdrawals:[request,...d.withdrawals]}));
+     form.reset();
+     setMessage('Request saved on this device. No payment has been sent.');
+   }}>
+    <label className="ah-field">Winning amount (₹)<input required name="amount" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder="Enter amount"/></label>
+    <label className="ah-field">Payout method<select value={method} onChange={event=>{setMethod(event.target.value);setMessage('');}}>
      {['Bank transfer','Paytm','PhonePe','Google Pay'].map(name=><option key={name}>{name}</option>)}
-    </select>
-   </label>
-   <p role="status">Cash payouts via {method} are unavailable. Your wallet holds practice coins.</p>
+    </select></label>
+    {method==='Bank transfer'?<fieldset key="bank">
+     <label className="ah-field">Account holder name<input required pattern=".*\S.*" maxLength={80} placeholder="Sample name"/></label>
+     <label className="ah-field">Account number<input name="destination" required inputMode="numeric" pattern="[0-9]{9,18}" maxLength={18} placeholder="9 to 18 digits"/></label>
+     <label className="ah-field">IFSC code<input required pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}" maxLength={11} placeholder="ABCD0123456"/></label>
+    </fieldset>:<label key={method} className="ah-field">{method} UPI ID<input required name="destination" pattern="[^@\s]+@[^@\s]+" maxLength={100} placeholder="player@upi"/></label>}
+    <button type="submit" className="ah-primary">Submit request</button>
+   </form>
+   {data.withdrawals.length>0&&<section><h3>Saved requests</h3>{data.withdrawals.map((item,i)=><div className="ah-row ah-log" key={i}><span>{item.method}<small>{item.date} · {item.destination}</small></span><b>₹{item.amount.toLocaleString('en-IN')}</b></div>)}</section>}
  </section>}
  {page==='history'&&<section className="ah-panel"><h3>Local activity</h3>{data.history.length?data.history.map((e,i)=><div className="ah-row ah-log" key={i}><span>{e.label}<small>{e.date}</small></span><b>+{e.amount}</b></div>):<p>No activity yet.</p>}</section>}
  {page==='support'&&<><Banner title="CUSTOMER SERVICE" desc="Demo help and frequently asked questions" icon={<Headphones/>}/><h2>Common problems</h2>{faq.map(([q,a],i)=><section key={q} className="ah-panel ah-faq"><button aria-expanded={faqOpen===i} onClick={()=>setFaqOpen(faqOpen===i?null:i)}>{q}<ChevronRight/></button>{faqOpen===i&&<p>{a}</p>}</section>)}</>}
