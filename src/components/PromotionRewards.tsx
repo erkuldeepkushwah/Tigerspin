@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { BookOpen, Check, Copy, Gift, Link, LockKeyhole, Play, Share2, Youtube } from 'lucide-react';
+import { Copy, Link, Share2, Youtube } from 'lucide-react';
 import { RewardPage } from './RewardPage';
 import './promotionRewards.css';
 
@@ -92,17 +91,6 @@ export function InviteFriends({ points, link, message, onBack, onCopy, onShare }
   );
 }
 
-interface NoviceTaskProps {
-  reward: number;
-  guideRead: boolean;
-  practiceComplete: boolean;
-  claimed: boolean;
-  onBack: () => void;
-  onRead: () => void;
-  onPlay: () => void;
-  onClaim: () => void;
-}
-
 const noviceVideos = [
   { id: 'dLT8z1LmYbM', label: 'Original video' },
   { id: 'jI7W5fnrqMs', label: 'Video 1' },
@@ -113,74 +101,26 @@ const noviceVideos = [
   { id: '35NH6I8MS2o', label: 'Video 6' },
 ];
 
-function NoviceVideos() {
-  const [selectedId, setSelectedId] = useState(noviceVideos[0].id);
-  const video = noviceVideos.find(({ id }) => id === selectedId) ?? noviceVideos[0];
-
-  return (
-    <section className="promo-panel promo-video-task">
-      <h2><Youtube aria-hidden="true" /> YouTube videos</h2>
-      <label>
-        Choose a video
-        <select value={selectedId} onChange={event => setSelectedId(event.target.value)}>
-          {noviceVideos.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-        </select>
-      </label>
-      <iframe
-        key={video.id}
-        className="promo-video-frame"
-        title={`YouTube · ${video.label}`}
-        src={`https://www.youtube.com/embed/${video.id}`}
-        width={560}
-        height={315}
-        loading="lazy"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allowFullScreen
-      />
-    </section>
-  );
-}
-
-export function NoviceTask({ reward, guideRead, practiceComplete, claimed, onBack, onRead, onPlay, onClaim }: NoviceTaskProps) {
+export function NoviceTask({ onBack }: { onBack: () => void }) {
   return (
     <RewardPage title="Novice Task" onBack={onBack}>
-      <div className="promo-novice">
-        <RewardHero lead="Novice" emphasis="Task" />
-
-        <section className="promo-panel promo-feature">
-          <span className="promo-art promo-book" aria-hidden="true" />
-          <div className="promo-feature-copy">
-            <h2>Tiger Spin tutorial</h2>
-            <p>Tap Spin to play one round.</p>
-            <button type="button" className="promo-action" disabled={guideRead} onClick={onRead}>
-              {guideRead ? <Check aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
-              {guideRead ? 'Completed' : 'Mark guide read'}
-            </button>
-          </div>
-        </section>
-
-        <section className="promo-panel promo-feature">
-          <span className="promo-art promo-controller" aria-hidden="true" />
-          <div className="promo-feature-copy">
-            <h2>Try one practice round</h2>
-            <progress className="promo-progress" aria-label="Practice rounds completed" value={Number(practiceComplete)} max={1} />
-            <p>{Number(practiceComplete)}/1 complete</p>
-            <button type="button" className="promo-action promo-play" onClick={onPlay}><Play aria-hidden="true" /> GO</button>
-          </div>
-        </section>
-
-        <button type="button" className="promo-panel promo-claim" disabled={claimed || !guideRead || !practiceComplete} onClick={onClaim}>
-          <span className="promo-art promo-gift" aria-hidden="true" />
-          <span className="promo-claim-label">
-            {claimed && <Check aria-hidden="true" />}
-            {!claimed && (!guideRead || !practiceComplete) && <LockKeyhole aria-hidden="true" />}
-            {claimed ? 'Received' : 'Receive'} <strong>₹{reward}</strong>
-          </span>
-        </button>
-        <p className="sr-only" role="status">{claimed ? `₹${reward} added to your game balance.` : ''}</p>
-        <NoviceVideos />
-      </div>
+      <section className="promo-video-list" aria-labelledby="novice-video-heading">
+        <h2 id="novice-video-heading"><Youtube aria-hidden="true" /> YouTube videos</h2>
+        {noviceVideos.map(({ id, label }) => (
+          <iframe
+            key={id}
+            className="promo-video-frame"
+            title={`YouTube · ${label}`}
+            src={`https://www.youtube.com/embed/${id}`}
+            width={560}
+            height={315}
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ))}
+      </section>
     </RewardPage>
   );
 }

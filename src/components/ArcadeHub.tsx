@@ -6,17 +6,16 @@ import { PromotionHome } from './PromotionHome';
 import { InviteFriends, NoviceTask } from './PromotionRewards';
 import { characterPose, characterPreview } from '../game/characters';
 import { ASSETS, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
-import { loadPersistedState, savePersistedState } from '../game/engine';
+import { loadPersistedState } from '../game/engine';
 import './arcadeHub.css';
 
 type Page = 'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
 type Entry = { date:string; label:string; amount:number };
 type WithdrawalDraft = { date:string; amount:number; method:string; destination:string };
-type Data = { withdrawals:WithdrawalDraft[]; days:string[]; practice:number; tutorial:boolean; claimed:boolean; points:number; history:Entry[]; language:string; name:string };
+type Data = { withdrawals:WithdrawalDraft[]; days:string[]; practice:number; points:number; history:Entry[]; language:string; name:string };
 const KEY='tiger-hub-v1';
 const daily=[10,30,20,20,20,20,50];
-const noviceReward = 50;
-const initial:Data={withdrawals:[],days:[],practice:0,tutorial:false,claimed:false,points:0,history:[],language:'English',name:'Tiger Player'};
+const initial:Data={withdrawals:[],days:[],practice:0,points:0,history:[],language:'English',name:'Tiger Player'};
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -175,7 +174,6 @@ export default function ArcadeHub(){
  const link=typeof window!=='undefined'?window.location.origin+window.location.pathname:'';
  const copy=async(copiedMessage = 'Arcade link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin arcade',url:link});}else await copy();}catch{/* cancelled */}};
- const claimNovice=()=>{if(data.claimed||!data.tutorial||data.practice<1)return;const current=loadPersistedState();const balance=current.balance+noviceReward;savePersistedState({...current,balance});setBalance(balance);update(d=>({...d,claimed:true,history:[{date:today(),label:'Novice task reward',amount:noviceReward},...d.history]}));};
  if(launch && page !== 'game')return <GameOpening key={launch.slug} game={launch} mobile={launch.mobileLoading}/>;
  if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} onPracticeComplete={onPracticeComplete}/>;
  if (page === 'daily') return (
@@ -190,18 +188,7 @@ export default function ArcadeHub(){
  if (page === 'invite') return (
   <InviteFriends points={data.points} link={link} message={message} onBack={back} onCopy={copy} onShare={share} />
  );
- if (page === 'novice') return (
-  <NoviceTask
-   reward={noviceReward}
-   guideRead={data.tutorial}
-   practiceComplete={data.practice >= 1}
-   claimed={data.claimed}
-   onBack={back}
-   onRead={() => update(d => ({ ...d, tutorial: true }))}
-   onPlay={() => startLaunch(tigerGame)}
-   onClaim={claimNovice}
-  />
- );
+ if (page === 'novice') return <NoviceTask onBack={back} />;
  const navigation = <ArcadeNavigation current={page} onTab={tab} />;
  if (page === 'promotion') return <PromotionHome onOpen={navigate} navigation={navigation} />;
  return <div className="ah-frame">
