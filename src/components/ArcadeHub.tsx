@@ -208,9 +208,7 @@ export default function ArcadeHub(){
  {page==='home'&&<LobbyGames onPlay={startLaunch}/>}
  {page==='withdraw'&&<section className="ah-panel">
    <h2>Withdrawal request</h2>
-   <p>Use sample details. Requests are saved on this device while payouts are offline.</p>
-   <p>Available practice balance ₹{availableBalance.toLocaleString('en-IN')}. Minimum request ₹5,000.</p>
-   {availableBalance<MIN_WITHDRAWAL&&<p role="status">Withdrawal requests unlock when your available practice balance reaches ₹5,000.</p>}
+   <p>Available practice balance ₹{availableBalance.toLocaleString('en-IN')}. Minimum request ₹5,000. Payouts offline.</p>
    <form className="ah-account-form" autoComplete="off" onSubmit={event=>{
      event.preventDefault();
      const form=event.currentTarget;
@@ -229,7 +227,7 @@ export default function ArcadeHub(){
      form.reset();
      setMessage('Waiting · 5–7 days. Request saved on this device.');
    }}>
-    <label className="ah-field">Winning amount (₹)<input required name="amount" type="number" inputMode="decimal" min={MIN_WITHDRAWAL} max={availableBalance} step="0.01" placeholder="Minimum ₹5,000"/></label>
+    <div className="ah-field"><input aria-label="Withdrawal amount in rupees" required name="amount" type="number" inputMode="decimal" min={MIN_WITHDRAWAL} max={availableBalance} step="0.01" placeholder="Minimum ₹5,000"/></div>
     <label className="ah-field">Payout method<select value={method} onChange={event=>{setMethod(event.target.value);setMessage('');}}>
      {['Bank transfer','Paytm','PhonePe','Google Pay'].map(name=><option key={name}>{name}</option>)}
     </select></label>
