@@ -1,4 +1,5 @@
-import { Copy, Link, Share2, Youtube } from 'lucide-react';
+import { useState } from 'react';
+import { Copy, Link, Play, Share2, Youtube } from 'lucide-react';
 import { RewardPage } from './RewardPage';
 import './promotionRewards.css';
 
@@ -101,24 +102,44 @@ const noviceVideos = [
   { id: '35NH6I8MS2o', label: 'Video 6' },
 ];
 
+function NoviceVideo({ id, label }: { id: string; label: string }) {
+  const [playing, setPlaying] = useState(false);
+
+  if (playing) {
+    return (
+      <iframe
+        className="promo-video-frame"
+        title={`YouTube · ${label}`}
+        src={`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1`}
+        width={560}
+        height={315}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className="promo-video-cover"
+      aria-label={`Play ${label} on YouTube`}
+      onClick={() => setPlaying(true)}
+    >
+      <img src={`/promotion/videos/${id}.webp`} alt="" width={768} height={432} loading="lazy" decoding="async" />
+      <span className="promo-video-play" aria-hidden="true"><Play fill="currentColor" /></span>
+    </button>
+  );
+}
+
 export function NoviceTask({ onBack }: { onBack: () => void }) {
   return (
     <RewardPage title="Novice Task" onBack={onBack}>
       <section className="promo-video-list" aria-labelledby="novice-video-heading">
         <h2 id="novice-video-heading"><Youtube aria-hidden="true" /> YouTube videos</h2>
         {noviceVideos.map(({ id, label }) => (
-          <iframe
-            key={id}
-            className="promo-video-frame"
-            title={`YouTube · ${label}`}
-            src={`https://www.youtube.com/embed/${id}`}
-            width={560}
-            height={315}
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
+          <NoviceVideo key={id} id={id} label={label} />
         ))}
       </section>
     </RewardPage>
