@@ -253,7 +253,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
     if (!free && balanceRef.current < currentBet) {
       setAutoSpin(false);
       setModal('lowBalance');
-      updateBanner('Add demo credits or lower bet');
+      updateBanner('Lower your bet or reset the practice game');
       triggerHaptic([18, 40, 18], hapticsRef.current);
       return;
     }
@@ -563,16 +563,6 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
     setPullOffset(0);
   };
 
-  const handleRefill = useCallback(
-    (amount: number) => {
-      soundEngine.playWin(2, false);
-      setBalance((b) => Math.round((b + amount) * 100) / 100);
-      updateBanner(`Added +${formatINR(amount)} demo credits`, true);
-      triggerHaptic([12, 24, 16], hapticsRef.current);
-    },
-    [updateBanner],
-  );
-
   const handleResetBalance = useCallback(() => {
     soundEngine.playButtonClick(520);
     setBalance(DEFAULT_BALANCE);
@@ -711,8 +701,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           {bonus.remaining > 0 ? `FREE SPINS: ${bonus.remaining}/10 · WILD: ${bonus.collected}/9` : bannerText}
         </div>
 
-        {/* Uploaded wallet and gold ingot decorations */}
-        <img src="/assets/icons/mega%20win/wallet.png.svg" alt="" className="pointer-events-none absolute object-contain" style={{left: 38, top: 1023, width: 48, height: 48}} />
+        {/* Win decoration */}
         {!mobileLayout && (
           <img src="/assets/icons/Tiger%20Spin%20Icons/gold_ingot.png.svg" alt="" className="tiger-desktop-win-decoration pointer-events-none absolute object-contain" style={{left: 488, top: 1023, width: 48, height: 48}} />
         )}
@@ -974,7 +963,6 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
         }}
         onLobby={onLobby}
         lobbyDisabled={spinning || !!celebration || winCrush || bonus.remaining > 0}
-        onRefill={handleRefill}
         onResetBalance={handleResetBalance}
       />
     </main>

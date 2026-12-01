@@ -89,7 +89,13 @@ async function generateCabinetArt() {
   // Match the top area's REEL_TOP height in src/game/constants.ts.
   const top = await sharp(path.join(assets, 'top tiger baground.png'))
     .resize(width, 389, { fit: 'cover' }).png().toBuffer();
-  const cabinet = await board.composite([{ input: top, left: 0, top: 0 }]).png().toBuffer();
+  // Extend the readout background across the wallet icon baked into the board.
+  const readout = await board.clone().extract({ left: 58, top: 1077, width: 1, height: 38 })
+    .resize(43, 38, { fit: 'fill', kernel: 'nearest' }).png().toBuffer();
+  const cabinet = await board.composite([
+    { input: top, left: 0, top: 0 },
+    { input: readout, left: 10, top: 1077 },
+  ]).png().toBuffer();
   await Promise.all([
     writeArcadeArt(cabinet, 'cabinet.webp', width, 84),
     writeArcadeArt(cabinet, 'cabinet-mobile.webp', 512),

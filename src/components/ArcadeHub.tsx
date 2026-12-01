@@ -1,33 +1,27 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowDownToLine, ArrowUpToLine, ChevronRight, CircleHelp, Globe, Headphones, Info, Plus, RefreshCw, Share2, Coins, History } from 'lucide-react';
+import { ArrowLeft, ChevronRight, CircleHelp, Globe, Headphones, Info, Share2, UserRound, History } from 'lucide-react';
 import { ArcadeNavigation } from './ArcadeNavigation';
 import { DailyBonus } from './DailyBonus';
 import { PromotionHome } from './PromotionHome';
 import { InviteFriends, NoviceTask } from './PromotionRewards';
 import { characterPose, characterPreview } from '../game/characters';
-import { ASSETS, DEFAULT_BALANCE, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
-import { loadPersistedState, savePersistedState } from '../game/engine';
+import { ASSETS, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
 import './arcadeHub.css';
 
-type Page = 'home'|'promotion'|'withdraw'|'support'|'profile'|'invite'|'novice'|'daily'|'deposit'|'account'|'history'|'about'|'language'|'game';
+type Page = 'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
 type Entry = { date:string; label:string; amount:number };
-type Data = { days:string[]; practice:number; tutorial:boolean; claimed:boolean; points:number; history:Entry[]; language:string };
+type Data = { days:string[]; practice:number; tutorial:boolean; claimed:boolean; points:number; history:Entry[]; language:string; name:string };
 const KEY='tiger-hub-v1';
-const amounts=[100,1000,2000,5000,10000,20000,50000,100000,200000];
 const daily=[10,30,20,20,20,20,50];
 const noviceReward = 500;
-const initial:Data={days:[],practice:0,tutorial:false,claimed:false,points:0,history:[],language:'English'};
+const initial:Data={days:[],practice:0,tutorial:false,claimed:false,points:0,history:[],language:'English',name:'Tiger Player'};
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
-function fmt(n:number){return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
-const titles:Partial<Record<Page,string>>={withdraw:'Withdrawals · Demo',support:'Customer Service',profile:'Information',deposit:'Demo credits',account:'Demo withdrawal account',history:'Demo history',about:'About',language:'Language'};
+const titles:Partial<Record<Page,string>>={support:'Customer Service',profile:'My Account',history:'Demo history',about:'About',language:'Language'};
 const faq=[
- ['How can I withdraw funds?','This is a practice arcade. Credits have no cash value and cannot be withdrawn.'],
  ['Is this platform worth trusting?','Tiger Spin is a scripted practice game, not a real-money service. Never enter bank or payment credentials.'],
- ['What if I have a problem with my deposit?','There are no paid deposits. Free demo credits are available from the Demo credits page.'],
  ['Why is the game loading slowly or not opening?','Try refreshing the page or switching off full effects in game settings.'],
- ['What if the withdrawal fails?','No real transfers occur. The withdrawal screen is a local demonstration only.'],
 ];
 function Banner({title,desc,icon,action}:{title:string;desc:string;icon:ReactNode;action?:()=>void}){
  return <button type="button" className="ah-banner" onClick={action} disabled={!action}><span><strong>{title}</strong><small>{desc}</small></span><i>{icon}</i></button>;
@@ -140,8 +134,6 @@ export default function ArcadeHub(){
  const [Game,setGame]=useState<Cabinet|null>(null);
  const [trail,setTrail]=useState<Page[]>([]);
  const [data,setData]=useState(load);
- const [balance,setBalance]=useState(()=>loadPersistedState().balance);
- const [amount,setAmount]=useState('100');
  const [message,setMessage]=useState('');
  const [faqOpen,setFaqOpen]=useState<number|null>(null);
  const update=useCallback((fn:(d:Data)=>Data)=>setData(old=>{const next=fn(old);save(next);return next;}),[]);
@@ -178,10 +170,8 @@ export default function ArcadeHub(){
  };
  const tab=(next:Page)=>{setTrail([]);setMessage('');setPage(next);};
  const back=()=>{setMessage('');setPage(trail.at(-1)||'home');setTrail(t=>t.slice(0,-1));};
- const exitGame=()=>{setLaunch(null);setBalance(loadPersistedState().balance);back();};
+ const exitGame=()=>{setLaunch(null);back();};
  const claimDaily=()=>{const date=today();update(d=>{if(d.days.includes(date)||d.days.length>=daily.length)return d;const value=daily[d.days.length];return {...d,days:[...d.days,date],points:d.points+value,history:[{date,label:'Daily demo points',amount:value},...d.history]};});};
- const addCredits=()=>{const current=loadPersistedState();const next={...current,balance:current.balance+500};savePersistedState(next);setBalance(next.balance);update(d=>({...d,history:[{date:today(),label:'Free demo credits',amount:500},...d.history]}));setMessage('500 free practice credits added.');};
- const resetCredits=()=>{const current=loadPersistedState();savePersistedState({...current,balance:DEFAULT_BALANCE});setBalance(DEFAULT_BALANCE);setMessage('Practice balance reset.');};
  const link=typeof window!=='undefined'?window.location.origin+window.location.pathname:'';
  const copy=async(copiedMessage = 'Arcade link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin demo arcade',url:link});}else await copy();}catch{/* cancelled */}};
@@ -216,16 +206,34 @@ export default function ArcadeHub(){
  if (page === 'promotion') return <PromotionHome onOpen={navigate} navigation={navigation} />;
  return <div className="ah-frame">
  <div className="ah-shell">
- {page==='home'?<header className="ah-profiletop"><span className="ah-avatar"><img src={avatar} alt="" width={48} height={48} decoding="async"/></span><div><b>Tiger Player</b><small>Practice account</small></div><button className="ah-balance" onClick={()=>navigate('deposit')}><Coins size={18}/>{fmt(balance)}<Plus size={20}/></button></header>:<header className="ah-header">{page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1>{page==='withdraw'&&<button aria-label="History" onClick={()=>navigate('history')}><History/></button>}</header>}
+ {page==='home'?<header className="ah-profiletop">
+   <span className="ah-avatar"><img src={avatar} alt="" width={48} height={48} decoding="async"/></span>
+   <div className="ah-player-name"><b>{data.name}</b><small>Practice account</small></div>
+   <button type="button" className="ah-account-link" onClick={()=>tab('profile')}><UserRound aria-hidden="true" size={18}/> My Account</button>
+ </header>:<header className="ah-header">{page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1></header>}
  <div className="ah-notice">DEMO ONLY · No real money, deposits or cash withdrawals</div>
  <main className="ah-content" key={page}>
  {page==='home'&&<LobbyGames onPlay={startLaunch}/>}
- {page==='withdraw'&&<><section className="ah-panel"><div className="ah-row"><div><strong className="ah-big">{fmt(balance)} credits</strong><p>Account balance</p></div><button aria-label="Refresh balance" onClick={()=>setBalance(loadPersistedState().balance)}><RefreshCw/></button></div><hr/><p>Withdrawable amount: <b>0.00</b></p></section><div className="ah-amounts">{amounts.map(n=><button key={n} className={amount===String(n)?'selected':''} onClick={()=>setAmount(String(n))}>{fmt(n)}</button>)}</div><input aria-label="Demo withdrawal amount" className="ah-input" inputMode="numeric" value={amount} onChange={e=>setAmount(e.target.value.replace(/[^0-9]/g,''))}/><button className="ah-primary ah-wide" disabled={!Number.isFinite(Number(amount))||Number(amount)<=0} onClick={()=>navigate('account')}>Preview withdrawal</button><p className="ah-muted">Preview only. No actual funds can be withdrawn.</p></>}
- {page==='account'&&<section className="ah-panel"><h3>Withdrawal amount: {fmt(Number(amount)||0)} demo credits</h3><p>This is an example form. No personal or banking information is collected.</p>{['Account Name','Bank Name','Account Number','IFSC','Phone number'].map((label,i)=><label className="ah-field" key={label}>{label}<input disabled value={['Demo Player','Example Bank','•••• 0000','DEMO0000000','••••••0000'][i]} readOnly/></label>)}<button className="ah-primary ah-wide" onClick={()=>{setMessage('Preview complete. No payment or transfer was made.');}}>Confirm preview</button></section>}
- {page==='deposit'&&<section className="ah-panel"><h3>Practice balance</h3><p className="ah-big">{fmt(balance)} credits</p><p>Free credits are for this local demo only.</p><button className="ah-primary ah-wide" onClick={addCredits}><Plus/> Add 500 free credits</button><button className="ah-outline ah-wide" onClick={resetCredits}>Reset demo balance</button></section>}
  {page==='history'&&<section className="ah-panel"><h3>Local activity</h3>{data.history.length?data.history.map((e,i)=><div className="ah-row ah-log" key={i}><span>{e.label}<small>{e.date}</small></span><b>+{e.amount}</b></div>):<p>No activity yet.</p>}</section>}
  {page==='support'&&<><Banner title="CUSTOMER SERVICE" desc="Demo help and frequently asked questions" icon={<Headphones/>}/><h2>Common problems</h2>{faq.map(([q,a],i)=><section key={q} className="ah-panel ah-faq"><button aria-expanded={faqOpen===i} onClick={()=>setFaqOpen(faqOpen===i?null:i)}>{q}<ChevronRight/></button>{faqOpen===i&&<p>{a}</p>}</section>)}</>}
- {page==='profile'&&<><section className="ah-panel"><div className="ah-row"><span className="ah-avatar"><img src={avatar} alt="" width={48} height={48} decoding="async"/></span><div><h3>Tiger Player</h3><p>Practice account · {fmt(balance)} credits</p></div></div><div className="ah-shortcuts"><button onClick={()=>navigate('withdraw')}><ArrowUpToLine/>Withdrawals</button><button onClick={()=>navigate('deposit')}><ArrowDownToLine/>Demo credits</button></div></section><section className="ah-panel">{([{page:'invite',label:'Invite',icon:Share2},{page:'language',label:'Language',icon:Globe},{page:'history',label:'History',icon:History},{page:'about',label:'About',icon:Info}] as const).map(item=><button className="ah-menu" key={item.page} onClick={()=>navigate(item.page)}><item.icon/>{item.label}<ChevronRight/></button>)}</section></>}
+ {page==='profile'&&<>
+   <section className="ah-panel">
+    <div className="ah-row ah-account-profile">
+     <span className="ah-avatar"><img src={avatar} alt="" width={48} height={48} decoding="async"/></span>
+     <div className="ah-player-name"><h3>{data.name}</h3><small>Practice account</small></div>
+    </div>
+    <form className="ah-account-form" onSubmit={event=>{
+     event.preventDefault();
+     const name = String(new FormData(event.currentTarget).get('displayName') ?? '').trim();
+     if (!name) { setMessage('Enter a display name.'); return; }
+     update(d=>({...d,name}));
+     setMessage('Display name saved.');
+    }}>
+     <label className="ah-field">Display name<input name="displayName" autoComplete="nickname" defaultValue={data.name} maxLength={32} required/></label>
+     <button type="submit" className="ah-primary">Save profile</button>
+    </form>
+   </section>
+   <section className="ah-panel">{([{page:'invite',label:'Invite',icon:Share2},{page:'language',label:'Language',icon:Globe},{page:'history',label:'History',icon:History},{page:'about',label:'About',icon:Info}] as const).map(item=><button className="ah-menu" key={item.page} onClick={()=>navigate(item.page)}><item.icon/>{item.label}<ChevronRight/></button>)}</section></>}
  {page==='language'&&<section className="ah-panel"><h3>English</h3><p>English is the currently supported interface language.</p><p>हिंदी इंटरफ़ेस अभी उपलब्ध नहीं है।</p></section>}
  {page==='about'&&<section className="ah-panel"><h3><CircleHelp size={20}/> Tiger Spin Demo Arcade</h3><p>Free, scripted practice game. No real gambling, paid deposits, financial account collection, or cash prizes. Activity is stored on this device.</p></section>}
  {message&&<p className="ah-message" role="status">{message}</p>}

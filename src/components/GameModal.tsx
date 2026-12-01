@@ -11,6 +11,8 @@ import {
 import { ICON_ASSETS } from '../game/iconAssets';
 import { PAYLINES, SYMBOLS } from '../game/constants';
 
+const gameArt = ICON_ASSETS.filter(asset => !asset.name.startsWith('wallet.'));
+
 export type ModalType = 'pause' | 'settings' | 'paytable' | 'lowBalance' | null;
 
 interface GameModalProps {
@@ -26,7 +28,6 @@ interface GameModalProps {
   onToggleSound: () => void;
   onToggleTurbo: () => void;
   onToggleHaptics: () => void;
-  onRefill: (amount: number) => void;
   onResetBalance: () => void;
   onLobby?: () => void;
   lobbyDisabled?: boolean;
@@ -47,7 +48,6 @@ export function GameModal({
   onToggleSound,
   onToggleTurbo,
   onToggleHaptics,
-  onRefill,
   onResetBalance,
   onLobby,
   lobbyDisabled,
@@ -122,16 +122,6 @@ export function GameModal({
             </button>
             {onLobby && <button type="button" disabled={lobbyDisabled} onClick={onLobby} className="flex min-h-[48px] w-full items-center justify-center rounded-2xl border border-[#e7b964]/45 bg-[#4b170e] px-4 text-sm font-bold disabled:opacity-50">{lobbyDisabled ? 'Finish current round / free spins first' : 'Back to Arcade Lobby'}</button>}
 
-            <button
-              type="button"
-              onClick={() => {
-                onRefill(500);
-                onClose();
-              }}
-              className="flex min-h-[48px] w-full items-center justify-center rounded-2xl border border-[#e7b964]/50 bg-[#4b170e] px-4 text-sm font-bold text-[#ffe9b4] transition-transform active:scale-[0.98]"
-            >
-              Add +₹500.00 Demo Credits
-            </button>
 
             <button
               type="button"
@@ -142,7 +132,7 @@ export function GameModal({
               className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-[#e7b964]/30 bg-[#32100a] px-4 text-sm font-semibold text-[#f3cfa0]/90 transition-transform active:scale-[0.98]"
             >
               <RotateCcw className="h-4 w-4" />
-              Reset Demo Balance (₹3,942.50)
+              Reset practice game
             </button>
           </div>
         )}
@@ -230,22 +220,12 @@ export function GameModal({
                 View Paytable & 5 Paylines
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  onRefill(500);
-                  onClose();
-                }}
-                className="flex min-h-[48px] w-full items-center justify-center rounded-2xl border border-[#e7b964]/45 bg-[#4b170e] px-4 text-sm font-bold text-[#ffe9b4] transition-transform active:scale-[0.98]"
-              >
-                Refill +₹500.00 Demo Credits
-              </button>
             </div>
 
             <details className="rounded-xl border border-[#e7b964]/35 p-3">
-              <summary className="cursor-pointer text-sm font-bold">Game artwork library ({ICON_ASSETS.length})</summary>
+              <summary className="cursor-pointer text-sm font-bold">Game artwork library ({gameArt.length})</summary>
               <div className="mt-3 grid grid-cols-3 gap-2">
-                {ICON_ASSETS.map(asset => <figure key={asset.url} className="min-w-0 rounded-lg bg-[#220a06] p-1 text-center">
+                {gameArt.map(asset => <figure key={asset.url} className="min-w-0 rounded-lg bg-[#220a06] p-1 text-center">
                   <img src={asset.url} alt={asset.name} loading="lazy" className="h-16 w-full object-contain" />
                   <figcaption className="break-all text-[10px]">{asset.group} / {asset.name}</figcaption>
                 </figure>)}
@@ -354,17 +334,17 @@ export function GameModal({
         {modal === 'lowBalance' && (
           <div className="space-y-4">
             <p className="text-sm leading-relaxed text-[#f6d9a2]/90">
-              Your demo credit balance is below the current bet amount. Top up free demo credits or lower your bet to keep spinning.
+              Your demo credit balance is below the current bet amount. Lower your bet or reset the practice game to keep spinning.
             </p>
             <button
               type="button"
               onClick={() => {
-                onRefill(1000);
+                onResetBalance();
                 onClose();
               }}
               className="flex min-h-[50px] w-full items-center justify-center rounded-2xl bg-gradient-to-b from-[#ffe27a] via-[#f2b830] to-[#d08212] px-4 text-base font-extrabold text-[#2a0c04] shadow-[0_6px_18px_rgba(0,0,0,0.45)] transition-transform active:scale-[0.98]"
             >
-              Add +₹1,000.00 Demo Credits
+              Reset practice game
             </button>
           </div>
         )}
