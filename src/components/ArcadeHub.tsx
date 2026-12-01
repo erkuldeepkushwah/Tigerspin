@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowDownToLine, ArrowUpToLine, ChevronRight, CircleHelp, Gift, Globe, Headphones, Home, Info, Plus, RefreshCw, Share2, User, Wallet, Copy, Coins, Trophy, History } from 'lucide-react';
-import { ASSETS, DEFAULT_BALANCE } from '../game/constants';
+import { characterPose, characterPreview } from '../game/characters';
+import { ASSETS, DEFAULT_BALANCE, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
 import { loadPersistedState, savePersistedState } from '../game/engine';
 import './arcadeHub.css';
 
@@ -44,9 +45,17 @@ const loadingColors: Record<string, string> = {
 
 const tigerGame: GameLaunch = { name: 'Tiger Spin', slug: 'fortune-tiger' };
 const avatar = '/arcade-art/avatar.webp';
+const initialSymbols = new Set(INITIAL_GRID.flat().map(symbol => SYMBOLS[symbol].image));
 
 function gameIcon(slug: string) {
  return `/arcade-art/${slug}.webp`;
+}
+
+function preloadImage(src: string, priority: 'high' | 'low' = 'high') {
+ const image = new Image();
+ image.fetchPriority = priority;
+ image.src = src;
+ return image.decode().catch(() => {});
 }
 
 function GameOpening({ game, mobile }: { game: GameLaunch; mobile: boolean }) {
@@ -135,30 +144,27 @@ export default function ArcadeHub(){
  const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
  const startLaunch = async (game: GameLaunch) => {
   if (launch) return;
-  const mobileLoading = window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1024px)').matches;
-  setLaunch({...game, mobileLoading});
-  if (Game && !mobileLoading) {
-   navigate('game');
-   return;
-  }
-
+  const mobileLoading = window.matchMedia(MOBILE_LAYOUT_MEDIA).matches;
   setMessage('');
+  setLaunch({...game, mobileLoading});
+
   const minimumLoading = mobileLoading
    ? new Promise<void>(resolve => window.setTimeout(resolve, MOBILE_LOADING_MS))
    : Promise.resolve();
   try {
-   const loadCabinet = Game ? Promise.resolve(Game) : (async () => {
-    const board = new Image();
-    board.fetchPriority = 'high';
-    board.src = ASSETS.board;
-    const [{ default: Cabinet }] = await Promise.all([
-     import('../App'),
-     board.decode().catch(() => {}),
-    ]);
-    return Cabinet;
-   })();
-   const [Cabinet] = await Promise.all([loadCabinet, minimumLoading]);
-   setGame(() => Cabinet);
+   const board = preloadImage(mobileLoading ? ASSETS.mobileBoard : ASSETS.board);
+   const preview = preloadImage(characterPreview(game.slug));
+   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    void preview.then(() => preloadImage(characterPose(game.slug, 'idle').animated, 'low'));
+   }
+   for (const url of initialSymbols) void preloadImage(url, 'low');
+   const [Cabinet] = await Promise.all([
+    Game ?? import('../App').then(module => module.default),
+    minimumLoading,
+    board,
+    preview,
+   ]);
+   if (!Game) setGame(() => Cabinet);
    navigate('game');
   } catch {
    setLaunch(null);

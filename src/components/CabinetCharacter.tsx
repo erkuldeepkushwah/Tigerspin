@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { characterPose, type CharacterMood } from '../game/characters';
+import { characterPose, characterPreview, type CharacterMood } from '../game/characters';
 
 interface CabinetCharacterProps {
   gameSlug: string;
@@ -10,7 +10,10 @@ interface CabinetCharacterProps {
 
 export function CabinetCharacter({ gameSlug, mood, fullEffects, hasSpun }: CabinetCharacterProps) {
   const [failedAnimation, setFailedAnimation] = useState<string>();
+  const [idleReady, setIdleReady] = useState(false);
   const pose = characterPose(gameSlug, mood);
+  const idle = mood === 'idle';
+  const preview = characterPreview(gameSlug);
 
   useEffect(() => {
     if (!hasSpun) return;
@@ -24,7 +27,10 @@ export function CabinetCharacter({ gameSlug, mood, fullEffects, hasSpun }: Cabin
   }, [gameSlug, fullEffects, hasSpun]);
 
   return (
-    <picture className="tiger-top-character absolute">
+    <picture
+      className="tiger-top-character absolute"
+      style={idle && !idleReady ? { backgroundImage: `url(${preview})` } : undefined}
+    >
       {failedAnimation !== pose.animated && (
         <source
           type="image/webp"
@@ -33,11 +39,13 @@ export function CabinetCharacter({ gameSlug, mood, fullEffects, hasSpun }: Cabin
         />
       )}
       <img
-        src={pose.still}
+        src={idle ? preview : pose.still}
         alt=""
         width={256}
         height={256}
         draggable={false}
+        fetchPriority={idle ? 'high' : undefined}
+        onLoad={() => { if (idle) setIdleReady(true); }}
         onError={() => setFailedAnimation(pose.animated)}
       />
     </picture>

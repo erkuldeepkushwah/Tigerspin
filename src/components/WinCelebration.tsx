@@ -219,14 +219,14 @@ export function WinCelebration({
       <CelebrationFrame />
       {/* The selected dashboard game's own animated winning reaction, for every win tier. */}
       <picture key={gameSlug} className={`tiger-win-character pointer-events-none absolute ${mobileLayout ? 'left-[16%] top-[14%] h-[24%] w-[68%]' : 'left-[12%] top-[12%] h-[28%] w-[76%]'}`}>
-        {!mobileLayout && failedAnimation !== pose.animated && (
+        {failedAnimation !== pose.animated && (
           <source type="image/webp" media={fullEffects ? undefined : '(prefers-reduced-motion: no-preference)'} srcSet={pose.animated} />
         )}
         <img src={pose.still} alt="" draggable={false} width={256} height={256}
           onError={() => setFailedAnimation(pose.animated)}
           className="h-full w-full object-contain" style={{imageRendering: 'auto'}} />
       </picture>
-      <style>{`@keyframes tigerWinDance { 0%,100% { transform: translateY(0) rotate(-2deg); } 25% { transform: translateY(-10px) rotate(2deg); } 50% { transform: translateY(0) rotate(2deg); } 75% { transform: translateY(-8px) rotate(-2deg); } } .tiger-win-character { animation: tigerWinDance 1.15s ease-in-out infinite; transform-origin:center bottom; } @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-win-character{animation:none;}}`}</style>
+      <style>{`@keyframes tigerWinDance { 0%,100% { transform: translateY(0) rotate(-2deg); } 25% { transform: translateY(-10px) rotate(2deg); } 50% { transform: translateY(0) rotate(2deg); } 75% { transform: translateY(-8px) rotate(-2deg); } } .tiger-win-character { animation: tigerWinDance 1.15s ease-in-out infinite; transform-origin:center bottom; } .tiger-celebration-mobile .tiger-win-character { animation:none; } @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-win-character{animation:none;}}`}</style>
       {/* Decorative firework bursts and falling petals. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {[{x:12,y:77,d:0},{x:86,y:80,d:.7},{x:88,y:18,d:1.3},{x:15,y:24,d:2}].slice(0,mobileLayout ? 2 : 4).map((burst,i)=>(
@@ -250,7 +250,6 @@ export function WinCelebration({
         .tiger-golden-amount{animation:tigerAmountGlow 2s ease-in-out infinite}
         @keyframes tigerAmountGlow{0%,100%{filter:drop-shadow(0 0 5px #ffb52a)}50%{filter:drop-shadow(0 0 18px #ffe36b) brightness(1.12)}}
         @media(prefers-reduced-motion:reduce){.tiger-respect-motion .tiger-golden-burst,.tiger-respect-motion .tiger-golden-amount{animation:none}}
-        .tiger-celebration-mobile .tiger-win-character{will-change:transform}
         .tiger-celebration-mobile .tiger-golden-amount{animation:none;filter:none}
         .tiger-celebration-mobile .tiger-firework-ray{box-shadow:none}
         .tiger-celebration-mobile .animate-sparkle-pop{filter:none}

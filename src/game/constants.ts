@@ -25,9 +25,11 @@ export const TILE_HEIGHT = 182;
 export const REEL_HEIGHT = TILE_HEIGHT * 3; // 546
 export const REELS_TOTAL_WIDTH = REEL_WIDTH * 3 + REEL_GAP * 2; // 591
 
+export const MOBILE_LAYOUT_MEDIA = '(max-width: 767px), (pointer: coarse) and (max-width: 1024px)';
+
 export const ASSETS = {
-  board: '/assets/tiger/board.webp',
-  topBackground: '/arcade-art/top-background.webp',
+  board: '/arcade-art/cabinet.webp',
+  mobileBoard: '/arcade-art/cabinet-mobile.webp',
   big: '/assets/icons/big%20win/full-win-overlay.png.svg',
   mega: '/assets/icons/mega%20win/full-mega-win-overlay.png.svg',
   super: '/assets/tiger/super.webp.svg',
@@ -40,7 +42,7 @@ export const SYMBOLS: readonly SymbolDef[] = [
     label: 'Mandarin',
     weight: 7,
     rate: 2,
-    image: '/assets/icons/orange-fruit.png',
+    image: '/arcade-art/symbol-orange.webp',
   },
   {
     id: 1,
@@ -48,7 +50,7 @@ export const SYMBOLS: readonly SymbolDef[] = [
     label: 'Jade Charm',
     weight: 4,
     rate: 8,
-    image: '/assets/icons/Jade%20Charm.png',
+    image: '/arcade-art/symbol-jade.webp',
   },
   {
     id: 2,
@@ -56,7 +58,7 @@ export const SYMBOLS: readonly SymbolDef[] = [
     label: 'Red Packet',
     weight: 5,
     rate: 4,
-    image: '/assets/icons/red-lucky-envelope.png',
+    image: '/arcade-art/symbol-packet.webp',
   },
   {
     id: 3,
@@ -64,7 +66,7 @@ export const SYMBOLS: readonly SymbolDef[] = [
     label: 'Firecracker',
     weight: 5,
     rate: 3,
-    image: '/assets/icons/blue-firecrackers.png',
+    image: '/arcade-art/symbol-cracker.webp',
   },
   {
     id: 4,
@@ -72,7 +74,7 @@ export const SYMBOLS: readonly SymbolDef[] = [
     label: 'Gold Pouch',
     weight: 4,
     rate: 5,
-    image: '/assets/icons/golden-coin-bag.png',
+    image: '/arcade-art/symbol-bag.webp',
   },
   {
     id: 5,
@@ -80,7 +82,7 @@ export const SYMBOLS: readonly SymbolDef[] = [
     label: 'Tiger Wild',
     weight: 1,
     rate: 50,
-    image: '/assets/icons/wild_tiger_transparent_50kb.png',
+    image: '/arcade-art/symbol-wild.webp',
     isWild: true,
   },
   {
@@ -89,7 +91,7 @@ export const SYMBOLS: readonly SymbolDef[] = [
     label: 'Golden Egg',
     weight: 4,
     rate: 6,
-    image: '/assets/icons/golden_egg_icon.png',
+    image: '/arcade-art/symbol-egg.webp',
   },
 ] as const;
 

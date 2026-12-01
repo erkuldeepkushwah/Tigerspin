@@ -4,7 +4,6 @@ import { GameModal, type ModalType } from './components/GameModal';
 import { PaylineOverlay } from './components/PaylineOverlay';
 import { ReelColumn } from './components/ReelColumn';
 import { WinCelebration } from './components/WinCelebration';
-import { characterPose } from './game/characters';
 import { soundEngine, triggerHaptic } from './game/audio';
 import {
   ASSETS,
@@ -15,6 +14,7 @@ import {
   DEFAULT_BANNER_TEXT,
   HOTSPOTS,
   INITIAL_GRID,
+  MOBILE_LAYOUT_MEDIA,
   REEL_GAP,
   REEL_HEIGHT,
   REEL_LEFT,
@@ -127,7 +127,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   const [pressedButton, setPressedButton] = useState<string | null>(null);
   const [pullOffset, setPullOffset] = useState(0);
   const [scale, setScale] = useState(1);
-  const [mobileLayout, setMobileLayout] = useState(() => window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1024px)').matches);
+  const [mobileLayout, setMobileLayout] = useState(() => window.matchMedia(MOBILE_LAYOUT_MEDIA).matches);
 
   const bet = BETS[betIndex];
   const animatedBalance = useAnimatedValue(balance, 440, fullEffects);
@@ -187,19 +187,14 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
     });
   }, []);
 
-  // Warm only the selected game's full-quality still and the small mobile background.
+  // Prepare the small mobile celebration background once play begins.
   const hasSpun = spinId > 0;
   useEffect(() => {
-    if (!mobileLayout) return;
+    if (!mobileLayout || !hasSpun) return;
     const background = new Image();
     background.fetchPriority = 'low';
     background.src = '/assets/tiger/win-bg-mobile.svg';
-    if (hasSpun) {
-      const character = new Image();
-      character.fetchPriority = 'low';
-      character.src = characterPose(gameSlug, 'win').still;
-    }
-  }, [mobileLayout, gameSlug, hasSpun]);
+  }, [mobileLayout, hasSpun]);
 
   // Responsive viewport scaling tuned for mobile browsers (visualViewport-aware)
   useEffect(() => {
@@ -207,7 +202,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
       const vv = window.visualViewport;
       const vw = vv ? vv.width : window.innerWidth;
       const vh = vv ? vv.height : window.innerHeight;
-      setMobileLayout(window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1024px)').matches);
+      setMobileLayout(window.matchMedia(MOBILE_LAYOUT_MEDIA).matches);
       const isMobilePortrait = vw < 768 && vh > vw;
       const nextScale = isMobilePortrait
         ? vw / BOARD_WIDTH
@@ -632,17 +627,12 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           transformOrigin: 'top left',
         }}
       >
-        {/* Exact Cabinet Frame Artwork */}
-        <img
-          src={ASSETS.board}
-          alt="Tiger Spins Arcade Cabinet"
-          draggable={false}
-          fetchPriority="high"
-          className="pointer-events-none absolute inset-0 h-full w-full select-none"
-        />
+        <picture className="pointer-events-none absolute inset-0 select-none">
+          <source media={MOBILE_LAYOUT_MEDIA} srcSet={ASSETS.mobileBoard} />
+          <img src={ASSETS.board} alt="Tiger Spins Arcade Cabinet" draggable={false} fetchPriority="high" className="h-full w-full" />
+        </picture>
 
         <div aria-hidden="true" className="tiger-top-scene pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{height: REEL_TOP}}>
-          <img src={ASSETS.topBackground} alt="" draggable={false} className="tiger-top-background absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0" style={{visibility: mobileLayout && celebration ? 'hidden' : 'visible'}}>
             <CabinetCharacter gameSlug={gameSlug} mood={characterMood} fullEffects={fullEffects} hasSpun={hasSpun} />
           </div>

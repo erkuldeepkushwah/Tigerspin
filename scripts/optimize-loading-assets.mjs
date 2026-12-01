@@ -5,8 +5,10 @@ import sharp from 'sharp';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const assets = path.join(publicDir, 'assets', 'icons');
+const tigerAssets = path.join(publicDir, 'assets', 'tiger');
 const loadingDir = path.join(publicDir, 'game-loading');
 const arcadeArtDir = path.join(publicDir, 'arcade-art');
+const characterPreviewDir = path.join(arcadeArtDir, 'characters');
 const loadingLimit = 100_000;
 const sources = {
   'fortune-tiger': 'fortune-tiger.png',
@@ -24,6 +26,16 @@ const newLogoSources = {
   shanp: 'shanp.jpg',
   sheru: 'sheru.jpg',
   'kala-billa': 'kala-billa.jpg',
+};
+
+const symbolSources = {
+  orange: 'orange-fruit.png',
+  jade: 'Jade Charm.png',
+  packet: 'red-lucky-envelope.png',
+  cracker: 'blue-firecrackers.png',
+  bag: 'golden-coin-bag.png',
+  wild: 'wild_tiger_transparent_50kb.png',
+  egg: 'golden_egg_icon.png',
 };
 
 // Use the dedicated, already titled 9:16 source images without overlays or crops.
@@ -64,23 +76,43 @@ async function compressNewLogo(input) {
   throw new Error(`Unable to compress game logo under ${limit} bytes: ${input}`);
 }
 
-function writeArcadeArt(source, filename, width, quality = 82) {
-  return sharp(path.join(assets, source)).rotate()
+function writeArcadeArt(input, filename, width, quality = 82) {
+  return sharp(input).rotate()
     .resize({ width, withoutEnlargement: true })
     .webp({ quality, effort: 5 })
     .toFile(path.join(arcadeArtDir, filename));
 }
 
+async function generateCabinetArt() {
+  const board = sharp(path.join(tigerAssets, 'board.webp'));
+  const { width } = await board.metadata();
+  // Match the top area's REEL_TOP height in src/game/constants.ts.
+  const top = await sharp(path.join(assets, 'top tiger baground.png'))
+    .resize(width, 389, { fit: 'cover' }).png().toBuffer();
+  const cabinet = await board.composite([{ input: top, left: 0, top: 0 }]).png().toBuffer();
+  await Promise.all([
+    writeArcadeArt(cabinet, 'cabinet.webp', width, 84),
+    writeArcadeArt(cabinet, 'cabinet-mobile.webp', 512),
+  ]);
+}
+
+function writeCharacterPreview(slug) {
+  const input = path.join(assets, 'dashbord', 'characters', slug, 'idle.png');
+  return sharp(input).resize({ width: 192, withoutEnlargement: true })
+    .png({ palette: true, quality: 85, effort: 5 })
+    .toFile(path.join(characterPreviewDir, `${slug}.png`));
+}
+
 export async function generateArcadeAssets() {
   await Promise.all([
     fs.mkdir(loadingDir, { recursive: true }),
-    fs.mkdir(arcadeArtDir, { recursive: true }),
+    fs.mkdir(characterPreviewDir, { recursive: true }),
   ]);
   for (const [slug, filename] of Object.entries(sources)) {
     const data = await compressLoadingArt(path.join(assets, 'game loding', filename));
     await Promise.all([
       fs.writeFile(path.join(loadingDir, `${slug}.webp`), data),
-      writeArcadeArt(path.join('game logo', `${slug}.png`), `${slug}.webp`, 320),
+      writeArcadeArt(path.join(assets, 'game logo', `${slug}.png`), `${slug}.webp`, 320),
     ]);
     console.log('[loading artwork] ' + slug + ': ' + data.length + ' bytes');
   }
@@ -94,8 +126,12 @@ export async function generateArcadeAssets() {
     console.log(`[new artwork] ${slug}: logo ${logo.length} bytes; splash ${splash.length} bytes`);
   }
   await Promise.all([
-    writeArcadeArt('top tiger.png', 'avatar.webp', 144),
-    writeArcadeArt('top tiger baground.png', 'top-background.webp', 1350, 84),
+    writeArcadeArt(path.join(assets, 'top tiger.png'), 'avatar.webp', 144),
+    generateCabinetArt(),
+    ...[...Object.keys(sources), ...Object.keys(newLogoSources)].map(writeCharacterPreview),
+    ...Object.entries(symbolSources).map(([symbol, filename]) => (
+      writeArcadeArt(path.join(assets, filename), `symbol-${symbol}.webp`, 192, 84)
+    )),
   ]);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

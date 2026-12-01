@@ -61,7 +61,20 @@
   #tiger-emotions:not([data-manual-blink=true]) .pose img,
   #tiger-emotions .cheer {animation:none}
 }
-</style><section id="tiger-emotions" data-gallery="full" data-state="idle" aria-label="Tiger Spin character emotions"><div class="controls"><div class="modes" role="group" aria-label="Character emotion"><button type="button" data-mood="idle" aria-pressed="true">Idle</button><button type="button" data-mood="lose" aria-pressed="false">Lose</button><button type="button" data-mood="win" aria-pressed="false">Win</button></div><p class="cheer" role="status" hidden>Hurray!</p><div class="actions"></div></div><div class="gallery"></div><audio preload="none" src="sounds/hooray.mp3"></audio></section><script>(()=>{ const characters = [{"slug":"fortune-tiger","name":"Fortune Tiger","poses":{"idle":{"open":"characters/fortune-tiger/idle.webp"},"lose":{"open":"characters/fortune-tiger/lose.webp"},"win":{"open":"characters/fortune-tiger/win.webp"}}},{"slug":"fortune-ox","name":"Fortune Ox","poses":{"idle":{"open":"characters/fortune-ox/idle.webp"},"lose":{"open":"characters/fortune-ox/lose.webp"},"win":{"open":"characters/fortune-ox/win.webp"}}},{"slug":"fortune-rabbit","name":"Fortune Rabbit","poses":{"idle":{"open":"characters/fortune-rabbit/idle.webp"},"lose":{"open":"characters/fortune-rabbit/lose.webp"},"win":{"open":"characters/fortune-rabbit/win.webp"}}},{"slug":"lucky-piggy","name":"Lucky Piggy","poses":{"idle":{"open":"characters/lucky-piggy/idle.webp"},"lose":{"open":"characters/lucky-piggy/lose.webp"},"win":{"open":"characters/lucky-piggy/win.webp"}}},{"slug":"fortune-mouse","name":"Fortune Mouse","poses":{"idle":{"open":"characters/fortune-mouse/idle.webp"},"lose":{"open":"characters/fortune-mouse/lose.webp"},"win":{"open":"characters/fortune-mouse/win.webp"}}},{"slug":"ganesha-fortune","name":"Ganesha Fortune","poses":{"idle":{"open":"characters/ganesha-fortune/idle.webp"},"lose":{"open":"characters/ganesha-fortune/lose.webp"},"win":{"open":"characters/ganesha-fortune/win.webp"}}},{"slug":"hip-hoppanda","name":"Hip HopPanda","poses":{"idle":{"open":"characters/hip-hoppanda/idle.webp"},"lose":{"open":"characters/hip-hoppanda/lose.webp"},"win":{"open":"characters/hip-hoppanda/win.webp"}}},{"slug":"spaceman","name":"Spaceman","poses":{"idle":{"open":"characters/spaceman/idle.webp"},"lose":{"open":"characters/spaceman/lose.webp"},"win":{"open":"characters/spaceman/win.webp"}}},{"slug":"olympian-temple","name":"Olympian Temple","poses":{"idle":{"open":"characters/olympian-temple/idle.webp"},"lose":{"open":"characters/olympian-temple/lose.webp"},"win":{"open":"characters/olympian-temple/win.webp"}}},{"slug":"candy-burst","name":"Candy Burst","poses":{"idle":{"open":"characters/candy-burst/idle.webp"},"lose":{"open":"characters/candy-burst/lose.webp"},"win":{"open":"characters/candy-burst/win.webp"}}},{"slug":"formosa-bear","name":"Formosa Bear","poses":{"idle":{"open":"characters/formosa-bear/idle.webp"},"lose":{"open":"characters/formosa-bear/lose.webp"},"win":{"open":"characters/formosa-bear/win.webp"}}},{"slug":"fortune-pig","name":"Fortune Pig","poses":{"idle":{"open":"characters/fortune-pig/idle.webp"},"lose":{"open":"characters/fortune-pig/lose.webp"},"win":{"open":"characters/fortune-pig/win.webp"}}}];
+</style><section id="tiger-emotions" data-gallery="full" data-state="idle" aria-label="Tiger Spin character emotions"><div class="controls"><div class="modes" role="group" aria-label="Character emotion"><button type="button" data-mood="idle" aria-pressed="true">Idle</button><button type="button" data-mood="lose" aria-pressed="false">Lose</button><button type="button" data-mood="win" aria-pressed="false">Win</button></div><p class="cheer" role="status" hidden>Hurray!</p><div class="actions"></div></div><div class="gallery"></div><audio preload="none" src="sounds/hooray.mp3"></audio></section><script>(()=>{ const characters = [
+  ['fortune-tiger', 'Fortune Tiger'],
+  ['fortune-ox', 'Fortune Ox'],
+  ['fortune-rabbit', 'Fortune Rabbit'],
+  ['lucky-piggy', 'Lucky Piggy'],
+  ['fortune-mouse', 'Fortune Mouse'],
+  ['ganesha-fortune', 'Ganesha Fortune'],
+  ['hip-hoppanda', 'Hip HopPanda'],
+  ['spaceman', 'Spaceman'],
+  ['olympian-temple', 'Olympian Temple'],
+  ['shanp', 'Shanp'],
+  ['sheru', 'Sheru'],
+  ['kala-billa', 'Kala Billa'],
+].map(([slug, name]) => ({ slug, name }));
 
 (() => {
   const root = document.getElementById('tiger-emotions');
@@ -104,10 +117,10 @@
     root.dataset.state = mood;
     for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.mood === mood));
     for (const { character, open, blink } of cards) {
-      const src = character.poses[mood];
+      const pose = `characters/${character.slug}/${mood}`;
       open.alt = character.name + ', ' + mood + ' expression';
-      open.src = src.open;
-      if (blink) blink.src = src.blink;
+      open.src = `${pose}.${window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'png' : 'webp'}`;
+      if (blink) blink.src = open.src;
     }
     cheer.hidden = mood !== 'win';
     sound.pause();

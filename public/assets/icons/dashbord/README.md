@@ -1,6 +1,6 @@
 # Tiger Spin character emotions
 
-Each of the 12 character folders contains three animated, transparent 256 × 256 WebPs and three matching still PNGs.
+Each playable character, including Shanp, Sheru and Kala Billa, has three animated, transparent 256 × 256 WebPs and three matching still PNGs.
 
 | Game state | File | Reaction |
 | --- | --- | --- |
@@ -8,14 +8,14 @@ Each of the 12 character folders contains three animated, transparent 256 × 256
 | Losing round | `lose.webp` | Downturned mouth, lowered pose and eye blink |
 | Winning round | `win.webp` | Open-mouth cheer, double bounce, side tilt and eye blink |
 
-Open `Preview.html` after extracting the ZIP to try all three states. Win plays the included `sounds/hooray.mp3` once in the preview. The WebPs are silent so you can control when the sound plays in your game.
+Open `Preview.html` to try the three states. Selecting Win plays `sounds/hooray.mp3` once. The WebPs are silent.
 
 ## Use in the game
 
-Copy `characters` and `sounds` into `public/assets/emotions`. Use the character slug from the folder name and change the image when the game result changes.
+Use the slug from `characters/` and set the pose when the spin starts or settles. The cabinet and win celebration use the selected game's character assets from `public/assets/icons/dashbord`.
 
 ```js
-const base = '/assets/emotions';
+const base = '/assets/icons/dashbord';
 const hooray = new Audio(base + '/sounds/hooray.mp3');
 
 function showReaction(avatar, character, mood) {
