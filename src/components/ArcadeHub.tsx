@@ -6,7 +6,7 @@ import { PromotionHome } from './PromotionHome';
 import { InviteFriends, NoviceTask } from './PromotionRewards';
 import { characterPose, characterPreview } from '../game/characters';
 import { ASSETS, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
-import { loadPersistedState } from '../game/engine';
+import { loadPersistedState, savePersistedState } from '../game/engine';
 import './arcadeHub.css';
 
 type Page = 'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
@@ -175,7 +175,7 @@ export default function ArcadeHub(){
  const link=typeof window!=='undefined'?window.location.origin+window.location.pathname:'';
  const copy=async(copiedMessage = 'Arcade link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin arcade',url:link});}else await copy();}catch{/* cancelled */}};
- const claimNovice=()=>update(d=>{if(d.claimed||!d.tutorial||d.practice<1||!d.videoWatched)return d;return {...d,claimed:true,points:d.points+noviceReward,history:[{date:today(),label:'Novice task reward',amount:noviceReward},...d.history]};});
+ const claimNovice=()=>{if(data.claimed||!data.tutorial||data.practice<1||!data.videoWatched)return;const current=loadPersistedState();const balance=current.balance+noviceReward;savePersistedState({...current,balance});setBalance(balance);update(d=>({...d,claimed:true,history:[{date:today(),label:'Novice video reward',amount:noviceReward},...d.history]}));};
  if(launch && page !== 'game')return <GameOpening key={launch.slug} game={launch} mobile={launch.mobileLoading}/>;
  if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} onPracticeComplete={onPracticeComplete}/>;
  if (page === 'daily') return (
