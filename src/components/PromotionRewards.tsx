@@ -102,10 +102,8 @@ const noviceVideos = [
   { id: '35NH6I8MS2o', label: 'Video 6' },
 ];
 
-function NoviceVideo({ id, label }: { id: string; label: string }) {
-  const [playing, setPlaying] = useState(false);
-
-  if (playing) {
+function NoviceVideo({ id, label, active, onPlay }: { id: string; label: string; active: boolean; onPlay: () => void }) {
+  if (active) {
     return (
       <iframe
         className="promo-video-frame"
@@ -125,7 +123,7 @@ function NoviceVideo({ id, label }: { id: string; label: string }) {
       type="button"
       className="promo-video-cover"
       aria-label={`Play ${label} on YouTube`}
-      onClick={() => setPlaying(true)}
+      onClick={onPlay}
     >
       <img src={`/promotion/videos/${id}.webp`} alt="" width={768} height={432} loading="lazy" decoding="async" />
     </button>
@@ -133,12 +131,14 @@ function NoviceVideo({ id, label }: { id: string; label: string }) {
 }
 
 export function NoviceTask({ onBack }: { onBack: () => void }) {
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+
   return (
     <RewardPage title="Novice Task" onBack={onBack}>
       <section className="promo-video-list" aria-labelledby="novice-video-heading">
         <h2 id="novice-video-heading"><Youtube aria-hidden="true" /> YouTube videos</h2>
         {noviceVideos.map(({ id, label }) => (
-          <NoviceVideo key={id} id={id} label={label} />
+          <NoviceVideo key={id} id={id} label={label} active={activeVideoId === id} onPlay={() => setActiveVideoId(id)} />
         ))}
       </section>
     </RewardPage>
