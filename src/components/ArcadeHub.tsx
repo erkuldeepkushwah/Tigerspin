@@ -193,7 +193,9 @@ export default function ArcadeHub(){
  if (page === 'novice') return (
   <NoviceTask
    reward={noviceReward}
-   guideRead={data.tutorial}\n   watchComplete={data.videoWatched}\n   onWatchComplete={() => update(d => ({ ...d, videoWatched: true }))}
+   guideRead={data.tutorial}
+   watchComplete={data.videoWatched}
+   onWatchComplete={() => update(d => ({ ...d, videoWatched: true }))}
    practiceComplete={data.practice >= 1}
    claimed={data.claimed}
    onBack={back}
