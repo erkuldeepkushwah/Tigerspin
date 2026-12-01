@@ -129,6 +129,13 @@ export function NoviceTask({ reward, guideRead, practiceComplete, watchComplete,
         </section>
 
         <section className="promo-panel promo-feature">
+          <div className="promo-feature-copy promo-video-task">
+            <h2><Youtube aria-hidden="true" /> Watch the video</h2>
+            <TutorialVideo completed={watchComplete} onComplete={onWatchComplete} />
+          </div>
+        </section>
+
+        <section className="promo-panel promo-feature">
           <span className="promo-art promo-book" aria-hidden="true" />
           <div className="promo-feature-copy">
             <h2>Tiger Spin tutorial</h2>
