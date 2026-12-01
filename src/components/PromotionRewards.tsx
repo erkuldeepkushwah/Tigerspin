@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Copy, Link, Play, Share2, Youtube } from 'lucide-react';
+import { Copy, Link, Share2, Youtube } from 'lucide-react';
 import { RewardPage } from './RewardPage';
 import './promotionRewards.css';
 
@@ -128,7 +128,6 @@ function NoviceVideo({ id, label }: { id: string; label: string }) {
       onClick={() => setPlaying(true)}
     >
       <img src={`/promotion/videos/${id}.webp`} alt="" width={768} height={432} loading="lazy" decoding="async" />
-      <span className="promo-video-play" aria-hidden="true"><Play fill="currentColor" /></span>
     </button>
   );
 }

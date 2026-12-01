@@ -260,7 +260,6 @@
 .promo-video-frame { min-height: 200px; }
 
 .promo-video-cover {
-  position: relative;
   overflow: hidden;
   padding: 0;
   cursor: pointer;
@@ -273,19 +272,4 @@
   object-fit: cover;
 }
 
-.promo-video-play {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  display: grid;
-  width: 54px;
-  height: 38px;
-  place-items: center;
-  transform: translate(-50%, -50%);
-  border-radius: 10px;
-  background: #e60023;
-  color: #fff;
-}
-
-.promo-video-play svg { width: 19px; height: 19px; }
-.promo-video-cover:hover .promo-video-play { background: #bc001c; }
 .promo-video-cover:focus-visible { outline: 2px solid #fff9b8; outline-offset: 2px; }
