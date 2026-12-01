@@ -100,7 +100,7 @@ export const WILD_ID = 5;
 
 export const BETS = [5, 10, 20, 50, 100, 200] as const;
 export const DEFAULT_BET_INDEX = 2;
-export const DEFAULT_BALANCE = 3942.5;
+export const DEFAULT_BALANCE = 500;
 export const STORAGE_KEY = 'tigerArcade';
 
 export const INITIAL_GRID: Grid = [

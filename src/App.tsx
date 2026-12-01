@@ -101,17 +101,17 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   const [autoSpin, setAutoSpin] = useState(false);
   const [fullEffects, setFullEffects] = useState(() => { try { return localStorage.getItem('tiger-full-effects') !== 'off'; } catch { return true; } });
   useEffect(() => { try { localStorage.setItem('tiger-full-effects', fullEffects ? 'on' : 'off'); } catch {} }, [fullEffects]);
-  const [bonus, setBonus] = useState({ remaining: 0, collected: 0 });
-  const bonusRef = useRef({ remaining: 0, collected: 0 });
+  const [bonus, setBonus] = useState(persisted.bonus);
+  const bonusRef = useRef(persisted.bonus);
   const freeSpinRef = useRef(false);
   const practiceLossStreakRef = useRef(0);
   const celebrationOpenRef = useRef(false);
   const celebrationTimerRef = useRef<number | null>(null);
   const [winCrush, setWinCrush] = useState(false);
 
-  const [lastWin, setLastWin] = useState(0);
+  const [lastWin, setLastWin] = useState(persisted.lastWin);
   // Mobile displays the last successful win, not a credit for the current spin.
-  const [lastSuccessfulWin, setLastSuccessfulWin] = useState(0);
+  const [lastSuccessfulWin, setLastSuccessfulWin] = useState(persisted.lastSuccessfulWin);
   const [evaluation, setEvaluation] = useState<SpinEvaluation | null>(null);
   const [showWinVisuals, setShowWinVisuals] = useState(false);
   const [celebration, setCelebration] = useState<{
@@ -166,13 +166,14 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   // Persist user preferences and Practice balance
   useEffect(() => {
     savePersistedState({
+      bonus, lastWin, lastSuccessfulWin,
       balance,
       betIndex,
       soundEnabled,
       turbo,
       hapticsEnabled,
     });
-  }, [balance, betIndex, soundEnabled, turbo, hapticsEnabled]);
+  }, [balance, betIndex, soundEnabled, turbo, hapticsEnabled, bonus, lastWin, lastSuccessfulWin]);
 
   // Warm up upcoming symbols and celebrations behind the visible cabinet artwork.
   useEffect(() => {

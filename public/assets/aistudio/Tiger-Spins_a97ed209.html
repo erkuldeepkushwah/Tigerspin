@@ -8,9 +8,9 @@ const $=id=>document.getElementById(id),game=$('game'),panel=$('panel'),prize=$(
 function resize(){game.style.setProperty('--scale',Math.min(innerWidth/674,innerHeight/1462))}
 resize();onresize=resize;game.style.backgroundImage='url('+art.board+')';
 const symbols=['orange','jade','packet','cracker','bag','wild'],weights=[7,4,5,5,4,1],rates=[2,8,4,3,5,50],bets=[5,10,20,50,100,200];
-let credits=3942.5,level=2,win=0,sound=true,turbo=false,auto=false,busy=false,lastFocus;
-try{const s=JSON.parse(localStorage.tigerArcade||'{}');if(Number.isFinite(s.credits)&&s.credits>=0)credits=s.credits;if(bets[s.level])level=s.level;sound=s.sound!==false;turbo=s.turbo===true}catch{}
-function save(){try{localStorage.tigerArcade=JSON.stringify({credits,level,sound,turbo})}catch{}}
+let credits=500,level=2,win=0,sound=true,turbo=false,auto=false,busy=false,lastFocus;
+try{const s=JSON.parse(localStorage.tigerStandalone||localStorage.tigerArcade||'{}');if(Number.isFinite(s.credits)&&s.credits>=0)credits=s.credits;if(bets[s.level])level=s.level;sound=s.sound!==false;turbo=s.turbo===true}catch{}
+function save(){try{localStorage.tigerStandalone=JSON.stringify({credits,level,sound,turbo})}catch{}}
 function node(tag,cls,parent){const el=document.createElement(tag);el.className=cls;parent.append(el);return el}
 const money=[42,264,487].map(x=>{const m=node('div','money label',game);m.style.left=x+'px';return m});
 const fmt=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});

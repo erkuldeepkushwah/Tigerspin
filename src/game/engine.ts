@@ -30,6 +30,9 @@ export interface SpinEvaluation {
 }
 
 export interface PersistedState {
+  lastWin: number;
+  lastSuccessfulWin: number;
+  bonus: { remaining: number; collected: number };
   balance: number;
   betIndex: number;
   soundEnabled: boolean;
@@ -117,6 +120,7 @@ export function evaluateGrid(grid: Grid, bet: number): SpinEvaluation {
 
 export function loadPersistedState(): PersistedState {
   const fallback: PersistedState = {
+    lastWin: 0, lastSuccessfulWin: 0, bonus: { remaining: 0, collected: 0 },
     balance: DEFAULT_BALANCE,
     betIndex: DEFAULT_BET_INDEX,
     soundEnabled: true,
@@ -126,8 +130,9 @@ export function loadPersistedState(): PersistedState {
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return fallback;
+    if (!raw) { savePersistedState(fallback); return fallback; }
     const parsed = JSON.parse(raw) as Partial<{
+      lastWin: number; lastSuccessfulWin: number; remaining: number; collected: number;
       bal: number;
       bi: number;
       snd: boolean;
@@ -148,7 +153,10 @@ export function loadPersistedState(): PersistedState {
         ? parsed.bi
         : fallback.betIndex;
 
+    const nonnegative = (n: number | undefined) => typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : 0;
     return {
+      lastWin: nonnegative(parsed.lastWin), lastSuccessfulWin: nonnegative(parsed.lastSuccessfulWin),
+      bonus: {remaining: Math.min(10, Math.floor(nonnegative(parsed.remaining))), collected: Math.min(9, Math.floor(nonnegative(parsed.collected)))},
       balance,
       betIndex,
       soundEnabled: typeof parsed.snd === 'boolean' ? parsed.snd : fallback.soundEnabled,
@@ -167,6 +175,8 @@ export function savePersistedState(state: PersistedState): void {
       STORAGE_KEY,
       JSON.stringify({
         bal: Math.round(state.balance * 100) / 100,
+        lastWin: state.lastWin, lastSuccessfulWin: state.lastSuccessfulWin,
+        remaining: state.bonus.remaining, collected: state.bonus.collected,
         bi: state.betIndex,
         snd: state.soundEnabled,
         turbo: state.turbo,
