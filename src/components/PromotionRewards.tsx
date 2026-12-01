@@ -175,10 +175,10 @@ export function NoviceTask({ reward, guideRead, practiceComplete, claimed, onBac
           <span className="promo-claim-label">
             {claimed && <Check aria-hidden="true" />}
             {!claimed && (!guideRead || !practiceComplete) && <LockKeyhole aria-hidden="true" />}
-            {claimed ? 'Received' : 'Receive'} <strong>{reward}</strong> wallet coins
+            {claimed ? 'Received' : 'Receive'} <strong>₹{reward}</strong>
           </span>
         </button>
-        <p className="sr-only" role="status">{claimed ? `${reward} virtual coins added to your wallet.` : ''}</p>
+        <p className="sr-only" role="status">{claimed ? `₹${reward} added to your game balance.` : ''}</p>
         <NoviceVideos />
       </div>
     </RewardPage>
