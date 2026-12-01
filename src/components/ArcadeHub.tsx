@@ -1,14 +1,15 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { ArrowLeft, ChevronRight, CircleHelp, Globe, Headphones, Info, Share2, UserRound, History } from 'lucide-react';
+import { ArrowLeft, ChevronRight, CircleHelp, Globe, Headphones, Info, Share2, Coins, Wallet, History } from 'lucide-react';
 import { ArcadeNavigation } from './ArcadeNavigation';
 import { DailyBonus } from './DailyBonus';
 import { PromotionHome } from './PromotionHome';
 import { InviteFriends, NoviceTask } from './PromotionRewards';
 import { characterPose, characterPreview } from '../game/characters';
 import { ASSETS, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
+import { loadPersistedState } from '../game/engine';
 import './arcadeHub.css';
 
-type Page = 'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
+type Page = 'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
 type Entry = { date:string; label:string; amount:number };
 type Data = { days:string[]; practice:number; tutorial:boolean; claimed:boolean; points:number; history:Entry[]; language:string; name:string };
 const KEY='tiger-hub-v1';
@@ -18,7 +19,7 @@ const initial:Data={days:[],practice:0,tutorial:false,claimed:false,points:0,his
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
-const titles:Partial<Record<Page,string>>={support:'Customer Service',profile:'My Account',history:'Demo history',about:'About',language:'Language'};
+const titles:Partial<Record<Page,string>>={withdraw:'Withdrawal',support:'Customer Service',profile:'My Account',history:'Demo history',about:'About',language:'Language'};
 const faq=[
  ['Is this platform worth trusting?','Tiger Spin is a scripted practice game, not a real-money service. Never enter bank or payment credentials.'],
  ['Why is the game loading slowly or not opening?','Try refreshing the page or switching off full effects in game settings.'],
@@ -133,6 +134,8 @@ export default function ArcadeHub(){
  const [launch,setLaunch]=useState<(GameLaunch & { mobileLoading: boolean })|null>(null);
  const [Game,setGame]=useState<Cabinet|null>(null);
  const [trail,setTrail]=useState<Page[]>([]);
+ const [balance,setBalance]=useState(()=>loadPersistedState().balance);
+ const [method,setMethod]=useState('Bank transfer');
  const [data,setData]=useState(load);
  const [message,setMessage]=useState('');
  const [faqOpen,setFaqOpen]=useState<number|null>(null);
@@ -170,7 +173,7 @@ export default function ArcadeHub(){
  };
  const tab=(next:Page)=>{setTrail([]);setMessage('');setPage(next);};
  const back=()=>{setMessage('');setPage(trail.at(-1)||'home');setTrail(t=>t.slice(0,-1));};
- const exitGame=()=>{setLaunch(null);back();};
+ const exitGame=()=>{setBalance(loadPersistedState().balance);setLaunch(null);back();};
  const claimDaily=()=>{const date=today();update(d=>{if(d.days.includes(date)||d.days.length>=daily.length)return d;const value=daily[d.days.length];return {...d,days:[...d.days,date],points:d.points+value,history:[{date,label:'Daily demo points',amount:value},...d.history]};});};
  const link=typeof window!=='undefined'?window.location.origin+window.location.pathname:'';
  const copy=async(copiedMessage = 'Arcade link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
@@ -208,12 +211,21 @@ export default function ArcadeHub(){
  <div className="ah-shell">
  {page==='home'?<header className="ah-profiletop">
    <span className="ah-avatar"><img src={avatar} alt="" width={48} height={48} decoding="async"/></span>
-   <div className="ah-player-name"><b>{data.name}</b><small>Practice account</small></div>
-   <button type="button" className="ah-account-link" onClick={()=>tab('profile')}><UserRound aria-hidden="true" size={18}/> My Account</button>
+   <button type="button" className="ah-player-name" aria-label="My Account" onClick={()=>tab('profile')}><b>{data.name}</b><small>Practice account</small></button>
+   <button type="button" className="ah-account-link" aria-label={`Wallet, ${balance} practice coins`} onClick={()=>navigate('withdraw')}><Wallet aria-hidden="true" size={17}/><Coins aria-hidden="true" size={15}/>{balance.toLocaleString('en-IN',{minimumFractionDigits:2, maximumFractionDigits:2})}</button>
  </header>:<header className="ah-header">{page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1></header>}
  <div className="ah-notice">DEMO ONLY · No real money, deposits or cash withdrawals</div>
  <main className="ah-content" key={page}>
  {page==='home'&&<LobbyGames onPlay={startLaunch}/>}
+ {page==='withdraw'&&<section className="ah-panel">
+   <h2>Available to withdraw</h2><strong className="ah-big">₹0.00</strong>
+   <label className="ah-field">Withdrawal method
+    <select value={method} onChange={event=>setMethod(event.target.value)}>
+     {['Bank transfer','Paytm','PhonePe','Google Pay'].map(name=><option key={name}>{name}</option>)}
+    </select>
+   </label>
+   <p role="status">Cash payouts via {method} are unavailable. Your wallet holds practice coins.</p>
+ </section>}
  {page==='history'&&<section className="ah-panel"><h3>Local activity</h3>{data.history.length?data.history.map((e,i)=><div className="ah-row ah-log" key={i}><span>{e.label}<small>{e.date}</small></span><b>+{e.amount}</b></div>):<p>No activity yet.</p>}</section>}
  {page==='support'&&<><Banner title="CUSTOMER SERVICE" desc="Demo help and frequently asked questions" icon={<Headphones/>}/><h2>Common problems</h2>{faq.map(([q,a],i)=><section key={q} className="ah-panel ah-faq"><button aria-expanded={faqOpen===i} onClick={()=>setFaqOpen(faqOpen===i?null:i)}>{q}<ChevronRight/></button>{faqOpen===i&&<p>{a}</p>}</section>)}</>}
  {page==='profile'&&<>

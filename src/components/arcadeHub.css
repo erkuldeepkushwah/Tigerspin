@@ -144,3 +144,5 @@
 .ah-account-profile { justify-content: flex-start; }
 .ah-account-profile h3 { margin-bottom: 2px; }
 .ah-account-form { margin-top: 12px; }
+
+.ah-field select { width:100%; padding:12px; border:1px solid #976485; border-radius:10px; background:#311835; color:white; font:inherit; }

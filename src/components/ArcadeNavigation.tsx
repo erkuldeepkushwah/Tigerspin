@@ -1,9 +1,10 @@
-import { Gift, Headphones, Home, User } from 'lucide-react';
+import { Gift, Headphones, Home, Wallet, User } from 'lucide-react';
 import './arcadeNavigation.css';
 
 const tabs = [
   { page: 'home', label: 'Home', icon: Home },
   { page: 'promotion', label: 'Promotion', icon: Gift },
+  { page: 'withdraw', label: 'Withdrawal', icon: Wallet },
   { page: 'support', label: 'Support', icon: Headphones },
   { page: 'profile', label: 'My Account', icon: User },
 ] as const;
