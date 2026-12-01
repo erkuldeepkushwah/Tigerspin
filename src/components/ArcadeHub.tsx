@@ -15,8 +15,8 @@ type WithdrawalDraft = { date:string; amount:number; method:string; destination:
 type Data = { withdrawals:WithdrawalDraft[]; days:string[]; practice:number; tutorial:boolean; claimed:boolean; points:number; history:Entry[]; language:string; name:string };
 const KEY='tiger-hub-v1';
 const daily=[10,30,20,20,20,20,50];
-const noviceReward = 500;
-const initial:Data={withdrawals:[],days:[],practice:0,tutorial:false,claimed:false,points:0,history:[],language:'English',name:'Tiger Player'};
+const noviceReward = 50;
+const initial:Data={withdrawals:[],days:[],practice:0,tutorial:false,videoWatched:false,claimed:false,points:0,history:[],language:'English',name:'Tiger Player'};
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -175,7 +175,7 @@ export default function ArcadeHub(){
  const link=typeof window!=='undefined'?window.location.origin+window.location.pathname:'';
  const copy=async(copiedMessage = 'Arcade link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin arcade',url:link});}else await copy();}catch{/* cancelled */}};
- const claimNovice=()=>update(d=>{if(d.claimed||!d.tutorial||d.practice<1)return d;return {...d,claimed:true,points:d.points+noviceReward,history:[{date:today(),label:'Tutorial virtual points',amount:noviceReward},...d.history]};});
+ const claimNovice=()=>update(d=>{if(d.claimed||!d.tutorial||d.practice<1||!d.videoWatched)return d;return {...d,claimed:true,points:d.points+noviceReward,history:[{date:today(),label:'Novice task reward',amount:noviceReward},...d.history]};});
  if(launch && page !== 'game')return <GameOpening key={launch.slug} game={launch} mobile={launch.mobileLoading}/>;
  if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} onPracticeComplete={onPracticeComplete}/>;
  if (page === 'daily') return (
@@ -193,7 +193,7 @@ export default function ArcadeHub(){
  if (page === 'novice') return (
   <NoviceTask
    reward={noviceReward}
-   guideRead={data.tutorial}
+   guideRead={data.tutorial}\n   watchComplete={data.videoWatched}\n   onWatchComplete={() => update(d => ({ ...d, videoWatched: true }))}
    practiceComplete={data.practice >= 1}
    claimed={data.claimed}
    onBack={back}
