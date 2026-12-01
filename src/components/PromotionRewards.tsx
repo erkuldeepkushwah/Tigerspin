@@ -107,12 +107,12 @@ interface NoviceTaskProps {
 
 interface YouTubeApiWindow extends Window {YT?:{Player:new(element:HTMLElement,options:unknown)=>{destroy:()=>void;getCurrentTime:()=>number}};onYouTubeIframeAPIReady?:()=>void}
 function TutorialVideo({completed,onComplete}:{completed:boolean;onComplete:()=>void}){
- const host=useRef<HTMLDivElement>(null);const [seconds,setSeconds]=useState(0);
+ const host=useRef<HTMLDivElement>(null);const completeRef=useRef(onComplete);const [seconds,setSeconds]=useState(0);completeRef.current=onComplete;
  useEffect(()=>{let active=true,timer=0,elapsed=0,lastTime=0;let player:{destroy:()=>void;getCurrentTime:()=>number}|undefined;const view=window as YouTubeApiWindow;
- const create=()=>{if(!active||!host.current||!view.YT?.Player)return;player=new view.YT.Player(host.current,{videoId:'dLT8z1LmYbM',playerVars:{origin:window.location.origin,rel:0},events:{onStateChange:(event:{data:number})=>{if(timer)window.clearInterval(timer);timer=0;if(event.data!==1||completed)return;lastTime=player?.getCurrentTime()??0;timer=window.setInterval(()=>{const current=player?.getCurrentTime()??lastTime;const delta=current-lastTime;if(delta>0&&delta<1.5)elapsed+=delta;lastTime=current;setSeconds(Math.min(20,Math.floor(elapsed)));if(elapsed>=20){window.clearInterval(timer);timer=0;onComplete()}},250)}}})};
+ const create=()=>{if(!active||!host.current||!view.YT?.Player)return;player=new view.YT.Player(host.current,{videoId:'dLT8z1LmYbM',playerVars:{origin:window.location.origin,rel:0},events:{onStateChange:(event:{data:number})=>{if(timer)window.clearInterval(timer);timer=0;if(event.data!==1||completed)return;lastTime=player?.getCurrentTime()??0;timer=window.setInterval(()=>{const current=player?.getCurrentTime()??lastTime;const delta=current-lastTime;if(delta>0&&delta<1.5)elapsed+=delta;lastTime=current;setSeconds(Math.min(20,Math.floor(elapsed)));if(elapsed>=20){window.clearInterval(timer);timer=0;completeRef.current()}},250)}}})};
  if(view.YT?.Player)create();else{const prior=view.onYouTubeIframeAPIReady;view.onYouTubeIframeAPIReady=()=>{prior?.();create()};if(!document.querySelector('script[data-youtube-iframe-api]')){const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.dataset.youtubeIframeApi='true';document.head.append(script)}}
  return()=>{active=false;if(timer)window.clearInterval(timer);player?.destroy()};
- },[completed,onComplete]);
+ },[completed]);
  return <><div className="promo-video-frame"><div ref={host}/></div><p>{completed?'Video watched':`Watch for 20 seconds · ${seconds}/20`}</p><progress className="promo-progress" aria-label="Video watch progress" value={completed?20:seconds} max={20}/></>;
 }
 
