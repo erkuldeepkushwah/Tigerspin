@@ -96,7 +96,8 @@ interface NoviceTaskProps {
   reward: number;
   guideRead: boolean;
   practiceComplete: boolean;
-  watchComplete: boolean;\n  onWatchComplete: () => void;
+  watchComplete: boolean;
+  onWatchComplete: () => void;
   claimed: boolean;
   onBack: () => void;
   onRead: () => void;
