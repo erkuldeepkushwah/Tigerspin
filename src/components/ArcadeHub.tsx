@@ -231,7 +231,7 @@ export default function ArcadeHub(){
      const request={date:today(),amount,method,destination};
      update(d=>({...d,withdrawals:[request,...d.withdrawals]}));
      form.reset();
-     setMessage('Request saved on this device. No payment has been sent.');
+     setMessage('Waiting · 5–7 days. Demo request saved on this device.');
    }}>
     <label className="ah-field">Winning amount (₹)<input required name="amount" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder="Enter amount"/></label>
     <label className="ah-field">Payout method<select value={method} onChange={event=>{setMethod(event.target.value);setMessage('');}}>
@@ -244,7 +244,7 @@ export default function ArcadeHub(){
     </fieldset>:<label key={method} className="ah-field">{method} UPI ID<input required name="destination" pattern="[^@\s]+@[^@\s]+" maxLength={100} placeholder="player@upi"/></label>}
     <button type="submit" className="ah-primary">Submit request</button>
    </form>
-   {data.withdrawals.length>0&&<section><h3>Saved requests</h3>{data.withdrawals.map((item,i)=><div className="ah-row ah-log" key={i}><span>{item.method}<small>{item.date} · {item.destination}</small></span><b>₹{item.amount.toLocaleString('en-IN')}</b></div>)}</section>}
+   {data.withdrawals.length>0&&<section><h3>Saved requests</h3>{data.withdrawals.map((item,i)=><div className="ah-row ah-log" key={i}><span>{item.method}<small>{item.date} · {item.destination}</small><small>Waiting · 5–7 days</small></span><b>₹{item.amount.toLocaleString('en-IN')}</b></div>)}</section>}
  </section>}
  {page==='history'&&<section className="ah-panel"><h3>Local activity</h3>{data.history.length?data.history.map((e,i)=><div className="ah-row ah-log" key={i}><span>{e.label}<small>{e.date}</small></span><b>+{e.amount}</b></div>):<p>No activity yet.</p>}</section>}
  {page==='support'&&<><Banner title="CUSTOMER SERVICE" desc="Demo help and frequently asked questions" icon={<Headphones/>}/><h2>Common problems</h2>{faq.map(([q,a],i)=><section key={q} className="ah-panel ah-faq"><button aria-expanded={faqOpen===i} onClick={()=>setFaqOpen(faqOpen===i?null:i)}>{q}<ChevronRight/></button>{faqOpen===i&&<p>{a}</p>}</section>)}</>}
