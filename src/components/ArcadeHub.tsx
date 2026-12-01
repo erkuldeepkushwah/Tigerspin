@@ -30,6 +30,7 @@ const gameGroups = [
  {provider:'PG', games:[['Fortune Tiger','fortune-tiger',true],['Fortune Ox','fortune-ox',true],['Fortune Rabbit','fortune-rabbit',true],['Lucky Piggy','lucky-piggy',true],['Fortune Mouse','fortune-mouse',true],['Ganesha Fortune','ganesha-fortune',false],['Hip HopPanda','hip-hoppanda',false]]},
  {provider:'PP', games:[['Spaceman','spaceman',false]]},
  {provider:'JDB', games:[['Olympian Temple','olympian-temple',false]]},
+ {provider:'', games:[['Shanp','shanp',false],['Sheru','sheru',false],['Kala Billa','kala-billa',false]]},
 ] as const;
 type GameLaunch = {name:string;slug:string};
 type Cabinet = (typeof import('../App'))['default'];
@@ -38,6 +39,7 @@ const loadingColors: Record<string, string> = {
  'fortune-tiger':'#ffb733', 'fortune-ox':'#ff6645', 'fortune-rabbit':'#e875f0',
  'lucky-piggy':'#ff85b4', 'fortune-mouse':'#ffde66', 'ganesha-fortune':'#e5a8ff',
  'hip-hoppanda':'#55dcad', 'spaceman':'#59d3ff', 'olympian-temple':'#77a7ff',
+ 'shanp':'#76e43a', 'sheru':'#ffc64d', 'kala-billa':'#bd55ff',
 };
 
 const tigerGame: GameLaunch = { name: 'Tiger Spin', slug: 'fortune-tiger' };
@@ -92,7 +94,7 @@ function LobbyCard({ name, slug, baked, provider, firstRow, onPlay }:
     onLoad={() => setArt('ready')}
     onError={() => setArt('missing')}
    />}
-   {(!baked || art !== 'ready') && <span className="ah-lobby-label">{name}<small>{provider}</small></span>}
+   {(!baked || art !== 'ready') && <span className="ah-lobby-label">{name}{provider && <small>{provider}</small>}</span>}
   </button>
  );
 }

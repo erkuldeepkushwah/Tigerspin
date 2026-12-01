@@ -20,6 +20,12 @@ const sources = {
   'olympian-temple': 'zeus.png',
 };
 
+const newLogoSources = {
+  shanp: 'shanp.jpg',
+  sheru: 'sheru.jpg',
+  'kala-billa': 'kala-billa.jpg',
+};
+
 async function compressLoadingArt(input) {
   for (const width of [640, 512, 384, 256]) {
     for (const quality of [86, 78, 70, 60, 48, 35]) {
@@ -30,6 +36,18 @@ async function compressLoadingArt(input) {
     }
   }
   throw new Error(`Unable to compress loading artwork under ${loadingLimit} bytes: ${input}`);
+}
+
+async function compressNewLogo(input) {
+  const limit = 30_000;
+  for (const width of [320, 256, 192, 144]) {
+    for (const quality of [82, 72, 62, 50, 38]) {
+      const data = await sharp(input).rotate().resize({ width, withoutEnlargement: true })
+        .webp({ quality, effort: 5 }).toBuffer();
+      if (data.length <= limit) return data;
+    }
+  }
+  throw new Error(`Unable to compress game logo under ${limit} bytes: ${input}`);
 }
 
 function writeArcadeArt(source, filename, width, quality = 82) {
@@ -51,6 +69,15 @@ export async function generateArcadeAssets() {
       writeArcadeArt(path.join('game logo', `${slug}.png`), `${slug}.webp`, 320),
     ]);
     console.log('[loading artwork] ' + slug + ': ' + data.length + ' bytes');
+  }
+  for (const [slug, filename] of Object.entries(newLogoSources)) {
+    const input = path.join(assets, 'game logo', filename);
+    const [logo, splash] = await Promise.all([compressNewLogo(input), compressLoadingArt(input)]);
+    await Promise.all([
+      fs.writeFile(path.join(arcadeArtDir, `${slug}.webp`), logo),
+      fs.writeFile(path.join(loadingDir, `${slug}.webp`), splash),
+    ]);
+    console.log(`[new artwork] ${slug}: logo ${logo.length} bytes; splash ${splash.length} bytes`);
   }
   await Promise.all([
     writeArcadeArt('top tiger.png', 'avatar.webp', 144),
