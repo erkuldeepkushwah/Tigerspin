@@ -6,10 +6,10 @@ import { PromotionHome } from './PromotionHome';
 import { InviteFriends, NoviceTask } from './PromotionRewards';
 import { characterPose, characterPreview } from '../game/characters';
 import { ASSETS, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
-import { loadPersistedState } from '../game/engine';
+import { loadPersistedState, savePersistedState } from '../game/engine';
 import './arcadeHub.css';
 
-type Page = 'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
+type Page = 'wallet'|'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
 type Entry = { date:string; label:string; amount:number };
 type Data = { days:string[]; practice:number; tutorial:boolean; claimed:boolean; points:number; history:Entry[]; language:string; name:string };
 const KEY='tiger-hub-v1';
@@ -19,7 +19,7 @@ const initial:Data={days:[],practice:0,tutorial:false,claimed:false,points:0,his
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
-const titles:Partial<Record<Page,string>>={withdraw:'Withdrawal',support:'Customer Service',profile:'My Account',history:'Demo history',about:'About',language:'Language'};
+const titles:Partial<Record<Page,string>>={wallet:'Add Wallet',withdraw:'Withdrawal',support:'Customer Service',profile:'My Account',history:'Demo history',about:'About',language:'Language'};
 const faq=[
  ['Is this platform worth trusting?','Tiger Spin is a scripted practice game, not a real-money service. Never enter bank or payment credentials.'],
  ['Why is the game loading slowly or not opening?','Try refreshing the page or switching off full effects in game settings.'],
@@ -213,10 +213,22 @@ export default function ArcadeHub(){
    <span className="ah-avatar"><img src={avatar} alt="" width={48} height={48} decoding="async"/></span>
    <button type="button" className="ah-player-name" aria-label="My Account" onClick={()=>tab('profile')}><b>{data.name}</b><small>Practice account</small></button>
    <button type="button" className="ah-account-link" aria-label={`Wallet, ${balance} practice coins`} onClick={()=>navigate('withdraw')}><Wallet aria-hidden="true" size={17}/><Coins aria-hidden="true" size={15}/>{balance.toLocaleString('en-IN',{minimumFractionDigits:2, maximumFractionDigits:2})}</button>
+   <button type="button" className="ah-account-link" aria-label="+ Add Wallet" title="Add Wallet" onClick={()=>navigate('wallet')}>+</button>
  </header>:<header className="ah-header">{page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1></header>}
  <div className="ah-notice">DEMO ONLY · No real money, deposits or cash withdrawals</div>
  <main className="ah-content" key={page}>
  {page==='home'&&<LobbyGames onPlay={startLaunch}/>}
+ {page==='wallet'&&<section className="ah-panel">
+   <h2>Practice wallet</h2>
+   <p aria-live="polite">{balance.toLocaleString('en-IN')} practice coins</p>
+   <button type="button" className="ah-primary" onClick={()=>{
+     const current=loadPersistedState();
+     const nextBalance=current.balance+500;
+     savePersistedState({...current,balance:nextBalance});
+     setBalance(nextBalance);
+     setMessage('500 practice coins added.');
+   }}>+ Add 500 practice coins</button>
+ </section>}
  {page==='withdraw'&&<section className="ah-panel">
    <h2>Available to withdraw</h2><strong className="ah-big">₹0.00</strong>
    <label className="ah-field">Withdrawal method
