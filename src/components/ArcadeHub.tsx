@@ -15,6 +15,7 @@ type WithdrawalDraft = { date:string; amount:number; method:string; destination:
 type Data = { withdrawals:WithdrawalDraft[]; days:string[]; practice:number; points:number; watchedVideos:string[]; history:Entry[]; language:string; name:string };
 const KEY='tiger-hub-v1';
 const daily=[10,30,20,20,20,20,50];
+const MIN_WITHDRAWAL = 5000;
 const initial:Data={withdrawals:[],days:[],practice:0,points:0,watchedVideos:[],history:[],language:'English',name:'Tiger Player'};
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
@@ -135,6 +136,7 @@ export default function ArcadeHub(){
  const [data,setData]=useState(load);
  const [message,setMessage]=useState('');
  const [faqOpen,setFaqOpen]=useState<number|null>(null);
+ const availableBalance=Math.max(0, Math.round((balance-data.withdrawals.reduce((sum,request)=>sum+request.amount,0))*100)/100);
  const update=useCallback((fn:(d:Data)=>Data)=>setData(old=>{const next=fn(old);save(next);return next;}),[]);
  const onPracticeComplete=useCallback(()=>update(d=>({...d,practice:d.practice+1})),[update]);
  const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
@@ -207,11 +209,19 @@ export default function ArcadeHub(){
  {page==='withdraw'&&<section className="ah-panel">
    <h2>Withdrawal request</h2>
    <p>Use sample details. Requests are saved on this device while payouts are offline.</p>
+   <p>Available practice balance ₹{availableBalance.toLocaleString('en-IN')}. Minimum request ₹5,000.</p>
+   {availableBalance<MIN_WITHDRAWAL&&<p role="status">Withdrawal requests unlock when your available practice balance reaches ₹5,000.</p>}
    <form className="ah-account-form" autoComplete="off" onSubmit={event=>{
      event.preventDefault();
      const form=event.currentTarget;
      const fields=new FormData(form);
      const amount=Number(fields.get('amount'));
+     const currentBalance=loadPersistedState().balance;
+     const available=Math.max(0,currentBalance-data.withdrawals.reduce((sum,request)=>sum+request.amount,0));
+     if (!Number.isFinite(amount)||amount<MIN_WITHDRAWAL||amount>available) {
+       setMessage('Enter at least ₹5,000 within your available practice balance.');
+       return;
+     }
      const account=String(fields.get('destination')??'').trim();
      const destination=method==='Bank transfer' ? 'Account ending '+account.slice(-4) : 'UPI ••••@'+account.split('@')[1];
      const request={date:today(),amount,method,destination};
@@ -219,7 +229,7 @@ export default function ArcadeHub(){
      form.reset();
      setMessage('Waiting · 5–7 days. Request saved on this device.');
    }}>
-    <label className="ah-field">Winning amount (₹)<input required name="amount" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder="Enter amount"/></label>
+    <label className="ah-field">Winning amount (₹)<input required name="amount" type="number" inputMode="decimal" min={MIN_WITHDRAWAL} max={availableBalance} step="0.01" placeholder="Minimum ₹5,000"/></label>
     <label className="ah-field">Payout method<select value={method} onChange={event=>{setMethod(event.target.value);setMessage('');}}>
      {['Bank transfer','Paytm','PhonePe','Google Pay'].map(name=><option key={name}>{name}</option>)}
     </select></label>
@@ -228,7 +238,7 @@ export default function ArcadeHub(){
      <label className="ah-field">Account number<input name="destination" required inputMode="numeric" pattern="[0-9]{9,18}" maxLength={18} placeholder="9 to 18 digits"/></label>
      <label className="ah-field">IFSC code<input required pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}" maxLength={11} placeholder="ABCD0123456"/></label>
     </fieldset>:<label key={method} className="ah-field">{method} UPI ID<input required name="destination" pattern="[^@\s]+@[^@\s]+" maxLength={100} placeholder="player@upi"/></label>}
-    <button type="submit" className="ah-primary">Submit request</button>
+    <button type="submit" className="ah-primary" disabled={availableBalance<MIN_WITHDRAWAL}>Submit request</button>
    </form>
    {data.withdrawals.length>0&&<section><h3>Saved requests</h3>{data.withdrawals.map((item,i)=><div className="ah-row ah-log" key={i}><span>{item.method}<small>{item.date} · {item.destination}</small><small>Waiting · 5–7 days</small></span><b>₹{item.amount.toLocaleString('en-IN')}</b></div>)}</section>}
  </section>}
