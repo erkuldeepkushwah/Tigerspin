@@ -95,7 +95,24 @@
 }
 
 .ph-invite { --ph-icon-y: 16.30%; --ph-illustration-y: 14.70%; }
-.ph-novice { --ph-icon-y: 36.24%; --ph-illustration-y: 35.54%; }
+.ph-novice {
+  --ph-icon-y: 36.24%;
+  grid-template-columns: 16% minmax(0, 1fr) 35% 20px;
+  column-gap: clamp(4px, 1.4vw, 8px);
+}
+
+.ph-novice .ph-copy > span { width: auto; }
+
+.ph-video-thumbnail {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #e4a552;
+  border-radius: clamp(5px, 1.8vw, 10px);
+  background: #230828;
+  object-fit: contain;
+}
 .ph-daily { --ph-icon-y: 56.12%; --ph-illustration-y: 56.22%; }
 
 .ph-arrow {

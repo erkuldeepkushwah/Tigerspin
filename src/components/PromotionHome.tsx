@@ -32,7 +32,18 @@ export function PromotionHome({ onOpen, navigation }: PromotionHomeProps) {
               <strong>{title} <em>{accent}</em></strong>
               <span id={`promotion-${page}-description`}>{description}</span>
             </span>
-            <span className="ph-art ph-illustration" aria-hidden="true" />
+            {page === 'novice' ? (
+              <img
+                className="ph-video-thumbnail"
+                src="https://i.ytimg.com/vi/dLT8z1LmYbM/mqdefault.jpg"
+                alt=""
+                width={320}
+                height={180}
+                decoding="async"
+              />
+            ) : (
+              <span className="ph-art ph-illustration" aria-hidden="true" />
+            )}
             <ChevronRight className="ph-arrow" aria-hidden="true" />
           </button>
         ))}
