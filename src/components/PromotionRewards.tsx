@@ -29,7 +29,7 @@ interface InviteFriendsProps {
 }
 
 export function InviteFriends({ points, link, message, onBack, onCopy, onShare }: InviteFriendsProps) {
-  const shareTitle = 'Tiger Spin arcade';
+  const shareTitle = 'Download Tiger Spin for Android';
   const encodedLink = encodeURIComponent(link);
   const socials = [
     { name: 'WhatsApp', icon: 'whatsapp', href: `https://wa.me/?text=${encodeURIComponent(`${shareTitle} ${link}`)}` },

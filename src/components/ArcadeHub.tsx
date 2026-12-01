@@ -177,9 +177,9 @@ export default function ArcadeHub(){
   if(d.watchedVideos?.includes(id))return d;
   return {...d,watchedVideos:[...(d.watchedVideos||[]),id],points:d.points+50,history:[{date:today(),label:'Video watch reward',amount:50},...d.history]};
  });
- const link=typeof window!=='undefined'?window.location.origin+window.location.pathname:'';
- const copy=async(copiedMessage = 'Arcade link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
- const share=async()=>{try{if(navigator.share){await navigator.share({title:'Tiger Spin arcade',url:link});}else await copy();}catch{/* cancelled */}};
+ const link='https://tiger-spin.pages.dev/assets/TigerSpin.apk';
+ const copy=async(copiedMessage = 'APK download link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
+ const share=async()=>{try{if(navigator.share){await navigator.share({title:'Download Tiger Spin for Android',url:link});}else await copy();}catch{/* cancelled */}};
  if(launch && page !== 'game')return <GameOpening key={launch.slug} game={launch} mobile={launch.mobileLoading}/>;
  if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} onPracticeComplete={onPracticeComplete}/>;
  if (page === 'daily') return (
