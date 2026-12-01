@@ -1,0 +1,47 @@
+.arcade-nav {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(100%, 570px);
+  flex: none;
+  padding: 3px 3px max(3px, env(safe-area-inset-bottom));
+  border: 2px solid transparent;
+  border-radius: clamp(15px, 6vw, 28px);
+  background: linear-gradient(#411d48, #27112a 72%, #321737) padding-box,
+    linear-gradient(165deg, #ffdb75, #b05380 38%, #67306f 85%) border-box;
+  box-shadow: inset 0 1px 8px #a24a9757;
+}
+
+.arcade-nav .arcade-tab {
+  display: flex;
+  min-width: 0;
+  min-height: clamp(43px, 12vw, 60px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 0;
+  border: 1px solid transparent;
+  border-radius: clamp(10px, 3vw, 17px);
+  color: #fff3ed;
+  font-size: clamp(9px, 2.72vw, 14px);
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.arcade-tab svg {
+  width: clamp(17px, 5.4vw, 26px);
+  height: auto;
+  stroke-width: 2.2;
+}
+
+.arcade-tab:active { filter: brightness(1.16); }
+.arcade-tab:focus-visible { outline: 2px solid #fff9b8; outline-offset: 2px; }
+
+.arcade-tab[aria-current="page"] {
+  border-color: #ffe59c;
+  background: radial-gradient(ellipse at 50% 0%, #a34b2b, #541e38 64%, #381433);
+  box-shadow: 0 0 8px #ff954d6e, inset 0 0 8px #f07a404f;
+  color: #ffe35d;
+}

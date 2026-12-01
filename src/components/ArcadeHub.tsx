@@ -1,5 +1,6 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowDownToLine, ArrowUpToLine, ChevronRight, CircleHelp, Gift, Globe, Headphones, Home, Info, Plus, RefreshCw, Share2, User, Wallet, Coins, History } from 'lucide-react';
+import { ArrowLeft, ArrowDownToLine, ArrowUpToLine, ChevronRight, CircleHelp, Globe, Headphones, Info, Plus, RefreshCw, Share2, Coins, History } from 'lucide-react';
+import { ArcadeNavigation } from './ArcadeNavigation';
 import { DailyBonus } from './DailyBonus';
 import { PromotionHome } from './PromotionHome';
 import { InviteFriends, NoviceTask } from './PromotionRewards';
@@ -211,9 +212,8 @@ export default function ArcadeHub(){
    onClaim={claimNovice}
   />
  );
- if (page === 'promotion') return <PromotionHome onOpen={navigate} onTab={tab} />;
- const nav=[{page:'home' as const,label:'Arcade',icon:Home},{page:'promotion' as const,label:'Promotion',icon:Gift},{page:'withdraw' as const,label:'Withdrawals',icon:Wallet},{page:'support' as const,label:'Support',icon:Headphones},{page:'profile' as const,label:'Information',icon:User}];
- const primary=nav.some(n=>n.page===page);
+ const navigation = <ArcadeNavigation current={page} onTab={tab} />;
+ if (page === 'promotion') return <PromotionHome onOpen={navigate} navigation={navigation} />;
  return <div className="ah-frame">
  <div className="ah-shell">
  {page==='home'?<header className="ah-profiletop"><span className="ah-avatar"><img src={avatar} alt="" width={48} height={48} decoding="async"/></span><div><b>Tiger Player</b><small>Practice account</small></div><button className="ah-balance" onClick={()=>navigate('deposit')}><Coins size={18}/>{fmt(balance)}<Plus size={20}/></button></header>:<header className="ah-header">{page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1>{page==='withdraw'&&<button aria-label="History" onClick={()=>navigate('history')}><History/></button>}</header>}
@@ -230,6 +230,6 @@ export default function ArcadeHub(){
  {page==='about'&&<section className="ah-panel"><h3><CircleHelp size={20}/> Tiger Spin Demo Arcade</h3><p>Free, scripted practice game. No real gambling, paid deposits, financial account collection, or cash prizes. Activity is stored on this device.</p></section>}
  {message&&<p className="ah-message" role="status">{message}</p>}
  </main>
- {primary&&<nav className="ah-nav" aria-label="Main navigation">{nav.map(n=><button key={n.page} aria-current={page===n.page?'page':undefined} onClick={()=>tab(n.page)}><n.icon/><span>{n.label}</span></button>)}</nav>}
+ {navigation}
  </div></div>;
 }
