@@ -129,6 +129,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   const [pressedButton, setPressedButton] = useState<string | null>(null);
   const [pullOffset, setPullOffset] = useState(0);
   const [scale, setScale] = useState(1);
+  const [winViewportScale, setWinViewportScale] = useState(1);
   const [mobileLayout, setMobileLayout] = useState(() => window.matchMedia(MOBILE_LAYOUT_MEDIA).matches);
 
   const bet = BETS[betIndex];
@@ -211,6 +212,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
         ? vw / BOARD_WIDTH
         : Math.min(vw / BOARD_WIDTH, vh / BOARD_HEIGHT);
       setScale(nextScale);
+      setWinViewportScale(Math.min(vw / BOARD_WIDTH, vh / BOARD_HEIGHT));
     };
 
     computeScale();
@@ -594,6 +596,18 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   const isFullScreen = evaluation?.isFullScreen ?? false;
   const characterMood = evaluation ? (evaluation.totalWin > 0 ? 'win' : 'lose') : 'idle';
 
+  const winOverlay = (
+    <WinCelebration
+      gameSlug={gameSlug}
+      tier={celebration?.tier ?? null}
+      amount={celebration?.amount ?? 0}
+      mobileLayout={mobileLayout}
+      autoSpinActive={autoSpin}
+      fullEffects={fullEffects}
+      onDismiss={handleDismissCelebration}
+    />
+  );
+
   return (
     <main
       className={`${fullEffects ? 'tiger-full-effects' : 'tiger-respect-motion'} relative flex h-[100dvh] w-full items-start justify-center overflow-x-hidden overflow-y-auto transition-colors duration-500 ${
@@ -908,18 +922,25 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
           )}
         </button>
 
-        {/* Mega Win / Super Win Full-Cabinet Celebration Overlay */}
-        <WinCelebration
-          gameSlug={gameSlug}
-          tier={celebration?.tier ?? null}
-          amount={celebration?.amount ?? 0}
-          mobileLayout={mobileLayout}
-          autoSpinActive={autoSpin}
-          fullEffects={fullEffects}
-          onDismiss={handleDismissCelebration}
-        />
+        {!mobileLayout && winOverlay}
       </div>
       </div>
+
+      {mobileLayout && celebration && (
+        <div className="fixed inset-0 z-[100] grid place-items-center overflow-hidden bg-[#2a100a]">
+          <div
+            className="relative"
+            style={{ width: BOARD_WIDTH * winViewportScale, height: BOARD_HEIGHT * winViewportScale }}
+          >
+            <div
+              className="absolute left-0 top-0 origin-top-left"
+              style={{ width: BOARD_WIDTH, height: BOARD_HEIGHT, transform: `scale(${winViewportScale})` }}
+            >
+              {winOverlay}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Native-scale Mobile-Friendly Modals (Pause, Settings, Paytable, Low Balance) */}
       <GameModal
