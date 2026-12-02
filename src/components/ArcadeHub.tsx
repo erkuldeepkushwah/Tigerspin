@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, CircleHelp, Globe, Headphones, Info, Share2, History } from 'lucide-react';
 import { ArcadeNavigation } from './ArcadeNavigation';
 import { DailyBonus } from './DailyBonus';
@@ -137,6 +137,32 @@ export default function ArcadeHub(){
  const [message,setMessage]=useState('');
  const [faqOpen,setFaqOpen]=useState<number|null>(null);
  const availableBalance=Math.max(0, Math.round((balance-data.withdrawals.reduce((sum,request)=>sum+request.amount,0))*100)/100);
+ const musicRef = useRef<HTMLAudioElement | null>(null);
+ const musicAllowed = page === 'home' || page === 'game';
+ useEffect(() => {
+   const music = new Audio('/assets/tiger-background.ogg');
+   music.preload = 'none';
+   music.loop = true;
+   music.volume = 0.2;
+   musicRef.current = music;
+   return () => { music.pause(); musicRef.current = null; };
+ }, []);
+ useEffect(() => {
+   const music = musicRef.current;
+   if (!music) return;
+   const play = () => {
+     if (!document.hidden && music.paused) void music.play().catch(() => {});
+   };
+   if (!musicAllowed) { music.pause(); return; }
+   const syncVisibility = () => { if (document.hidden) music.pause(); else play(); };
+   window.addEventListener('click', play);
+   document.addEventListener('visibilitychange', syncVisibility);
+   play();
+   return () => {
+     window.removeEventListener('click', play);
+     document.removeEventListener('visibilitychange', syncVisibility);
+   };
+ }, [musicAllowed]);
  const update=useCallback((fn:(d:Data)=>Data)=>setData(old=>{const next=fn(old);save(next);return next;}),[]);
  const onPracticeComplete=useCallback(()=>update(d=>({...d,practice:d.practice+1})),[update]);
  const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
