@@ -138,7 +138,20 @@ export default function ArcadeHub(){
  const [faqOpen,setFaqOpen]=useState<number|null>(null);
  const availableBalance=Math.max(0, Math.round((balance-data.withdrawals.reduce((sum,request)=>sum+request.amount,0))*100)/100);
  const musicRef = useRef<HTMLAudioElement | null>(null);
- const musicAllowed = page === 'home' || page === 'game';
+ const [musicEnabled, setMusicEnabled] = useState(() => {
+   try { return localStorage.getItem('tiger-background-music') !== 'off'; }
+   catch { return true; }
+ });
+ const toggleMusic = () => {
+   const enabled = !musicEnabled;
+   const music = musicRef.current;
+   if (enabled && music) void music.play().catch(() => {});
+   else music?.pause();
+   setMusicEnabled(enabled);
+   try { localStorage.setItem('tiger-background-music', enabled ? 'on' : 'off'); }
+   catch { /* Browser storage unavailable. */ }
+ };
+ const musicAllowed = musicEnabled && (page === 'home' || page === 'game');
  useEffect(() => {
    const music = new Audio('/assets/tiger-background.ogg');
    music.preload = 'none';
@@ -231,7 +244,13 @@ export default function ArcadeHub(){
    <span className="ah-account-link" role="group" aria-label={`Wallet, ${balance} practice coins`}><img alt="" width={47} height={33} src="data:image/webp;base64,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"/>{balance.toLocaleString('en-IN',{minimumFractionDigits:2, maximumFractionDigits:2})}</span>
  </header>:<header className="ah-header">{page!=='profile'&&<button aria-label="Back" onClick={back}><ArrowLeft/></button>}<h1>{titles[page]}</h1></header>}
  <main className="ah-content" key={page}>
- {page==='home'&&<LobbyGames onPlay={startLaunch}/>}
+ {page==='home'&&<>
+   <button type="button" className="ah-outline" aria-label="Background music" aria-pressed={musicEnabled}
+     style={{ marginBottom: 10 }} onClick={event=>{event.stopPropagation();toggleMusic();}}>
+     Music: {musicEnabled ? 'On' : 'Off'}
+   </button>
+   <LobbyGames onPlay={startLaunch}/>
+ </>}
  {page==='withdraw'&&<section className="ah-panel">
    <h2>Withdrawal request</h2>
    <p>Available practice balance ₹{availableBalance.toLocaleString('en-IN')}. Minimum request ₹5,000. Payouts offline.</p>
