@@ -82,10 +82,12 @@ function useAnimatedValue(target: number, durationMs = 420, fullEffects = true):
 interface AppProps {
   gameSlug?: string;
   onLobby?: () => void;
+  musicEnabled?: boolean;
+  onToggleMusic?: () => void;
   onPracticeComplete?: () => void;
 }
 
-export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeComplete }: AppProps = {}) {
+export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeComplete, musicEnabled, onToggleMusic }: AppProps = {}) {
   const [persisted] = useState(() => loadPersistedState());
 
   const [balance, setBalance] = useState(persisted.balance);
@@ -923,6 +925,8 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
       <GameModal
         modal={modal}
         soundEnabled={soundEnabled}
+        musicEnabled={musicEnabled}
+        onToggleMusic={onToggleMusic}
         turbo={turbo}
         hapticsEnabled={hapticsEnabled}
         fullEffects={fullEffects}

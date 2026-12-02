@@ -18,6 +18,8 @@ export type ModalType = 'pause' | 'settings' | 'paytable' | 'lowBalance' | null;
 interface GameModalProps {
   modal: ModalType;
   soundEnabled: boolean;
+  musicEnabled?: boolean;
+  onToggleMusic?: () => void;
   turbo: boolean;
   hapticsEnabled: boolean;
   fullEffects: boolean;
@@ -38,6 +40,8 @@ const SORTED_PAYTABLE = [...SYMBOLS].sort((a, b) => b.rate - a.rate);
 export function GameModal({
   modal,
   soundEnabled,
+  musicEnabled,
+  onToggleMusic,
   turbo,
   hapticsEnabled,
   fullEffects,
@@ -164,6 +168,33 @@ export function GameModal({
                 {soundEnabled ? 'ON' : 'OFF'}
               </span>
             </button>
+
+            {onToggleMusic && (
+            <button
+              type="button"
+              onClick={onToggleMusic}
+              aria-pressed={musicEnabled}
+              className="flex min-h-[54px] w-full items-center justify-between rounded-2xl border border-[#e7b964]/35 bg-[#36110b] px-4 text-left transition-transform active:scale-[0.99]"
+            >
+              <span className="flex items-center gap-3 text-sm font-bold text-[#ffe9b4]">
+                {musicEnabled ? (
+                  <Volume2 className="h-5 w-5 text-[#ffd56b]" />
+                ) : (
+                  <VolumeX className="h-5 w-5 text-[#c28a6c]" />
+                )}
+                Background Music
+              </span>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-extrabold tracking-wide ${
+                  musicEnabled
+                    ? 'bg-[#2a7d46] text-[#d6ffe4]'
+                    : 'bg-[#56241b] text-[#d9a88c]'
+                }`}
+              >
+                {musicEnabled ? 'ON' : 'OFF'}
+              </span>
+            </button>
+            )}
 
             {/* Turbo Toggle */}
             <button
