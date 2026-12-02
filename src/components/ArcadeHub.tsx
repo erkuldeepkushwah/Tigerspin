@@ -151,9 +151,10 @@ export default function ArcadeHub(){
    try { localStorage.setItem('tiger-background-music', enabled ? 'on' : 'off'); }
    catch { /* Browser storage unavailable. */ }
  };
+ const musicTrack = launch?.slug === 'sheru' ? '/assets/sheru-theme.mp3' : '/assets/tiger-background.ogg';
  const musicAllowed = musicEnabled;
  useEffect(() => {
-   const music = new Audio('/assets/tiger-background.ogg');
+   const music = new Audio();
    music.preload = 'none';
    music.loop = true;
    music.volume = 0.2;
@@ -163,6 +164,7 @@ export default function ArcadeHub(){
  useEffect(() => {
    const music = musicRef.current;
    if (!music) return;
+   if (music.getAttribute('src') !== musicTrack) music.src = musicTrack;
    const play = () => {
      if (!document.hidden && music.paused) void music.play().catch(() => {});
    };
@@ -175,12 +177,17 @@ export default function ArcadeHub(){
      window.removeEventListener('click', play);
      document.removeEventListener('visibilitychange', syncVisibility);
    };
- }, [musicAllowed]);
+ }, [musicAllowed, musicTrack]);
  const update=useCallback((fn:(d:Data)=>Data)=>setData(old=>{const next=fn(old);save(next);return next;}),[]);
  const onPracticeComplete=useCallback(()=>update(d=>({...d,practice:d.practice+1})),[update]);
  const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
  const startLaunch = async (game: GameLaunch) => {
   if (launch) return;
+  const music = musicRef.current;
+  if (game.slug === 'sheru' && music) {
+   music.src = '/assets/sheru-theme.mp3';
+   if (musicEnabled) void music.play().catch(() => {});
+  }
   const mobileLoading = window.matchMedia(MOBILE_LAYOUT_MEDIA).matches;
   setMessage('');
   setLaunch({...game, mobileLoading});
