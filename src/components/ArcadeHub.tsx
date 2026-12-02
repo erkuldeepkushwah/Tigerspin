@@ -132,6 +132,7 @@ export default function ArcadeHub(){
  const [Game,setGame]=useState<Cabinet|null>(null);
  const [trail,setTrail]=useState<Page[]>([]);
  const [balance,setBalance]=useState(()=>loadPersistedState().balance);
+ const [method,setMethod]=useState('Bank transfer');
  const [data,setData]=useState(load);
  const [message,setMessage]=useState('');
  const [faqOpen,setFaqOpen]=useState<number|null>(null);
@@ -252,11 +253,33 @@ export default function ArcadeHub(){
  <main className="ah-content" key={page}>
  {page==='home'&&<LobbyGames onPlay={startLaunch}/>}
  {page==='withdraw'&&<section className="ah-panel">
-   <h2>Withdrawal request</h2>
-   <p>Available practice balance ₹{availableBalance.toLocaleString('en-IN')}.</p>
-   <p>Practice balance is capped at ₹4,999.99. Cash withdrawals are unavailable.</p>
-   <p>All win types are enabled through ₹3,000. At ₹4,000, the game switches to a 2× win after three losses until the balance returns to ₹3,000 or below.</p>
-   {data.withdrawals.length>0&&<section><h3>Saved requests</h3>{data.withdrawals.map((item,i)=><div className="ah-row ah-log" key={i}><span>{item.method}<small>{item.date} · {item.destination}</small><small>Waiting · 5–7 days</small></span><b>₹{item.amount.toLocaleString('en-IN')}</b></div>)}</section>}
+   <h2>Practice withdrawal</h2>
+   <p>Simulation only. No money is sent.</p>
+   <form className="ah-account-form" autoComplete="off" onSubmit={event=>{
+     event.preventDefault();
+     const form=event.currentTarget;
+     const fields=new FormData(form);
+     const amount=Number(fields.get('amount'));
+     const currentBalance=loadPersistedState().balance;
+     const available=Math.max(0,currentBalance-data.withdrawals.reduce((sum,request)=>sum+request.amount,0));
+     if (!Number.isFinite(amount)||amount<0.01||amount>available) {
+       setMessage('Enter an amount within your available practice balance.');
+       return;
+     }
+     const destination=method==='Bank transfer' ? 'Sample bank account' : 'Sample UPI account';
+     const request={date:today(),amount,method,destination};
+     update(d=>({...d,withdrawals:[request,...d.withdrawals]}));
+     form.reset();
+     setMessage('Waiting · 5–7 days (simulation). Request saved on this device.');
+   }}>
+    <div className="ah-field"><input aria-label="Withdrawal amount in rupees" required name="amount" type="number" inputMode="decimal" min={0.01} max={availableBalance} step="0.01" placeholder="Enter amount (₹)"/></div>
+    <label className="ah-field">Payout method<select value={method} onChange={event=>{setMethod(event.target.value);setMessage('');}}>
+     {['Bank transfer','Paytm','PhonePe','Google Pay'].map(name=><option key={name}>{name}</option>)}
+    </select></label>
+    <p>{method==='Bank transfer' ? 'Sample bank account' : 'Sample UPI account'}</p>
+    <button type="submit" className="ah-primary" disabled={availableBalance<0.01}>Submit request</button>
+   </form>
+   {data.withdrawals.length>0&&<section><h3>Saved requests</h3>{data.withdrawals.map((item,i)=><div className="ah-row ah-log" key={i}><span>{item.method}<small>{item.date} · {item.destination}</small><small>Waiting · 5–7 days (simulation)</small></span><b>₹{item.amount.toLocaleString('en-IN')}</b></div>)}</section>}
  </section>}
  {page==='history'&&<section className="ah-panel"><h3>Local activity</h3>{data.history.length?data.history.map((e,i)=><div className="ah-row ah-log" key={i}><span>{e.label.replace(/\bdemo\b/gi,'virtual')}<small>{e.date}</small></span><b>+{e.amount}</b></div>):<p>No activity yet.</p>}</section>}
  {page==='support'&&<>
