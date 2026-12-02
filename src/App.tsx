@@ -27,6 +27,9 @@ import {
 import {
   evaluateGrid,
   generatePracticeGrid,
+  generateLimitedPracticeGrid,
+  PRACTICE_BALANCE_CAP,
+  usesLimitedWins,
   loadPersistedState,
   savePersistedState,
   type SpinEvaluation,
@@ -106,7 +109,8 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   const [bonus, setBonus] = useState(persisted.bonus);
   const bonusRef = useRef(persisted.bonus);
   const freeSpinRef = useRef(false);
-  const practiceLossStreakRef = useRef(0);
+  const practiceLossStreakRef = useRef(persisted.lossStreak);
+  const limitedWinsRef = useRef(persisted.limitedWins);
   const celebrationOpenRef = useRef(false);
   const celebrationTimerRef = useRef<number | null>(null);
   const [winCrush, setWinCrush] = useState(false);
@@ -170,13 +174,15 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
   useEffect(() => {
     savePersistedState({
       bonus, lastWin, lastSuccessfulWin,
+      limitedWins: limitedWinsRef.current,
+      lossStreak: practiceLossStreakRef.current,
       balance,
       betIndex,
       soundEnabled,
       turbo,
       hapticsEnabled,
     });
-  }, [balance, betIndex, soundEnabled, turbo, hapticsEnabled, bonus, lastWin, lastSuccessfulWin]);
+  }, [balance, betIndex, soundEnabled, turbo, hapticsEnabled, bonus, lastWin, lastSuccessfulWin, evaluation]);
 
   // Warm up upcoming symbols and celebrations behind the visible cabinet artwork.
   useEffect(() => {
@@ -265,7 +271,10 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
 
     freeSpinRef.current = free;
     const nextBalance = free ? balanceRef.current : Math.round((balanceRef.current - currentBet) * 100) / 100;
-    const nextGrid = generatePracticeGrid(practiceLossStreakRef.current);
+    const lossStreak = practiceLossStreakRef.current;
+    const nextGrid = limitedWinsRef.current
+      ? generateLimitedPracticeGrid(lossStreak >= 3 && Math.round((nextBalance + currentBet * 2) * 100) / 100 <= PRACTICE_BALANCE_CAP)
+      : generatePracticeGrid(lossStreak);
     const nextEval = evaluateGrid(nextGrid, currentBet);
 
     spinningRef.current = true;
@@ -347,13 +356,21 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
       } else if (res.hasWildLine && !res.isFullScreen) {
         next = { remaining: 10, collected: 0 };
       }
+      const availableCredit = Math.round((PRACTICE_BALANCE_CAP - balanceRef.current) * 100) / 100;
+      res.totalWin = Math.min(res.totalWin, availableCredit);
+      const credited = Math.round((balanceRef.current + res.totalWin) * 100) / 100;
+      const limitedWins = usesLimitedWins(credited, limitedWinsRef.current);
+      const modeChanged = limitedWins !== limitedWinsRef.current;
+      limitedWinsRef.current = limitedWins;
+      if (limitedWins) next = { remaining: 0, collected: 0 };
       bonusRef.current = next;
       setBonus(next);
-      practiceLossStreakRef.current = res.totalWin > 0 ? 0 : practiceLossStreakRef.current + 1;
+      practiceLossStreakRef.current = res.totalWin > 0 || modeChanged
+        ? 0
+        : Math.min(3, practiceLossStreakRef.current + 1);
       setEvaluation(res);
 
       if (res.totalWin > 0) {
-        const credited = Math.round((balanceRef.current + res.totalWin) * 100) / 100;
         setBalance(credited);
         setLastWin(res.totalWin);
         setLastSuccessfulWin(res.totalWin);
@@ -367,7 +384,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
         );
 
         if (res.isFullScreen) {
-          updateBanner(`FULL SCREEN ×10! WON ${formatINR(res.totalWin)}`, true);
+          updateBanner(`FULL SCREEN ×250! WON ${formatINR(res.totalWin)}`, true);
         } else {
           updateBanner(
             `WIN ${formatINR(res.totalWin)} · ${res.multiplier}×`,
@@ -572,6 +589,7 @@ export default function App({ gameSlug = 'fortune-tiger', onLobby, onPracticeCom
     soundEngine.playButtonClick(520);
     setBalance(DEFAULT_BALANCE);
     practiceLossStreakRef.current = 0;
+    limitedWinsRef.current = false;
     bonusRef.current = { remaining: 0, collected: 0 };
     setBonus(bonusRef.current);
     setLastWin(0);

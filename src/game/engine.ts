@@ -10,6 +10,12 @@ import {
   WILD_ID,
 } from './constants';
 
+export const PRACTICE_BALANCE_CAP = 4999.99;
+
+export function usesLimitedWins(balance: number, previouslyLimited: boolean): boolean {
+  return balance >= 4000 || (balance > 3000 && previouslyLimited);
+}
+
 export interface WinningLine {
   lineIndex: number;
   rows: [number, number, number];
@@ -30,6 +36,8 @@ export interface SpinEvaluation {
 }
 
 export interface PersistedState {
+  limitedWins: boolean;
+  lossStreak: number;
   lastWin: number;
   lastSuccessfulWin: number;
   bonus: { remaining: number; collected: number };
@@ -65,6 +73,17 @@ export function generatePracticeGrid(lossStreak: number): Grid {
   const symbol = regular[Math.floor(Math.random() * regular.length)].id;
   const line = PAYLINES[Math.floor(Math.random() * PAYLINES.length)];
   line.rows.forEach((row, col) => { grid[col][row] = symbol; });
+  return grid;
+}
+
+export function generateLimitedPracticeGrid(win: boolean): Grid {
+  const offset = Math.floor(Math.random() * 3);
+  const [first, second, third] = [1 + offset, 1 + (offset + 1) % 3, 1 + (offset + 2) % 3];
+  if (!win) return [[first, first, first], [second, second, second], [third, third, third]];
+  const twoTimes = SYMBOLS.find(symbol => !symbol.isWild && symbol.rate === 2)!.id;
+  const grid: Grid = [[first, first, first], [second, second, second], [third, third, third]];
+  const row = Math.floor(Math.random() * 3);
+  grid.forEach(column => { column[row] = twoTimes; });
   return grid;
 }
 
@@ -120,6 +139,7 @@ export function evaluateGrid(grid: Grid, bet: number): SpinEvaluation {
 
 export function loadPersistedState(): PersistedState {
   const fallback: PersistedState = {
+    limitedWins: false, lossStreak: 0,
     lastWin: 0, lastSuccessfulWin: 0, bonus: { remaining: 0, collected: 0 },
     balance: DEFAULT_BALANCE,
     betIndex: DEFAULT_BET_INDEX,
@@ -133,6 +153,7 @@ export function loadPersistedState(): PersistedState {
     if (!raw) { savePersistedState(fallback); return fallback; }
     const parsed = JSON.parse(raw) as Partial<{
       lastWin: number; lastSuccessfulWin: number; remaining: number; collected: number;
+      limitedWins: boolean; lossStreak: number;
       bal: number;
       bi: number;
       snd: boolean;
@@ -142,7 +163,7 @@ export function loadPersistedState(): PersistedState {
 
     const balance =
       typeof parsed.bal === 'number' && Number.isFinite(parsed.bal) && parsed.bal >= 0
-        ? Math.round(parsed.bal * 100) / 100
+        ? Math.min(PRACTICE_BALANCE_CAP, Math.round(parsed.bal * 100) / 100)
         : fallback.balance;
 
     const betIndex =
@@ -154,9 +175,12 @@ export function loadPersistedState(): PersistedState {
         : fallback.betIndex;
 
     const nonnegative = (n: number | undefined) => typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : 0;
+    const limitedWins = usesLimitedWins(balance, parsed.limitedWins === true);
     return {
+      limitedWins,
+      lossStreak: Math.min(3, Math.floor(nonnegative(parsed.lossStreak))),
       lastWin: nonnegative(parsed.lastWin), lastSuccessfulWin: nonnegative(parsed.lastSuccessfulWin),
-      bonus: {remaining: Math.min(10, Math.floor(nonnegative(parsed.remaining))), collected: Math.min(9, Math.floor(nonnegative(parsed.collected)))},
+      bonus: limitedWins ? fallback.bonus : {remaining: Math.min(10, Math.floor(nonnegative(parsed.remaining))), collected: Math.min(9, Math.floor(nonnegative(parsed.collected)))},
       balance,
       betIndex,
       soundEnabled: typeof parsed.snd === 'boolean' ? parsed.snd : fallback.soundEnabled,
@@ -174,7 +198,9 @@ export function savePersistedState(state: PersistedState): void {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
-        bal: Math.round(state.balance * 100) / 100,
+        bal: Math.min(PRACTICE_BALANCE_CAP, Math.round(state.balance * 100) / 100),
+        limitedWins: state.limitedWins,
+        lossStreak: state.lossStreak,
         lastWin: state.lastWin, lastSuccessfulWin: state.lastSuccessfulWin,
         remaining: state.bonus.remaining, collected: state.bonus.collected,
         bi: state.betIndex,

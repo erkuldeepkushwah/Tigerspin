@@ -340,6 +340,7 @@ export function GameModal({
               <p className="mt-2.5 text-xs leading-relaxed text-[#f2d4a0]/85">
                 Three identical regular symbols on an active payline trigger Big Win. Three Wild Tigers on a payline trigger Mega Win and 10 free spins. Collect 9 Wild Tigers during free spins or land 9 Wild Tigers on the board for Super Mega Win. Free spins use no virtual credits.
               </p>
+              <p className="mt-2">Practice balance is capped at ₹4,999.99. At ₹4,000, only a 2× win is available after three losses. All win types return at ₹3,000 or below.</p>
             </div>
 
             <div className="flex gap-2.5">
