@@ -11,6 +11,4 @@ const app = initializeApp({
   appId: '1:918579400564:web:83ddf3fb6cdf8c62d36621',
   measurementId: 'G-B9FPLL0C2B',
 });
-
 export const auth = getAuth(app);
-export const phoneEmail = (phone: string) => `in${phone}@phone.tigerspin.invalid`;
