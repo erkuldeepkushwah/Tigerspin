@@ -67,6 +67,7 @@ export default function AuthGate() {
     setPending(true);
     try {
       const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       try { await signInWithPopup(auth, provider); }
       catch (cause) {
         const code = typeof cause === 'object' && cause && 'code' in cause ? String(cause.code) : '';
@@ -95,7 +96,7 @@ export default function AuthGate() {
         <button className="tiger-auth-primary" disabled={pending}>{pending ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Login'}</button>
       </form>
       <div className="tiger-auth-divider">or</div>
-      <button type="button" className="tiger-auth-google" onClick={google} disabled={pending}>Continue with Google</button>
+      <button type="button" className="tiger-auth-google" onClick={google} disabled={pending}>{mode === 'signup' ? 'Sign up with Google' : 'Login with Google'}</button>
       {error && <p role="alert" className="tiger-auth-error">{error}</p>}
       <small>Number signup does not verify that you own the number. Free practice game. No real money or cash prizes.</small>
     </section>
