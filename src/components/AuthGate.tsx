@@ -5,6 +5,7 @@ import {
   signOut, updateProfile, type User,
 } from 'firebase/auth';
 import { auth } from '../firebase';
+import { Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react';
 import ArcadeHub from './ArcadeHub';
 import './authGate.css';
 
@@ -34,6 +35,7 @@ export default function AuthGate() {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => onAuthStateChanged(auth, current => {
     setUser(current);
@@ -81,24 +83,29 @@ export default function AuthGate() {
   if (!ready) return <div className="tiger-auth tiger-auth-loading">Loading Tiger Spin…</div>;
   if (user) return <ArcadeHub user={user} onLogout={() => signOut(auth)} />;
   return <main className="tiger-auth">
+    <div className="tiger-auth-wrap">
+      <header className="tiger-auth-hero">
+        <div className="tiger-auth-mascot"><img src="/arcade-art/avatar.webp" alt="" width="130" height="130" /></div>
+        <h1>Tiger Spin</h1>
+        <p>Practice arcade account</p>
+      </header>
     <section className="tiger-auth-card">
-      <img src="/arcade-art/avatar.webp" alt="" width="80" height="80" />
-      <h1>Tiger Spin</h1>
-      <p>Practice arcade account</p>
       <div className="tiger-auth-tabs">
         <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError(''); }}>Login</button>
         <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setError(''); }}>Sign up</button>
       </div>
       <form onSubmit={submit}>
-        {mode === 'signup' && <label>Name<input name="name" autoComplete="name" required /></label>}
-        <label>Mobile number or email<input name="identifier" type="text" autoComplete="username" placeholder="10-digit number or you@gmail.com" required /></label>
-        <label>Password<input name="password" type="password" minLength={6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required /></label>
+        {mode === 'signup' && <label>Name<span className="tiger-auth-input"><UserRound aria-hidden="true" size={20} /><input name="name" autoComplete="name" required /></span></label>}
+        <label>Mobile number or email<span className="tiger-auth-input"><UserRound aria-hidden="true" size={20} /><input name="identifier" type="text" autoComplete="username" placeholder="10-digit number or you@gmail.com" required /></span></label>
+        <label>Password<span className="tiger-auth-input"><LockKeyhole aria-hidden="true" size={20} /><input name="password" type={showPassword ? 'text' : 'password'} minLength={6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required /><button type="button" className="tiger-auth-eye" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={21} /> : <Eye size={21} />}</button></span></label>
         <button className="tiger-auth-primary" disabled={pending}>{pending ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Login'}</button>
       </form>
       <div className="tiger-auth-divider">or</div>
-      <button type="button" className="tiger-auth-google" onClick={google} disabled={pending}>{mode === 'signup' ? 'Sign up with Google' : 'Login with Google'}</button>
+      <button type="button" className="tiger-auth-google" onClick={google} disabled={pending}><svg aria-hidden="true" viewBox="0 0 48 48" width="22" height="22"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.27 5.48-4.79 7.18l7.73 6C44.39 38.03 46.98 31.88 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.47 14.47 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48z"/></svg>{mode === 'signup' ? 'Sign up with Google' : 'Login with Google'}</button>
       {error && <p role="alert" className="tiger-auth-error">{error}</p>}
-      <small>Number signup does not verify that you own the number. Free practice game. No real money or cash prizes.</small>
+      <small>Free practice game. No real money or cash prizes.</small>
+      <p className="tiger-auth-note">Number signup does not verify number ownership.</p>
     </section>
+    </div>
   </main>;
 }
