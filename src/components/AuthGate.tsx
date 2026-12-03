@@ -8,12 +8,20 @@ import { auth } from '../firebase';
 import ArcadeHub from './ArcadeHub';
 import './authGate.css';
 
+function accountEmail(input: string) {
+  const value = input.trim().toLowerCase();
+  if (/^[6-9][0-9]{9}$/.test(value)) return `in${value}@phone.tigerspin.invalid`;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return value;
+  throw new Error('Enter a valid 10-digit mobile number or email address.');
+}
+
 function readableError(error: unknown) {
+  if (error instanceof Error && error.message.startsWith('Enter a valid')) return error.message;
   const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : '';
-  if (code === 'auth/email-already-in-use') return 'This email already has an account. Log in instead.';
-  if (code === 'auth/invalid-email') return 'Enter a valid email address.';
+  if (code === 'auth/email-already-in-use') return 'This number or email already has an account. Log in instead.';
+  if (code === 'auth/invalid-email') return 'Enter a valid number or email address.';
   if (code === 'auth/weak-password') return 'Choose a stronger password (at least 6 characters).';
-  if (code === 'auth/invalid-credential') return 'Email or password is incorrect.';
+  if (code === 'auth/invalid-credential') return 'Number/email or password is incorrect.';
   if (code === 'auth/too-many-requests') return 'Too many attempts. Please try again later.';
   if (code === 'auth/unauthorized-domain') return 'Add this website to Firebase Authorized domains.';
   if (code === 'auth/operation-not-allowed') return 'Enable Email/Password and Google sign-in in Firebase Console.';
@@ -36,10 +44,11 @@ export default function AuthGate() {
     event.preventDefault();
     setError('');
     const form = new FormData(event.currentTarget);
-    const email = String(form.get('email') || '').trim().toLowerCase();
+    const identifier = String(form.get('identifier') || '').trim();
     const password = String(form.get('password') || '');
     setPending(true);
     try {
+      const email = accountEmail(identifier);
       if (mode === 'signup') {
         const name = String(form.get('name') || '').trim();
         if (!name) { setError('Enter your name.'); return; }
@@ -81,14 +90,14 @@ export default function AuthGate() {
       </div>
       <form onSubmit={submit}>
         {mode === 'signup' && <label>Name<input name="name" autoComplete="name" required /></label>}
-        <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@gmail.com" required /></label>
+        <label>Mobile number or email<input name="identifier" type="text" autoComplete="username" placeholder="10-digit number or you@gmail.com" required /></label>
         <label>Password<input name="password" type="password" minLength={6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required /></label>
         <button className="tiger-auth-primary" disabled={pending}>{pending ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Login'}</button>
       </form>
       <div className="tiger-auth-divider">or</div>
       <button type="button" className="tiger-auth-google" onClick={google} disabled={pending}>Continue with Google</button>
       {error && <p role="alert" className="tiger-auth-error">{error}</p>}
-      <small>Free practice game. No real money or cash prizes.</small>
+      <small>Number signup does not verify that you own the number. Free practice game. No real money or cash prizes.</small>
     </section>
   </main>;
 }
