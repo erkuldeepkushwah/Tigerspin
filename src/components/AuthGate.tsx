@@ -11,12 +11,10 @@ import './authGate.css';
 
 function readableError(error: unknown) {
   const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : '';
-  if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) return 'Number or password is incorrect.';
-  if (code.includes('email-already-in-use') || code.includes('credential-already-in-use')) return 'This number already has an account. Log in instead.';
   if (code.includes('invalid-verification-code')) return 'Incorrect OTP. Please try again.';
   if (code.includes('too-many-requests')) return 'Too many attempts. Please try again later.';
   if (code.includes('unauthorized-domain')) return 'Add this website to Firebase Authorized domains.';
-  if (code.includes('operation-not-allowed')) return 'Enable Phone, Email/Password and Google sign-in in Firebase Console.';
+  if (code.includes('operation-not-allowed')) return 'Enable Phone and Google sign-in in Firebase Console.';
   return 'Could not complete sign-in. Check your details and try again.';
 }
 
@@ -67,6 +65,7 @@ export default function AuthGate() {
       const credential = await confirmation.current.confirm(code);
       if (draft.name) await updateProfile(credential.user, { displayName: draft.name });
       setUser(credential.user);
+      setOtp(false);
       setDraft({ name: '', phone: '' });
     } catch (cause) {
       setError(readableError(cause));
