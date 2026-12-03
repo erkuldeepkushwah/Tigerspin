@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { User } from 'firebase/auth';
 import { ArrowLeft, ChevronRight, CircleHelp, Globe, Headphones, Info, Share2, History } from 'lucide-react';
 import { ArcadeNavigation } from './ArcadeNavigation';
 import { DailyBonus } from './DailyBonus';
@@ -126,7 +127,7 @@ function LobbyGames({ onPlay }: { onPlay: (game: GameLaunch) => void }) {
  );
 }
 
-export default function ArcadeHub(){
+export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: () => void }){
  const [page,setPage]=useState<Page>('home');
  const [launch,setLaunch]=useState<(GameLaunch & { mobileLoading: boolean })|null>(null);
  const [Game,setGame]=useState<Cabinet|null>(null);
@@ -134,6 +135,7 @@ export default function ArcadeHub(){
  const [balance,setBalance]=useState(()=>loadPersistedState().balance);
  const [method,setMethod]=useState('Bank transfer');
  const [data,setData]=useState(load);
+ useEffect(() => { if (user.displayName) update(d => ({...d, name: user.displayName || d.name})); }, [user.uid, user.displayName]);
  const [message,setMessage]=useState('');
  const [faqOpen,setFaqOpen]=useState<number|null>(null);
  const availableBalance=Math.max(0, Math.round((balance-data.withdrawals.reduce((sum,request)=>sum+request.amount,0))*100)/100);
@@ -315,6 +317,7 @@ export default function ArcadeHub(){
     }}>
      <label className="ah-field">Display name<input name="displayName" autoComplete="nickname" defaultValue={data.name} maxLength={32} required/></label>
      <button type="submit" className="ah-primary">Save profile</button>
+     <button type="button" className="ah-primary" onClick={onLogout}>Log out</button>
     </form>
    </section>
    <section className="ah-panel">{([{page:'invite',label:'Invite',icon:Share2},{page:'language',label:'Language',icon:Globe},{page:'history',label:'History',icon:History},{page:'about',label:'About',icon:Info}] as const).map(item=><button className="ah-menu" key={item.page} onClick={()=>navigate(item.page)}><item.icon/>{item.label}<ChevronRight/></button>)}</section></>}
