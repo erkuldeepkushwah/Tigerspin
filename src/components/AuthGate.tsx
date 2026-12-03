@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
-  EmailAuthProvider, GoogleAuthProvider, RecaptchaVerifier, linkWithCredential,
-  onAuthStateChanged, signInWithEmailAndPassword, signInWithPhoneNumber,
+  GoogleAuthProvider, RecaptchaVerifier,
+  onAuthStateChanged, signInWithPhoneNumber,
   signInWithPopup, signInWithRedirect, signOut, updateProfile,
   type ConfirmationResult, type User,
 } from 'firebase/auth';
-import { auth, phoneEmail } from '../firebase';
+import { auth } from '../firebase';
 import ArcadeHub from './ArcadeHub';
 import './authGate.css';
 
@@ -28,7 +28,7 @@ export default function AuthGate() {
   const [otp, setOtp] = useState(false);
   const [error, setError] = useState('');
   const [code, setCode] = useState('');
-  const [draft, setDraft] = useState({ name: '', phone: '', password: '' });
+  const [draft, setDraft] = useState({ name: '', phone: '' });
   const confirmation = useRef<ConfirmationResult | null>(null);
   const verifier = useRef<RecaptchaVerifier | null>(null);
 
@@ -42,21 +42,15 @@ export default function AuthGate() {
     setError('');
     const form = new FormData(event.currentTarget);
     const phone = String(form.get('phone') || '').trim();
-    const password = String(form.get('password') || '');
     if (!/^[6-9][0-9]{9}$/.test(phone)) { setError('Enter a valid 10-digit Indian mobile number.'); return; }
-    if (password.length < 6) { setError('Password must contain at least 6 characters.'); return; }
     setPending(true);
     try {
-      if (mode === 'login') {
-        await signInWithEmailAndPassword(auth, phoneEmail(phone), password);
-      } else {
-        const name = String(form.get('name') || '').trim();
-        if (!name) { setError('Enter your name.'); return; }
-        setDraft({ name, phone, password });
+      const name = mode === 'signup' ? String(form.get('name') || '').trim() : '';
+      if (mode === 'signup' && !name) { setError('Enter your name.'); return; }
+      setDraft({ name, phone });
         if (!verifier.current) verifier.current = new RecaptchaVerifier(auth, 'tiger-recaptcha', { size: 'normal' });
         confirmation.current = await signInWithPhoneNumber(auth, `+91${phone}`, verifier.current);
         setOtp(true);
-      }
     } catch (cause) {
       setError(readableError(cause));
       verifier.current?.clear();
@@ -71,14 +65,11 @@ export default function AuthGate() {
     try {
       if (!confirmation.current) throw new Error('Missing verification');
       const credential = await confirmation.current.confirm(code);
-      await linkWithCredential(credential.user, EmailAuthProvider.credential(phoneEmail(draft.phone), draft.password));
-      await updateProfile(credential.user, { displayName: draft.name });
+      if (draft.name) await updateProfile(credential.user, { displayName: draft.name });
       setUser(credential.user);
-      setDraft({ name: '', phone: '', password: '' });
+      setDraft({ name: '', phone: '' });
     } catch (cause) {
-      // Phone confirmation signs in before the password link completes. Keep the gate closed.
       setError(readableError(cause));
-      if (auth.currentUser) await signOut(auth);
     } finally { setPending(false); }
   };
 
@@ -98,7 +89,7 @@ export default function AuthGate() {
   };
 
   if (!ready) return <div className="tiger-auth tiger-auth-loading">Loading Tiger Spin…</div>;
-  if (user && user.providerData.some(provider => provider.providerId === 'password' || provider.providerId === 'google.com')) return <ArcadeHub user={user} onLogout={() => signOut(auth)} />;
+  if (user && !otp) return <ArcadeHub user={user} onLogout={() => signOut(auth)} />;
   return <main className="tiger-auth">
     <section className="tiger-auth-card">
       <img src="/arcade-art/avatar.webp" alt="" width="80" height="80" />
@@ -111,17 +102,16 @@ export default function AuthGate() {
       {otp ? <form onSubmit={confirm}>
         <p>Enter the SMS code sent to +91 {draft.phone}.</p>
         <label>Verification code<input value={code} onChange={event => setCode(event.target.value)} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required /></label>
-        <button className="tiger-auth-primary" disabled={pending}>Verify and create account</button>
+        <button className="tiger-auth-primary" disabled={pending}>Verify and continue</button>
       </form> : <form onSubmit={submit}>
         {mode === 'signup' && <label>Name<input name="name" autoComplete="name" required /></label>}
         <label>Mobile number<input name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit number" pattern="[6-9][0-9]{9}" required /></label>
-        <label>Password<input name="password" type="password" minLength={6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required /></label>
-        <button className="tiger-auth-primary" disabled={pending}>{pending ? 'Please wait…' : mode === 'signup' ? 'Send OTP and sign up' : 'Login'}</button>
+        <button className="tiger-auth-primary" disabled={pending}>{pending ? 'Please wait…' : mode === 'signup' ? 'Send OTP and sign up' : 'Send login OTP'}</button>
       </form>}
       <div id="tiger-recaptcha" />
       {!otp && <><div className="tiger-auth-divider">or</div><button type="button" className="tiger-auth-google" onClick={google} disabled={pending}>Continue with Google</button></>}
       {error && <p role="alert" className="tiger-auth-error">{error}</p>}
-      <small>Free practice game. No real money or cash prizes.</small>
+      <small>Mobile accounts use SMS verification. Free practice game. No real money or cash prizes.</small>
     </section>
   </main>;
 }
