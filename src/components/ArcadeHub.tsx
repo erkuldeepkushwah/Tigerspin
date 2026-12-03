@@ -266,7 +266,16 @@ export default function ArcadeHub(){
        setMessage('Enter an amount within your available practice balance.');
        return;
      }
-     const destination=method==='Bank transfer' ? 'Sample bank account' : 'Sample UPI account';
+     const phone=String(fields.get('phone')??'').trim();
+     const account=String(fields.get('account')??'').trim();
+     const ifsc=String(fields.get('ifsc')??'').trim().toUpperCase();
+     const bankName=String(fields.get('bankName')??'').trim();
+     if (method==='Bank transfer' ? (!/^[0-9]{9,18}$/.test(account)||!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)||!bankName) : !/^[6-9][0-9]{9}$/.test(phone)) {
+       setMessage(method==='Bank transfer' ? 'Enter a valid bank name, account number and IFSC.' : 'Enter a valid 10-digit mobile number.');
+       return;
+     }
+     const destination=method==='Bank transfer' ? `${bankName} · account ending ${account.slice(-4)}` : `Mobile ending ${phone.slice(-4)}`;
+
      const request={date:today(),amount,method,destination};
      update(d=>({...d,withdrawals:[request,...d.withdrawals]}));
      form.reset();
@@ -276,7 +285,12 @@ export default function ArcadeHub(){
     <label className="ah-field">Payout method<select value={method} onChange={event=>{setMethod(event.target.value);setMessage('');}}>
      {['Bank transfer','Paytm','PhonePe','Google Pay'].map(name=><option key={name}>{name}</option>)}
     </select></label>
-    <p>{method==='Bank transfer' ? 'Sample bank account' : 'Sample UPI account'}</p>
+    {method==='Bank transfer' ? <>
+     <label className="ah-field">Bank name<input name="bankName" required maxLength={80} placeholder="Enter bank name" autoComplete="off"/></label>
+     <label className="ah-field">Account number<input name="account" required inputMode="numeric" pattern="[0-9]{9,18}" minLength={9} maxLength={18} placeholder="Enter account number" autoComplete="off"/></label>
+     <label className="ah-field">IFSC code<input name="ifsc" required pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}" maxLength={11} placeholder="e.g. SBIN0001234" autoCapitalize="characters" autoComplete="off"/></label>
+    </> : <label className="ah-field">{method} mobile number<input name="phone" required type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" minLength={10} maxLength={10} placeholder="Enter 10-digit mobile number" autoComplete="off"/></label>}
+    <p>Practice request only. Details are not sent or saved; the request list shows masked information.</p>
     <button type="submit" className="ah-primary" disabled={availableBalance<0.01}>Submit request</button>
    </form>
    {data.withdrawals.length>0&&<section><h3>Saved requests</h3>{data.withdrawals.map((item,i)=><div className="ah-row ah-log" key={i}><span>{item.method}<small>{item.date} · {item.destination}</small><small>Waiting · 5–7 days (simulation)</small></span><b>₹{item.amount.toLocaleString('en-IN')}</b></div>)}</section>}
