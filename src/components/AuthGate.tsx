@@ -98,7 +98,7 @@ export default function AuthGate() {
   };
 
   if (!ready) return <div className="tiger-auth tiger-auth-loading">Loading Tiger Spin…</div>;
-  if (user && (!otp || user.providerData.some(provider => provider.providerId === 'password'))) return <ArcadeHub user={user} onLogout={() => signOut(auth)} />;
+  if (user && user.providerData.some(provider => provider.providerId === 'password' || provider.providerId === 'google.com')) return <ArcadeHub user={user} onLogout={() => signOut(auth)} />;
   return <main className="tiger-auth">
     <section className="tiger-auth-card">
       <img src="/arcade-art/avatar.webp" alt="" width="80" height="80" />
