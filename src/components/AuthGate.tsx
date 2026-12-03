@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
-  createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged,
+  browserLocalPersistence, createUserWithEmailAndPassword, getRedirectResult, GoogleAuthProvider, onAuthStateChanged,
   signInWithEmailAndPassword, signInWithPopup, signInWithRedirect,
-  signOut, updateProfile, type User,
+  setPersistence, signOut, updateProfile, type User,
 } from 'firebase/auth';
 import { auth } from '../firebase';
 import { Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react';
@@ -26,6 +26,7 @@ function readableError(error: unknown) {
   if (code === 'auth/too-many-requests') return 'Too many attempts. Please try again later.';
   if (code === 'auth/unauthorized-domain') return 'Add this website to Firebase Authorized domains.';
   if (code === 'auth/operation-not-allowed') return 'Enable Email/Password and Google sign-in in Firebase Console.';
+  if (code === 'auth/unsupported-persistence-type') return 'This browser cannot save login. Enable browser storage and try again.';
   return 'Could not complete sign-in. Check your details and try again.';
 }
 
@@ -37,10 +38,14 @@ export default function AuthGate() {
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  useEffect(() => onAuthStateChanged(auth, current => {
-    setUser(current);
-    setReady(true);
-  }), []);
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, current => {
+      setUser(current);
+      setReady(true);
+    });
+    void getRedirectResult(auth).catch(cause => setError(readableError(cause)));
+    return unsubscribe;
+  }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -50,6 +55,7 @@ export default function AuthGate() {
     const password = String(form.get('password') || '');
     setPending(true);
     try {
+      await setPersistence(auth, browserLocalPersistence);
       const email = accountEmail(identifier);
       if (mode === 'signup') {
         const name = String(form.get('name') || '').trim();
@@ -68,6 +74,7 @@ export default function AuthGate() {
     setError('');
     setPending(true);
     try {
+      await setPersistence(auth, browserLocalPersistence);
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
       try { await signInWithPopup(auth, provider); }
