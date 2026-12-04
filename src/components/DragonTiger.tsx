@@ -12,6 +12,7 @@ function deal():[Card,Card] {
  return [deck.splice(pick(52),1)[0],deck[pick(51)]];
 }
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
+ const [photoReady,setPhotoReady]=useState(false);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
  const [choice,setChoice]=useState<Side|null>(null);
@@ -119,7 +120,49 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-rules summary{cursor:pointer}
 @media(max-width:360px){.dt-arena{padding-inline:2%}.dt-topbar{padding-inline:8px}.dt-control{padding:7px 8px}.dt-choices{gap:8px;padding-inline:4%}.dt-choice-name{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.dt-choice,.dt-combatant .dt-actor img{animation:none!important}}
-`}</style><div className="dt-board">
+
+/* Original reference artwork mode. Activate only after the WebP loads. */
+.dt-reference-image{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:-1;visibility:hidden}
+.dt-board.dt-photo{display:block;aspect-ratio:941/1672;min-height:0;container-type:inline-size;border:0;background:#080b27;overflow:hidden}
+.dt-photo .dt-reference-image{visibility:visible}
+.dt-photo .dt-art,.dt-photo .dt-roof,.dt-photo .dt-landscape-space{display:none}
+.dt-photo .dt-topbar{position:absolute;top:1.2%;left:2%;right:2%;padding:0}
+.dt-photo .dt-arena{position:absolute;top:13.5%;left:24.5%;right:24.5%;height:8.5%;min-height:0;margin:0;padding:0;align-items:center}
+.dt-photo .dt-combatant .dt-actor{display:none}
+.dt-photo .dt-combatant{align-items:center}
+.dt-photo .dt-vs{margin:0;align-self:center;font-size:clamp(19px,7cqw,38px)}
+.dt-photo .dt-card{width:clamp(26px,11cqw,59px);font-size:clamp(17px,5cqw,29px)}
+.dt-photo .dt-strip{position:absolute;left:6%;right:6%;top:23.7%;height:3.2%;min-height:0;padding:0;border:0;background:transparent;font-size:clamp(11px,3.5cqw,19px)}
+.dt-photo .dt-history{position:absolute;left:6%;right:6%;top:27.5%;height:2.5%;min-height:0;padding:0 4px;border:0;background:transparent}
+.dt-photo .dt-result-chip{min-width:clamp(15px,5cqw,25px);height:clamp(15px,4.8cqw,24px);font-size:clamp(9px,2.5cqw,13px)}
+.dt-photo .dt-choices{position:absolute;inset:0;display:block;padding:0;pointer-events:none}
+.dt-photo .dt-choice{position:absolute;display:flex;pointer-events:auto;padding:0;border:0;border-radius:4cqw;box-shadow:none;background:transparent;min-height:0;overflow:hidden}
+.dt-photo .dt-choice::before,.dt-photo .dt-choice::after{display:none}
+.dt-photo .dt-panel-tie{left:6.4%;top:31.45%;width:87.3%;height:15.3%}
+.dt-photo .dt-panel-dragon{left:6.4%;top:48.3%;width:42.5%;height:28.3%}
+.dt-photo .dt-panel-tiger{left:51%;top:48.3%;width:42.5%;height:28.3%}
+.dt-photo .dt-choice-count,.dt-photo .dt-choice-foot,.dt-photo .dt-choice-sub{position:absolute;display:grid;place-items:center;font-size:clamp(10px,3.5cqw,19px);line-height:1.1;font-weight:900;padding:0;text-shadow:0 1px 2px #000;border:0}
+.dt-photo .dt-choice-count{top:1%;left:19%;width:62%;height:14%;border-radius:8px;color:#c9ff6e;background:var(--dt-mask-top)}
+.dt-photo .dt-panel-tie .dt-choice-count{top:1%;height:22%;left:34%;width:32%}
+.dt-photo .dt-panel-dragon{--dt-mask-top:#211db6;--dt-mask-bottom:#2211aa;--dt-mask-mid:#322ed1}
+.dt-photo .dt-panel-tiger{--dt-mask-top:#bd5003;--dt-mask-bottom:#a94604;--dt-mask-mid:#dc6905}
+.dt-photo .dt-panel-tie{--dt-mask-top:#217900;--dt-mask-bottom:#2d8c00;--dt-mask-mid:#358b07}
+.dt-photo .dt-choice-middle{position:absolute;inset:0;padding:0;display:block;pointer-events:none}
+.dt-photo .dt-choice-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dt-photo .dt-choice-sub{left:25%;width:50%;top:71%;height:13%;border-radius:5px;background:var(--dt-mask-mid);color:#fff9df;font-size:clamp(9px,2.8cqw,15px)}
+.dt-photo .dt-panel-tie .dt-choice-sub{top:56%;left:36%;width:28%;height:20%}
+.dt-photo .dt-choice-foot{left:22%;width:56%;bottom:1%;height:12%;border-radius:7px;background:var(--dt-mask-bottom)}
+.dt-photo .dt-panel-tie .dt-choice-foot{left:36%;width:28%;height:19%;bottom:1%}
+.dt-photo .dt-choice .dt-actor{position:absolute;left:23%;top:18%;width:54%;height:45%;opacity:0;transition:opacity .3s}
+.dt-photo .dt-choice[data-winner=true] .dt-actor{opacity:1}
+.dt-photo .dt-choice[aria-pressed=true]{outline:2px solid #fff7c8;outline-offset:-3px;filter:none}
+.dt-photo .dt-period{position:absolute;top:77.3%;left:6%;right:6%;padding:2px;background:#16102caa;border-radius:8px;font-size:clamp(10px,2.8cqw,15px)}
+.dt-photo .dt-bottom{position:absolute;top:91.5%;left:4%;right:4%;height:3.1%;padding:0;border:0;background:transparent}
+.dt-photo .dt-bottom>span:not(.dt-score){font-size:clamp(8px,2.1cqw,12px)!important;text-shadow:0 2px 3px #000}
+.dt-photo .dt-score{border:0;background:#2d101b;padding:3px 12px;font-size:clamp(10px,3cqw,16px)}
+.dt-photo .dt-rules{position:absolute;bottom:.6%;left:4%;right:4%;z-index:5;background:#251027e8;border-radius:8px;padding:4px 8px}
+`}</style><div className={'dt-board'+(photoReady?' dt-photo':'')}>
+ <img className="dt-reference-image" src="/assets/dragon-tiger/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
  <defs>
  <radialGradient id="dt-moon"><stop stopColor="#fff"/><stop offset=".7" stopColor="#dceeff"/><stop offset="1" stopColor="#8dc8ff"/></radialGradient>
