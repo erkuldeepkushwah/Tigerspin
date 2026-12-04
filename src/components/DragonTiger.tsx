@@ -13,6 +13,7 @@ function deal():[Card,Card] {
 }
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
  const [photoReady,setPhotoReady]=useState(false);
+ useEffect(()=>{const image=new Image();image.src='/assets/dragon-tiger/dragon-emerge.svg';},[]);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
  const [choice,setChoice]=useState<Side|null>(null);
@@ -32,6 +33,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  return ()=>window.clearTimeout(id);
  },[phase,seconds,winner,choice]);
 
+ const dragonVictory=phase==='result'&&winner==='Dragon';
  const visible=phase==='reveal'||phase==='result';
  const sides=['Dragon','Tiger'] as const;
  const actor=(side:'Dragon'|'Tiger',particles=false)=><span className="dt-actor"><img src={sideIcon[side]} alt="" width={96} height={96} draggable={false}/>{particles&&phase==='result'&&winner===side&&<span className="dt-energy" aria-hidden="true">{Array.from({length:14},(_,j)=><i key={j} style={{'--dt-angle':(j*360/14)+'deg','--dt-distance':(36+(j%4)*8)+'px',animationDelay:(j%7)*.13+'s'} as CSSProperties}/>)}</span>}</span>;
@@ -161,6 +163,21 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-bottom>span:not(.dt-score){font-size:clamp(8px,2.1cqw,12px)!important;text-shadow:0 2px 3px #000}
 .dt-photo .dt-score{border:0;background:#2d101b;padding:3px 12px;font-size:clamp(10px,3cqw,16px)}
 .dt-photo .dt-rules{position:absolute;bottom:.6%;left:4%;right:4%;z-index:5;background:#251027e8;border-radius:8px;padding:4px 8px}
+
+/* Separate character layer escapes the Dragon panel, without obstructing game controls. */
+.dt-board:not(.dt-photo) .dt-choices{position:relative}
+.dt-dragon-emerge{position:absolute;left:28%;top:66%;width:76%;aspect-ratio:1;z-index:4;pointer-events:none;transform:translate(-50%,-50%);isolation:isolate}
+.dt-photo .dt-dragon-emerge{top:62.2%;left:27.65%}
+.dt-dragon-character{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px #d1fbff) drop-shadow(0 0 16px #1baaff);transform-origin:50% 67%;animation:dtDragonEmerge 4.75s ease-in-out both;will-change:transform,opacity}
+.dt-dragon-portal{position:absolute;left:24%;right:24%;top:64%;height:20%;border:3px solid #97f8ff;border-radius:50%;background:radial-gradient(ellipse,#e9ffffc9,#1ec9ff65 30%,#2c68f12b 60%,transparent 74%);box-shadow:0 0 22px #23c7ff,inset 0 0 18px #43cfff;animation:dtDragonPortal 4.75s ease-out both}
+.dt-dragon-sparks{position:absolute;inset:0;animation:dtDragonSparkLayer 4.75s ease-in-out both}
+.dt-dragon-sparks i{position:absolute;left:50%;top:58%;width:clamp(3px,1vw,7px);height:clamp(3px,1vw,7px);background:#d7ffff;box-shadow:0 0 10px #16d5ff;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:dtDragonSpark 1.3s var(--dt-delay) ease-out infinite}
+.dt-choice.dt-panel-dragon[data-winner=true] .dt-actor{visibility:hidden}
+@keyframes dtDragonEmerge{0%{opacity:0;transform:translate(0,22%) scale(.18) rotate(-8deg)}12%{opacity:1;transform:translate(1%,7%) scale(.5) rotate(-4deg)}32%{opacity:1;transform:translate(17%,-18%) scale(1.05) rotate(3deg)}48%{opacity:1;transform:translate(17%,-21%) scale(1.10) rotate(-3deg)}64%{opacity:1;transform:translate(15%,-16%) scale(1.01) rotate(2deg)}79%{opacity:1;transform:translate(17%,-20%) scale(1.07) rotate(-2deg)}100%{opacity:0;transform:translate(0,20%) scale(.24)}}
+@keyframes dtDragonPortal{0%{opacity:0;transform:scale(.25)}14%,32%{opacity:1;transform:scale(1.05)}60%{opacity:.65;transform:scale(.88)}86%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(.18)}}
+@keyframes dtDragonSpark{0%{opacity:0;transform:rotate(var(--dt-angle)) translateX(12px) scale(.5)}20%{opacity:1}100%{opacity:0;transform:rotate(var(--dt-angle)) translateX(var(--dt-reach)) scale(.1)}}
+@keyframes dtDragonSparkLayer{0%,100%{opacity:0}12%,83%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dt-dragon-character{animation:none;transform:translate(12%,-12%) scale(.82);opacity:1}.dt-dragon-portal,.dt-dragon-sparks{display:none}}
 `}</style><div className={'dt-board'+(photoReady?' dt-photo':'')}>
  <img className="dt-reference-image" src="/assets/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
@@ -192,7 +209,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <div className="dt-strip" aria-live="polite">{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Showdown…':winner+' wins!'}</div>
  <div className="dt-history" aria-label="Last 20 rounds"><span className="dt-history-label">History</span>{history.length?history.map((side,i)=><span className="dt-result-chip" key={i} data-side={side} title={side}>{side==='Dragon'?'D':side==='Tiger'?'T':'Tie'}</span>):<span className="dt-history-label">No rounds yet</span>}</div>
  <div className="dt-choices">{(['Tie','Dragon','Tiger'] as const).map(side=><button key={side} type="button" className={'dt-choice dt-panel dt-panel-'+side.toLowerCase()} data-phase={phase} data-winner={phase==='result'&&winner===side} data-loser={phase==='result'&&winner!==side} disabled={phase!=='choose'} aria-pressed={choice===side} onClick={()=>setChoice(side)}>
- <span className="dt-choice-count">{history.filter(h=>h===side).length} / last 20</span><span className="dt-choice-middle">{side!=='Tie'&&actor(side,true)}<span className="dt-choice-name">{side}</span><span className="dt-choice-sub">{phase==='result'&&winner===side?'WINNER':choice===side?'Selected':'Free prediction'}</span></span><span className="dt-choice-foot">{choice===side?'✓ Selected':'0'}</span></button>)}</div>
+ <span className="dt-choice-count">{history.filter(h=>h===side).length} / last 20</span><span className="dt-choice-middle">{side!=='Tie'&&actor(side,true)}<span className="dt-choice-name">{side}</span><span className="dt-choice-sub">{phase==='result'&&winner===side?'WINNER':choice===side?'Selected':'Free prediction'}</span></span><span className="dt-choice-foot">{choice===side?'✓ Selected':'0'}</span></button>)}
+ {dragonVictory&&<div className="dt-dragon-emerge" key={'dragon-'+round} aria-hidden="true">
+ <span className="dt-dragon-portal"/>
+ <span className="dt-dragon-sparks">{Array.from({length:22},(_,j)=><i key={j} style={{'--dt-angle':(j*360/22)+'deg','--dt-reach':(45+(j%5)*16)+'px','--dt-delay':(j%9)*.12+'s'} as CSSProperties}/>)}</span>
+ <img className="dt-dragon-character" src="/assets/dragon-tiger/dragon-emerge.svg" alt="" draggable={false}/>
+ </div>}</div>
  <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
  <div className="dt-landscape-space"/>
  <footer className="dt-bottom"><span style={{fontSize:11,fontWeight:700}}>Free practice</span><span className="dt-score">Score: {score}</span><span style={{fontSize:11}}>No cash prizes</span></footer>
