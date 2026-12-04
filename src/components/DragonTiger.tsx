@@ -226,9 +226,9 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-choices{position:absolute;inset:0;display:block;padding:0;pointer-events:none}
 .dt-photo .dt-choice{position:absolute;display:flex;pointer-events:auto;padding:0;border:0;border-radius:4cqw;box-shadow:none;background:transparent;min-height:0;overflow:hidden}
 .dt-photo .dt-choice::before,.dt-photo .dt-choice::after{display:none}
-.dt-photo .dt-panel-tie{left:6.4%;top:31.45%;width:87.3%;height:15.3%}
-.dt-photo .dt-panel-dragon{left:6.4%;top:48.3%;width:42.5%;height:28.3%}
-.dt-photo .dt-panel-tiger{left:51%;top:48.3%;width:42.5%;height:28.3%}
+.dt-photo .dt-choice.dt-panel-tie{left:6.4%;top:31.45%;width:87.3%;height:15.3%}
+.dt-photo .dt-choice.dt-panel-dragon{left:6.4%;top:48.3%;width:42.5%;height:28.3%}
+.dt-photo .dt-choice.dt-panel-tiger{left:51%;top:48.3%;width:42.5%;height:28.3%}
 .dt-photo .dt-choice-count,.dt-photo .dt-choice-foot,.dt-photo .dt-choice-sub{position:absolute;display:grid;place-items:center;font-size:clamp(10px,3.5cqw,19px);line-height:1.1;font-weight:900;padding:0;text-shadow:0 1px 2px #000;border:0}
 .dt-photo .dt-choice-count{top:1%;left:19%;width:62%;height:14%;border-radius:8px;color:#c9ff6e;background:var(--dt-mask-top)}
 .dt-photo .dt-panel-tie .dt-choice-count{top:1%;height:22%;left:34%;width:32%}
@@ -395,6 +395,23 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-tiger-foreground .dt-tiger-sparks{z-index:4}
 @keyframes dtTigerVisibleVictory{0%{opacity:.85;transform:translate(0,10%) scale(.42)}18%{opacity:1;transform:translate(-14%,-9%) scale(.94)}36%{opacity:1;transform:translate(-15%,-15%) scale(1.06)}52%{opacity:1;transform:translate(-14%,-9%) scale(1)}72%{opacity:1;transform:translate(-15%,-13%) scale(1.06)}89%{opacity:1;transform:translate(-12%,-6%) scale(.94)}100%{opacity:1;transform:translate(-8%,0) scale(.78)}}
 @media(prefers-reduced-motion:reduce){.dt-tiger-foreground .dt-tiger-character{animation:none!important;opacity:1;transform:translate(-12%,-8%) scale(.9)}}
+@media (orientation: portrait) and (max-width: 600px) {
+  .dt-screen {
+    box-sizing: border-box;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .dt-board.dt-photo { height: 100%; aspect-ratio: auto; container-type: size; }
+  .dt-photo .dt-arena { grid-template-rows: minmax(0, 1fr); }
+  .dt-photo .dt-card { width: min(15cqw, 8cqh); }
+  .dt-photo .dt-toolbar {
+    top: 93%;
+    bottom: 0.6%;
+    height: auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .dt-photo .dt-toolbar .dt-svg-btn { min-height: 0; max-width: 100%; }
+}
 `}</style><div ref={boardRef} className={'dt-board'+(photoReady?' dt-photo':'')}>
  <img className="dt-reference-image" src="/assets/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
