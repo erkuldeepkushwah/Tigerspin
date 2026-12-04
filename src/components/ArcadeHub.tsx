@@ -89,6 +89,7 @@ function LobbyCard({ name, slug, baked, provider, firstRow, onPlay }:
   <button
    type="button"
    className={`ah-lobby-card${art === 'ready' ? '' : ' ah-lobby-missing'}`}
+   style={{backgroundImage: `url("${gameIcon(slug)}")`, backgroundSize: 'cover', backgroundPosition: 'center'}}
    aria-label={`Open ${name}`}
    onClick={onPlay}
   >
@@ -98,8 +99,8 @@ function LobbyCard({ name, slug, baked, provider, firstRow, onPlay }:
     width={186}
     height={250}
     loading={firstRow ? 'eager' : 'lazy'}
-    decoding="async"
-    fetchPriority={slug === tigerGame.slug ? 'high' : undefined}
+    decoding={firstRow ? 'sync' : 'async'}
+    fetchPriority={firstRow ? 'high' : undefined}
     onLoad={() => setArt('ready')}
     onError={() => setArt('missing')}
    />}
