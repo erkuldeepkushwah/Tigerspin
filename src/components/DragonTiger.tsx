@@ -6,9 +6,9 @@ const demoValues=[1,5,10,20,50,100,500,2000] as const;
 type DemoChip={id:string;side:Side;value:number;age:number;sx:number;sy:number;ex:number;ey:number;x:number;y:number;rotation:number};
 type DemoState={round:number;tick:number;flying:DemoChip[];landed:Record<Side,DemoChip[]>;totals:Record<Side,number>};
 const emptyDemo=(round:number):DemoState=>({round,tick:0,flying:[],landed:{Tie:[],Dragon:[],Tiger:[]},totals:{Tie:0,Dragon:0,Tiger:0}});
-// New PNG artwork; keep the existing CSS hooks for layout and chip flight geometry.
+// New WebP artwork; keep the existing CSS hooks for layout and chip flight geometry.
 const pngAliases:Record<string,string>={"avatar-1":"profile-adheera","avatar-2":"profile-amayara","avatar-3":"profile-pushkar","avatar-4":"profile-yatharth","avatar-5":"profile-neha","avatar-6":"profile-ajmal","dragon-badge":"history-dragon","tiger-badge":"history-tiger","tie-badge":"history-tie","history":"history-chart","card-10-diamonds":"card-10-diamond","card-9-hearts":"card-9-heart"};
-const Art=({name,className=''}:{name:string;className?:string})=><img className={'dt-svg '+className} src={'/assets/PNG/'+(pngAliases[name]??name)+'.png'} alt="" draggable={false} decoding="async"/>;
+const Art=({name,className=''}:{name:string;className?:string})=><img className={'dt-svg '+className} src={'/assets/PNG/'+(pngAliases[name]??name)+'.webp'} alt="" draggable={false} decoding="async"/>;
 const badges:Record<Side,string>={Dragon:'dragon-badge',Tiger:'tiger-badge',Tie:'tie-badge'};
 const sideIcon = {
  Dragon: '/assets/dragon-tiger/dragon.svg',
@@ -291,7 +291,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-choice-count,.dt-choice-foot{min-height:1.5em}
 .dt-photo .dt-choice-count,.dt-photo .dt-choice-foot{min-height:0}
 
-/* Reference PNG dashboard skin, free practice only */
+/* Reference WebP dashboard skin, free practice only */
 .dt-svg{display:block;width:100%;height:auto;object-fit:contain;user-select:none}
 .dt-svg-btn{appearance:none;border:0;background:transparent;padding:0;display:grid;place-items:center;cursor:pointer;min-width:0;color:#fff}
 .dt-svg-btn:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
@@ -344,7 +344,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-info{position:absolute;left:9%;right:9%;top:79%;z-index:15;border:1px solid #e7b76a;border-radius:10px;background:#160f29f5;color:#fff2ce;padding:9px 12px;font-size:clamp(11px,3cqw,15px);box-shadow:0 4px 12px #0009}
 .dt-info button{float:right;background:none;border:0;color:#fff;font-size:17px;cursor:pointer}
 
-/* Animated PNG demo chips; their counters increment only when they arrive. */
+/* Animated WebP demo chips; their counters increment only when they arrive. */
 .dt-demo-flight-layer{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
 .dt-demo-flight{position:absolute;width:7%;max-width:42px;aspect-ratio:1;transform:translate(-50%,-50%);animation:dtDemoFly .70s cubic-bezier(.22,.66,.38,1) both;filter:drop-shadow(0 2px 3px #0009)}
 .dt-demo-flight .dt-svg,.dt-demo-pile-chip .dt-svg{width:100%;height:100%;object-fit:contain;clip-path:circle(47%)}
