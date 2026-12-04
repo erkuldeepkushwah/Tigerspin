@@ -49,7 +49,6 @@ const initialSymbols = new Set(INITIAL_GRID.flat().map(symbol => SYMBOLS[symbol]
 
 function gameIcon(slug: string) {
  if (slug === 'dragon-tiger') return '/arcade-art/dragon-tiger.svg';
- if (slug === 'fortune-tiger') return '/assets/icons/game%20logo/fortune-tiger.png';
  return `/arcade-art/${slug}.webp`;
 }
 
