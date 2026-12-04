@@ -225,6 +225,10 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 100%{opacity:0;transform:translate3d(0,19%,0) scale(.08);clip-path:inset(85% 0 0 0)}
 }
 @media(prefers-reduced-motion:reduce){.dt-tiger-character{animation:none!important;transform:translate(-25%,-20%) scale(.9);clip-path:none;opacity:1}}
+
+.dt-choice-sub{font-size:clamp(20px,5.5vw,32px);font-weight:900;line-height:1.1;color:#fff; text-shadow:0 2px 3px #000,1px 0 #fff}
+.dt-photo .dt-choice-sub{font-size:clamp(17px,5.5cqw,30px);font-weight:900;line-height:1;top:71%;height:13%;margin:0;background:var(--dt-mask-mid);color:#fff;text-shadow:0 2px 3px #000}
+.dt-photo .dt-panel-tie .dt-choice-sub{top:56%;height:20%;font-size:clamp(19px,6cqw,34px)}
 `}</style><div className={'dt-board'+(photoReady?' dt-photo':'')}>
  <img className="dt-reference-image" src="/assets/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
@@ -256,7 +260,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <div className="dt-strip" aria-live="polite">{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Showdown…':winner+' wins!'}</div>
  <div className="dt-history" aria-label="Last 20 rounds"><span className="dt-history-label">History</span>{history.length?history.map((side,i)=><span className="dt-result-chip" key={i} data-side={side} title={side}>{side==='Dragon'?'D':side==='Tiger'?'T':'Tie'}</span>):<span className="dt-history-label">No rounds yet</span>}</div>
  <div className="dt-choices">{(['Tie','Dragon','Tiger'] as const).map(side=><button key={side} type="button" className={'dt-choice dt-panel dt-panel-'+side.toLowerCase()} data-phase={phase} data-winner={phase==='result'&&winner===side} data-loser={phase==='result'&&winner!==side} disabled={phase!=='choose'} aria-pressed={choice===side} onClick={()=>setChoice(side)}>
- <span className="dt-choice-count">{history.filter(h=>h===side).length} / last 20</span><span className="dt-choice-middle">{side!=='Tie'&&actor(side,true)}<span className="dt-choice-name">{side}</span><span className="dt-choice-sub">{phase==='result'&&winner===side?'WINNER':choice===side?'Selected':'Free prediction'}</span></span><span className="dt-choice-foot">{choice===side?'✓ Selected':'0'}</span></button>)}
+ <span className="dt-choice-count">{history.filter(h=>h===side).length} / last 20</span><span className="dt-choice-middle">{side!=='Tie'&&actor(side,true)}<span className="dt-choice-name">{side}</span><span className="dt-choice-sub" aria-label={'Reference ratio '+(side==='Tie'?'1:9':'1:2')}>{side==='Tie'?'1:9':'1:2'}</span></span><span className="dt-choice-foot">{choice===side?'✓ Selected':'0'}</span></button>)}
  {dragonVictory&&<div className="dt-dragon-emerge" key={'dragon-'+round} aria-hidden="true">
  <span className="dt-dragon-portal"/><span className="dt-dragon-vortex"/><span className="dt-dragon-wave"/>
  <span className="dt-dragon-sparks">{Array.from({length:22},(_,j)=><i key={j} style={{'--dt-angle':(j*360/22)+'deg','--dt-reach':(45+(j%5)*16)+'px','--dt-delay':(j%9)*.12+'s'} as CSSProperties}/>)}</span>
