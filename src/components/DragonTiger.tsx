@@ -178,6 +178,18 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @keyframes dtDragonSpark{0%{opacity:0;transform:rotate(var(--dt-angle)) translateX(12px) scale(.5)}20%{opacity:1}100%{opacity:0;transform:rotate(var(--dt-angle)) translateX(var(--dt-reach)) scale(.1)}}
 @keyframes dtDragonSparkLayer{0%,100%{opacity:0}12%,83%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.dt-dragon-character{animation:none;transform:translate(12%,-12%) scale(.82);opacity:1}.dt-dragon-portal,.dt-dragon-sparks{display:none}}
+
+/* Cinematic ice-dragon victory: depth, curling energy and a forward lunge. */
+.dt-dragon-emerge{width:82%;z-index:8;perspective:700px}
+.dt-dragon-character{filter:drop-shadow(0 0 5px #a9f8ff) drop-shadow(0 0 13px #159dff);animation:dtDragonCinematic 4.75s both}
+.dt-dragon-portal{left:24%;right:24%;top:64%;height:23%;border:2px solid #9afaff;box-shadow:0 0 14px #23c7ff,inset 0 0 26px #43cfff}
+.dt-dragon-vortex{position:absolute;inset:12% 8% 10%;pointer-events:none;border-radius:50%;background:conic-gradient(from 20deg,transparent 0deg,#0dd1ff70 46deg,#d5ffffbb 65deg,transparent 110deg,transparent 180deg,#1a7eff70 220deg,#a3faffaa 240deg,transparent 290deg);mask-image:radial-gradient(ellipse,transparent 42%,#000 57%,#000 68%,transparent 75%);animation:dtVortexLife 4.75s both}
+.dt-dragon-wave{position:absolute;left:21%;top:27%;width:58%;height:58%;border:2px solid #d0fbff;border-radius:50%;box-shadow:0 0 12px #00b8ff,inset 0 0 10px #279fff;animation:dtIceWave 1.5s .65s ease-out 2 both;opacity:0}
+.dt-choice.dt-panel-dragon[data-winner=true]{box-shadow:0 0 15px #51bcff,inset 0 0 30px #43adff}
+@keyframes dtDragonCinematic{0%{opacity:0;transform:translate(0,20%) scale(.14) rotate(-13deg)}9%{opacity:.7;transform:translate(0,8%) scale(.42) rotate(-6deg)}24%{opacity:1;transform:translate(14%,-8%) scale(.91) rotate(5deg)}38%{opacity:1;transform:translate(17%,-12%) scale(1.05) rotate(-5deg)}48%{opacity:1;transform:translate(19%,-4%) scale(1.18) rotate(-9deg)}61%{opacity:1;transform:translate(15%,-13%) scale(1.05) rotate(2deg)}76%{opacity:1;transform:translate(16%,-8%) scale(1.09) rotate(-4deg)}86%{opacity:1;transform:translate(10%,0) scale(.85)}100%{opacity:0;transform:translate(0,20%) scale(.12)}}
+@keyframes dtVortexLife{0%{opacity:0;transform:scale(.3) rotate(0)}20%{opacity:.9;transform:scale(.93) rotate(80deg)}70%{opacity:.75;transform:scale(1.12) rotate(360deg)}100%{opacity:0;transform:scale(.24) rotate(540deg)}}
+@keyframes dtIceWave{0%{opacity:0;transform:scale(.35)}20%{opacity:.75}100%{opacity:0;transform:scale(1.6)}}
+@media(prefers-reduced-motion:reduce){.dt-dragon-character{animation:none!important;transform:translate(12%,-12%) scale(.82);opacity:1}.dt-dragon-wave,.dt-dragon-vortex{display:none}}
 `}</style><div className={'dt-board'+(photoReady?' dt-photo':'')}>
  <img className="dt-reference-image" src="/assets/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
@@ -211,7 +223,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <div className="dt-choices">{(['Tie','Dragon','Tiger'] as const).map(side=><button key={side} type="button" className={'dt-choice dt-panel dt-panel-'+side.toLowerCase()} data-phase={phase} data-winner={phase==='result'&&winner===side} data-loser={phase==='result'&&winner!==side} disabled={phase!=='choose'} aria-pressed={choice===side} onClick={()=>setChoice(side)}>
  <span className="dt-choice-count">{history.filter(h=>h===side).length} / last 20</span><span className="dt-choice-middle">{side!=='Tie'&&actor(side,true)}<span className="dt-choice-name">{side}</span><span className="dt-choice-sub">{phase==='result'&&winner===side?'WINNER':choice===side?'Selected':'Free prediction'}</span></span><span className="dt-choice-foot">{choice===side?'✓ Selected':'0'}</span></button>)}
  {dragonVictory&&<div className="dt-dragon-emerge" key={'dragon-'+round} aria-hidden="true">
- <span className="dt-dragon-portal"/>
+ <span className="dt-dragon-portal"/><span className="dt-dragon-vortex"/><span className="dt-dragon-wave"/>
  <span className="dt-dragon-sparks">{Array.from({length:22},(_,j)=><i key={j} style={{'--dt-angle':(j*360/22)+'deg','--dt-reach':(45+(j%5)*16)+'px','--dt-delay':(j%9)*.12+'s'} as CSSProperties}/>)}</span>
  <img className="dt-dragon-character" src="/assets/dragon-tiger/dragon-emerge.svg" alt="" draggable={false}/>
  </div>}</div>
