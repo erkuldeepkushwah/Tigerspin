@@ -208,6 +208,23 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @keyframes dtTigerCinematic{0%{opacity:0;transform:translate(0,20%) scale(.14) rotate(13deg)}9%{opacity:.7;transform:translate(0,8%) scale(.42) rotate(6deg)}24%{opacity:1;transform:translate(-14%,-8%) scale(.91) rotate(-5deg)}38%{opacity:1;transform:translate(-17%,-12%) scale(1.05) rotate(5deg)}48%{opacity:1;transform:translate(-19%,-4%) scale(1.18) rotate(9deg)}61%{opacity:1;transform:translate(-15%,-13%) scale(1.05) rotate(-2deg)}76%{opacity:1;transform:translate(-16%,-8%) scale(1.09) rotate(4deg)}86%{opacity:1;transform:translate(-10%,0) scale(.85)}100%{opacity:0;transform:translate(0,20%) scale(.12)}}
 @keyframes dtTigerVortex{0%{opacity:0;transform:scale(.3) rotate(0)}20%{opacity:.9;transform:scale(.93) rotate(-80deg)}70%{opacity:.75;transform:scale(1.12) rotate(-360deg)}100%{opacity:0;transform:scale(.24) rotate(-540deg)}}
 @media(prefers-reduced-motion:reduce){.dt-tiger-character{animation:none!important;transform:translate(-12%,-12%) scale(.82);opacity:1}.dt-tiger-portal,.dt-tiger-vortex,.dt-tiger-wave,.dt-tiger-sparks{display:none}}
+
+/* Tiger emerges from the right panel into the center foreground. */
+.dt-tiger-emerge{width:88%;z-index:30;overflow:visible}
+.dt-photo .dt-tiger-emerge{left:72.35%;top:65%}
+.dt-tiger-character{transform-origin:50% 85%;animation:dtTigerBreakout 4.75s linear both}
+@keyframes dtTigerBreakout{
+0%{opacity:0;transform:translate3d(0,19%,0) scale(.08);clip-path:inset(85% 0 0 0)}
+8%{opacity:1;transform:translate3d(0,7%,0) scale(.28);clip-path:inset(35% 0 0 0)}
+20%{opacity:1;transform:translate3d(-12%,-17%,0) scale(.65);clip-path:inset(0)}
+36%{opacity:1;transform:translate3d(-25%,-29%,0) scale(1.04);clip-path:inset(0)}
+48%{opacity:1;transform:translate3d(-25%,-24%,0) scale(1.13);clip-path:inset(0)}
+60%{opacity:1;transform:translate3d(-24%,-28%,0) scale(1.02);clip-path:inset(0)}
+77%{opacity:1;transform:translate3d(-25%,-26%,0) scale(1.07);clip-path:inset(0)}
+88%{opacity:1;transform:translate3d(-10%,-8%,0) scale(.65);clip-path:inset(0)}
+100%{opacity:0;transform:translate3d(0,19%,0) scale(.08);clip-path:inset(85% 0 0 0)}
+}
+@media(prefers-reduced-motion:reduce){.dt-tiger-character{animation:none!important;transform:translate(-25%,-20%) scale(.9);clip-path:none;opacity:1}}
 `}</style><div className={'dt-board'+(photoReady?' dt-photo':'')}>
  <img className="dt-reference-image" src="/assets/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
