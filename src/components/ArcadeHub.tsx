@@ -48,7 +48,9 @@ const avatar = '/arcade-art/avatar.webp';
 const initialSymbols = new Set(INITIAL_GRID.flat().map(symbol => SYMBOLS[symbol].image));
 
 function gameIcon(slug: string) {
- return slug === 'dragon-tiger' ? '/arcade-art/dragon-tiger.svg' : `/arcade-art/${slug}.webp`;
+ if (slug === 'dragon-tiger') return '/arcade-art/dragon-tiger.svg';
+ if (slug === 'fortune-tiger') return '/assets/icons/game%20logo/fortune-tiger.png';
+ return `/arcade-art/${slug}.webp`;
 }
 
 function preloadImage(src: string, priority: 'high' | 'low' = 'high') {
