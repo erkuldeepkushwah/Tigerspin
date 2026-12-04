@@ -100,9 +100,9 @@ function LobbyCard({ name, slug, baked, provider, firstRow, onPlay }:
     alt=""
     width={186}
     height={250}
-    loading={firstRow ? 'eager' : 'lazy'}
-    decoding={firstRow ? 'sync' : 'async'}
-    fetchPriority={firstRow ? 'high' : undefined}
+    loading="eager"
+    decoding="async"
+    fetchPriority={firstRow ? 'high' : 'auto'}
     onLoad={() => setArt('ready')}
     onError={() => setArt('missing')}
    />}
