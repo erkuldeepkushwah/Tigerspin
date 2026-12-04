@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" fill="none">
+<defs>
+<linearGradient id="neck" x1="350" y1="90" x2="160" y2="405" gradientUnits="userSpaceOnUse"><stop stop-color="#d8faff"/><stop offset=".25" stop-color="#368be9"/><stop offset=".65" stop-color="#163f9a"/><stop offset="1" stop-color="#091d53"/></linearGradient>
+<linearGradient id="face" x1="270" y1="112" x2="112" y2="295" gradientUnits="userSpaceOnUse"><stop stop-color="#e1fbff"/><stop offset=".32" stop-color="#70c8ff"/><stop offset=".68" stop-color="#2869d8"/><stop offset="1" stop-color="#102e86"/></linearGradient>
+<linearGradient id="mane" x1="180" y1="115" x2="340" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#fffce9"/><stop offset=".34" stop-color="#d7edff"/><stop offset=".7" stop-color="#83bde7"/><stop offset="1" stop-color="#3e75b4"/></linearGradient>
+<linearGradient id="horn" x1="190" y1="0" x2="230" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#e5ffff"/><stop offset=".48" stop-color="#53edff"/><stop offset="1" stop-color="#1575d1"/></linearGradient>
+<linearGradient id="jaw" x1="122" y1="246" x2="235" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#b8ebff"/><stop offset=".5" stop-color="#398bdf"/><stop offset="1" stop-color="#142b75"/></linearGradient>
+<radialGradient id="eye"><stop stop-color="white"/><stop offset=".48" stop-color="#daffff"/><stop offset="1" stop-color="#2adfff"/></radialGradient>
+<linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset=".7" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+<mask id="tailFade"><rect width="480" height="480" fill="url(#fade)"/></mask>
+<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<style>
+.head{transform-origin:245px 222px;animation:head 2.4s .65s ease-in-out infinite}
+.lower{transform-origin:208px 250px;animation:jaw 2.4s .65s ease-in-out infinite}
+.whisker{transform-origin:152px 233px;animation:whisk 1.7s ease-in-out infinite}
+@keyframes head{0%,100%{transform:rotate(0)}35%{transform:rotate(-4deg) translate(-5px,-3px)}65%{transform:rotate(2deg)}}
+@keyframes jaw{0%,100%{transform:rotate(0)}35%,48%{transform:rotate(-15deg)}65%{transform:rotate(-5deg)}}
+@keyframes whisk{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.head,.lower,.whisker{animation:none}}
+</style>
+<g mask="url(#tailFade)">
+<path d="M231 448C351 433 405 363 387 263C370 171 298 137 250 166C208 191 215 252 268 276C305 294 327 324 301 354C279 379 218 378 172 420Z" fill="url(#neck)" stroke="#438ee1" stroke-width="3"/>
+<path d="M277 280C324 308 340 344 303 377C279 397 245 409 205 424L231 450C323 425 373 377 353 320C343 291 319 272 285 254Z" fill="#83c7ec" opacity=".55"/>
+<g stroke="#7cc8ff" stroke-width="2.5" opacity=".5">
+<path d="M293 271q25 4 40 -12m-22 20q22 5 38 -9"/><path d="M299 285q25 4 40 -12m-22 20q22 5 38 -9"/><path d="M305 299q25 4 40 -12m-22 20q22 5 38 -9"/><path d="M311 313q25 4 40 -12m-22 20q22 5 38 -9"/><path d="M317 327q25 4 40 -12m-22 20q22 5 38 -9"/><path d="M323 341q25 4 40 -12m-22 20q22 5 38 -9"/><path d="M329 355q25 4 40 -12m-22 20q22 5 38 -9"/><path d="M335 369q25 4 40 -12m-22 20q22 5 38 -9"/>
+</g>
+<g class="head">
+<!-- swept back mane and long ice spines -->
+<path d="M239 151L254 111 272 136 309 96 306 137 355 112 337 154 401 147 366 183 417 192 373 208 405 242 356 241 384 279 330 264 339 312 300 289 286 338 259 300 219 327 227 275 190 246 207 191Z" fill="url(#mane)" stroke="#a9d9ff" stroke-width="2"/>
+<g fill="url(#mane)" stroke="#5c97d0" stroke-width="1.3">
+<path d="M256 159Q315 128 367 134Q338 157 291 186Z"/><path d="M259 172Q319 143 370 152Q341 172 293 199Z"/><path d="M262 185Q323 158 373 170Q344 187 295 212Z"/><path d="M265 198Q327 173 376 188Q347 202 297 225Z"/><path d="M268 211Q331 188 379 206Q350 217 299 238Z"/><path d="M271 224Q335 203 382 224Q353 232 301 251Z"/><path d="M274 237Q339 218 385 242Q356 247 303 264Z"/><path d="M277 250Q343 233 388 260Q359 262 305 277Z"/><path d="M280 263Q347 248 391 278Q362 277 307 290Z"/>
+</g>
+<!-- branching crystalline horns -->
+<g stroke="url(#horn)" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+<path d="M220 163Q188 113 184 75Q183 47 198 20" stroke-width="13"/>
+<path d="M192 99Q159 81 151 51M185 78Q211 53 211 27" stroke-width="8"/>
+<path d="M267 151Q265 104 284 70Q300 42 295 15" stroke-width="14"/>
+<path d="M275 92Q251 73 247 47M283 70Q318 62 326 32" stroke-width="8"/>
+</g>
+<!-- inner mouth -->
+<path d="M207 214Q173 215 135 239Q100 251 106 273Q125 300 176 291Q212 282 237 255Z" fill="#0b1741" stroke="#20366e" stroke-width="4"/>
+<g class="lower">
+<path d="M215 247Q194 282 157 287Q125 293 106 274Q94 277 103 294Q133 329 170 317Q214 305 241 260Z" fill="url(#jaw)" stroke="#9adfff" stroke-width="2"/>
+<path d="M119 281L127 304 139 288 147 309 160 289 169 301 184 280 193 289 207 266" fill="#f3fdff" stroke="#dffbff" stroke-width="1.5"/>
+<path d="M131 306Q162 325 196 300L174 339 161 323 143 345 137 321 116 332Z" fill="url(#mane)"/>
+</g>
+<!-- face structure -->
+<path d="M278 144L240 132 211 148 182 171 163 195 128 207 105 214 92 230 100 247 132 255 158 244 184 245 211 225 246 230 272 204 292 179Z" fill="url(#face)" stroke="#b8e6ff" stroke-width="2.5"/>
+<path d="M173 189L195 154 225 152 211 178 237 176 218 195 188 201Z" fill="#d3eeff"/>
+<path d="M158 198L180 179 207 177 199 194 174 207Z" fill="#143471"/>
+<path d="M169 196Q183 185 196 187Q189 199 176 201Z" fill="url(#eye)" filter="url(#glow)"/>
+<path d="M185 187L184 197" stroke="#102052" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M106 219Q119 211 135 218L129 230 113 231Z" fill="#1a3779" stroke="#80d2fa"/>
+<ellipse cx="117" cy="221" rx="4" ry="2.5" fill="#050b33"/>
+<path d="M101 238Q130 248 159 235L184 231" stroke="#092558" stroke-width="3" stroke-linecap="round"/>
+<path d="M121 247L127 266 139 247 145 259 155 243 163 249 175 237" fill="#f1fdff" stroke="#e3f5ff" stroke-width="1.3"/>
+<path d="M229 169Q248 153 272 169L245 181 267 198 241 206 220 225 219 197Z" fill="#599dde" opacity=".9"/>
+<path d="M239 170L264 169M230 183L254 189M222 207L244 205M143 212L157 208" stroke="#d9f5ff" stroke-width="2.5" stroke-linecap="round"/>
+<!-- white cheek tufts -->
+<path d="M226 204Q250 220 292 211L271 232 307 240 274 252 293 278 254 270 244 294 230 269 210 284 214 256 192 251Z" fill="url(#mane)" stroke="#83bde7" stroke-width="1.5"/>
+<path d="M206 241Q229 256 253 246M223 258Q251 268 272 258" stroke="#f4f8ff" stroke-width="2" opacity=".8"/>
+<g class="whisker" stroke-linecap="round"><path d="M125 234Q69 231 51 199Q26 163 9 189Q1 207 28 221" stroke="#c9faff" stroke-width="3.4"/><path d="M140 244Q83 264 54 310Q30 350 9 330" stroke="#a5e9ff" stroke-width="2.8"/><path d="M142 244Q82 253 35 245Q9 239 14 225" stroke="#e6fbff" stroke-width="1.5"/></g>
+</g></g>
+</svg>
