@@ -58,6 +58,10 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const observer=new ResizeObserver(()=>{geometry=measure();});
  observer.observe(board);
  board.querySelectorAll('.dt-profile .dt-svg,.dt-choice').forEach(el=>observer.observe(el));
+ const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+ const tickMs=mobile?360:180;
+ const landingTicks=Math.round(720/tickMs);
+ const pileLimit=mobile?8:12;
  const id=window.setInterval(()=>{
  if(document.hidden)return;
  const {bounds,sources,targets}=geometry;
@@ -70,9 +74,9 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const landed={Tie:[...old.landed.Tie],Dragon:[...old.landed.Dragon],Tiger:[...old.landed.Tiger]};
  const flying:DemoChip[]=[];
  for(const chip of old.flying){
- if(chip.age>=3){
+ if(chip.age+1>=landingTicks){
  totals[chip.side]+=chip.value;
- landed[chip.side]=[...landed[chip.side],chip].slice(-12);
+ landed[chip.side]=[...landed[chip.side],chip].slice(-pileLimit);
  }else flying.push({...chip,age:chip.age+1});
  }
  if(phase==='choose'&&sources.length===6){
@@ -91,7 +95,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  }
  return {round,tick,totals,landed,flying};
  });
- },180);
+ },tickMs);
  return ()=>{window.clearInterval(id);observer.disconnect();};
  },[round,phase,photoReady]);
  const winner:Side|null=cards?(cards[0].rank===cards[1].rank?'Tie':cards[0].rank>cards[1].rank?'Dragon':'Tiger'):null;
@@ -403,6 +407,17 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-tiger-foreground .dt-tiger-sparks{z-index:4}
 @keyframes dtTigerVisibleVictory{0%{opacity:.85;transform:translate(0,10%) scale(.42)}18%{opacity:1;transform:translate(-14%,-9%) scale(.94)}36%{opacity:1;transform:translate(-15%,-15%) scale(1.06)}52%{opacity:1;transform:translate(-14%,-9%) scale(1)}72%{opacity:1;transform:translate(-15%,-13%) scale(1.06)}89%{opacity:1;transform:translate(-12%,-6%) scale(.94)}100%{opacity:1;transform:translate(-8%,0) scale(.78)}}
 @media(prefers-reduced-motion:reduce){.dt-tiger-foreground .dt-tiger-character{animation:none!important;opacity:1;transform:translate(-12%,-8%) scale(.9)}}
+@media (pointer: coarse), (max-width: 600px) {
+  .dt-photo .dt-tiger-vortex, .dt-photo .dt-dragon-vortex,
+  .dt-photo .dt-tiger-wave, .dt-photo .dt-dragon-wave,
+  .dt-photo .dt-tiger-portal, .dt-photo .dt-dragon-portal,
+  .dt-photo .dt-energy { display: none; }
+  .dt-photo .dt-dragon-character, .dt-photo .dt-tiger-foreground .dt-tiger-character { filter: none; }
+  .dt-photo .dt-panel[data-winner="true"] {
+    animation: none;
+    box-shadow: inset 0 0 0 2px var(--dt-aura);
+  }
+}
 @media (orientation: portrait) and (max-width: 600px) {
   .dt-screen {
     box-sizing: border-box;
@@ -438,7 +453,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 }
 `}</style><div ref={boardRef} className={'dt-board'+(photoReady?' dt-photo':'')}>
  <img className="dt-reference-image" src="/assets/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
- <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
+ {!photoReady && <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
  <defs>
  <radialGradient id="dt-moon"><stop stopColor="#fff"/><stop offset=".7" stopColor="#dceeff"/><stop offset="1" stopColor="#8dc8ff"/></radialGradient>
  <radialGradient id="dt-halo"><stop stopColor="#71baff" stopOpacity=".8"/><stop offset="1" stopColor="#1472ff" stopOpacity="0"/></radialGradient>
@@ -458,10 +473,10 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  {Array.from({length:19},(_,i)=><path key={i} d={'M'+(37+(i*53)%325)+' '+(773+i*2)+'h'+(14+i%4*15)} stroke={i%4===0?'#f59a91':'#5c94fa'} strokeWidth=".8" opacity=".6"/>)}
  {[65,384].map((x,i)=><g key={x} transform={'translate('+x+' '+(i?700:715)+')'}><path d="M-22 49H22V10H-22Z" fill="#49213e" stroke="#e5a154"/><path d="M-30 14L0-2 30 14H-30ZM-25 0L0-17 25 0Z" fill="#172c69" stroke="#e5914b" strokeWidth="2"/>{[-14,0,14].map(v=><rect key={v} x={v-3} y="22" width="6" height="13" rx="1" fill="#ffbf65"/>)}</g>)}
  {[30,420].map((x,i)=><g key={x} transform={'translate('+x+' 775) scale('+(i?-1:1)+' 1)'}><path d="M0 35Q8 1 30-22M9 10L-2-17M17-4L48-9" stroke="#743651" strokeWidth="4" fill="none"/>{Array.from({length:18},(_,j)=><circle key={j} cx={(j*13)%46-6} cy={-25+(j*17)%37} r={3+j%5} fill={j%3===0?'#f99ac8':j%3===1?'#df4da0':'#a9489c'} opacity=".85"/>)}</g>)}
- </svg>
+ </svg>}
  <header className="dt-topbar"><button className="dt-svg-btn" aria-label="Return to lobby" onClick={onLobby}><Art name="menu"/></button><div className="dt-brand">DRAGON TIGER<span className="dt-demo-label">FREE PRACTICE · DEMO AVATARS</span></div><button className="dt-svg-btn" aria-label={musicEnabled?'Turn music off':'Turn music on'} onClick={onToggleMusic}><Art name="settings"/></button></header>
  <div className="dt-arena">
- <svg className="dt-roof" viewBox="0 0 450 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48Q106 53 225 3Q344 53 450 48V82H0Z" fill="#172f8a" stroke="#eaa84a" strokeWidth="4"/>{Array.from({length:27},(_,i)=><circle key={i} cx={9+i*16.6} cy="75" r="8" fill="#25459e" stroke="#5075ca" strokeWidth="2"/>)}<path d="M137 45Q225 14 313 45L303 66Q225 52 147 66Z" fill="#742b43" stroke="#f3ad4a" strokeWidth="3"/><path d="M0 85H450" stroke="#e69c47" strokeWidth="5"/></svg>
+ {!photoReady && <svg className="dt-roof" viewBox="0 0 450 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48Q106 53 225 3Q344 53 450 48V82H0Z" fill="#172f8a" stroke="#eaa84a" strokeWidth="4"/>{Array.from({length:27},(_,i)=><circle key={i} cx={9+i*16.6} cy="75" r="8" fill="#25459e" stroke="#5075ca" strokeWidth="2"/>)}<path d="M137 45Q225 14 313 45L303 66Q225 52 147 66Z" fill="#742b43" stroke="#f3ad4a" strokeWidth="3"/><path d="M0 85H450" stroke="#e69c47" strokeWidth="5"/></svg>}
  {sides.map((side,i)=><div key={side} className={'dt-combatant dt-panel-'+side.toLowerCase()} data-winner={phase==='result'&&winner===side} style={{gridColumn:i===0?1:3,gridRow:1}}>{actor(side)}<div className="dt-card" key={visible?'face':'back'} data-face={visible} data-red={visible&&!!cards&&['♥','♦'].includes(cards[i].suit)} data-winning={phase==='result'&&winner===side} aria-label={visible&&cards?side+' card '+cards[i].rank+cards[i].suit:side+' face-down card'}>{visible&&cards?(cards[i].rank===10&&cards[i].suit==='♦'&&phase==='result'&&winner===side?<Art name="card-10-diamonds" className="dt-card-art"/>:cards[i].rank===9&&cards[i].suit==='♥'?<Art name="card-9-hearts" className="dt-card-art"/>:<><small>{['A','2','3','4','5','6','7','8','9','10','J','Q','K'][cards[i].rank-1]}</small>{cards[i].suit}</>):'◆'}</div></div>)}
  <span className="dt-vs" style={{gridColumn:2,gridRow:1}}><Art name="vs"/></span></div>
  <div className="dt-strip" aria-live="polite">{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Showdown…':winner+' wins!'}</div>
