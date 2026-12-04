@@ -30,9 +30,11 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  },phase==='choose'?1000:phase==='deal'?3000:phase==='reveal'?2000:5000);
  return ()=>window.clearTimeout(id);
  },[phase,seconds,winner,choice]);
- const button={padding:'12px',border:'1px solid #d8a847',borderRadius:12,background:'#41251b',color:'#fff4c5',cursor:'pointer'};
- return <main style={{minHeight:'100dvh',background:'radial-gradient(ellipse at top,#682222,#140c13 75%)',color:'#fff4c5',padding:16,fontFamily:'system-ui'}}>
- <style>{`
+
+ const visible=phase==='reveal'||phase==='result';
+ const sides=['Dragon','Tiger'] as const;
+ const actor=(side:'Dragon'|'Tiger',particles=false)=><span className="dt-actor"><img src={sideIcon[side]} alt="" width={96} height={96} draggable={false}/>{particles&&phase==='result'&&winner===side&&<span className="dt-energy" aria-hidden="true">{Array.from({length:14},(_,j)=><i key={j} style={{'--dt-angle':(j*360/14)+'deg','--dt-distance':(36+(j%4)*8)+'px',animationDelay:(j%7)*.13+'s'} as CSSProperties}/>)}</span>}</span>;
+ return <main className="dt-screen"><style>{`
 @keyframes dtFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
 .dt-panel{position:relative;isolation:isolate;overflow:hidden;transition:border-color .4s,box-shadow .4s}
 .dt-panel-dragon{--dt-aura:#55d9ff;--dt-glow:#1778fc}
@@ -63,24 +65,94 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @keyframes dtPanelGlow{0%,100%{box-shadow:inset 0 0 12px var(--dt-glow),0 0 5px var(--dt-glow)}50%{box-shadow:inset 0 0 28px var(--dt-glow),0 0 18px var(--dt-glow)}}
 @keyframes dtVictory{from{opacity:0;transform:translate(-50%,5px) scale(.85)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.dt-card,.dt-panel,.dt-actor img,.dt-actor::before,.dt-energy i,.dt-victory{animation:none!important}.dt-energy{display:none}.dt-panel,.dt-pick img{transition:none}}
-`}</style>
- <section style={{maxWidth:620,margin:'auto',display:'grid',gap:20}}>
- <header style={{display:'flex',justifyContent:'space-between',gap:8}}><button style={button} onClick={onLobby}>← Lobby</button><button style={button} onClick={onToggleMusic}>Music {musicEnabled?'ON':'OFF'}</button></header>
- <h1 style={{textAlign:'center',fontSize:'clamp(28px,7vw,48px)',color:'#ffd477',margin:0}}>DRAGON TIGER</h1>
- <p style={{textAlign:'center',margin:0}}>Free practice • No money or cash prizes</p>
- <div style={{display:'flex',justifyContent:'space-between'}}>Round {round}<span>Correct predictions: {score}</span></div>
- <div aria-live="polite" style={{textAlign:'center',fontSize:24}}>{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Revealing cards…':winner+' wins!'}</div>
- <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
- {(['Dragon','Tiger'] as const).map((side,i)=><section key={side} className={'dt-panel dt-panel-'+side.toLowerCase()} data-phase={phase} data-winner={phase==='result'&&winner===side} data-loser={phase==='result'&&winner!==side&&winner!=='Tie'} style={{textAlign:'center',padding:16,border:'2px solid '+(phase==='result'&&winner===side?'#fff2a0':'#a87835'),borderRadius:20,background:i?'#503016':'#651c28'}}>
- {phase==='result'&&winner===side&&<span className="dt-victory" aria-hidden="true">VICTORY</span>}
- <div className="dt-actor"><img src={sideIcon[side]} alt="" width={96} height={96} draggable={false} />
- {phase==='result'&&winner===side&&<div className="dt-energy" aria-hidden="true">{Array.from({length:14},(_,j)=><i key={j} style={{'--dt-angle':(j*360/14)+'deg','--dt-distance':(36+(j%4)*8)+'px',animationDelay:(j%7)*.13+'s'} as CSSProperties}/>)}</div>}</div><h2>{side}</h2>
- <div key={phase==='reveal'||phase==='result'?'face':'back'} className="dt-card" style={{width:80,height:112,margin:'auto',display:'grid',placeItems:'center',borderRadius:10,background:cards&&phase!=='deal'?'#fff':'repeating-linear-gradient(45deg,#8a2020,#8a2020 8px,#d4a343 9px,#d4a343 10px)',color:cards&&['♥','♦'].includes(cards[i].suit)?'#bd1728':'#111',fontSize:30,fontWeight:700,animation:'dtFlip .45s ease'}}>
- {cards&&phase!=='deal'?(['A','2','3','4','5','6','7','8','9','10','J','Q','K'][cards[i].rank-1]+' '+cards[i].suit):'◆'}</div></section>)}
- </div>
- <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8}}>{(['Dragon','Tie','Tiger'] as const).map(side=><button key={side} className="dt-pick" disabled={phase!=='choose'} aria-pressed={choice===side} onClick={()=>setChoice(side)} style={{...button,background:choice===side?'#a56c20':'#41251b',opacity:phase==='choose'?1:.7,display:'grid',justifyItems:'center',alignContent:'center',gap:4,minHeight:66}}>{side!=='Tie'&&<img src={sideIcon[side]} alt="" width={30} height={30} draggable={false} />}{side}</button>)}</div>
- <p aria-live="polite" style={{textAlign:'center'}}>{phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</p>
- <section><h3>Last 20 rounds</h3><div style={{display:'flex',flexWrap:'wrap',gap:6}}>{history.map((side,i)=><span key={i} title={side} style={{...button,padding:8}}>{side==='Dragon'?'D':side==='Tiger'?'T':'='}</span>)}</div></section>
- <details><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Predictions are free and award one score point when correct.</p></details>
- </section></main>;
+
+.dt-screen{min-height:100dvh;background:#08091e;color:#fff5cf;font-family:system-ui,sans-serif;display:flex;justify-content:center}
+.dt-board{width:min(100%,540px);min-height:100dvh;position:relative;isolation:isolate;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;background:linear-gradient(180deg,#020a25 0%,#091744 22%,#190f35 34%,#161036 76%,#0b1d54 91%,#49172c 100%);border-inline:2px solid #ad642c;box-shadow:0 0 55px #15297955}
+.dt-board *{box-sizing:border-box}
+.dt-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.dt-topbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 12px 0;z-index:2}
+.dt-control{border:1px solid #b58a55;border-radius:22px;background:#0b1428b8;color:#ffe9a7;font:700 12px system-ui;padding:8px 12px;cursor:pointer}
+.dt-control:focus-visible,.dt-choice:focus-visible{outline:3px solid white;outline-offset:2px}
+.dt-brand{font-size:clamp(13px,3.8vw,19px);font-weight:900;color:#ffe5a0;text-shadow:0 2px 5px #000;text-align:center;letter-spacing:.06em}
+.dt-arena{position:relative;min-height:clamp(160px,42vw,215px);display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:4px;padding:0 5% 10px;margin-top:8px}
+.dt-roof{position:absolute;inset:auto 0 0;width:100%;height:47%;z-index:-1;filter:drop-shadow(0 3px 3px #000)}
+.dt-combatant{position:relative;display:flex;align-items:end;justify-content:center;gap:0;min-width:0}
+.dt-combatant .dt-actor{width:clamp(60px,19vw,102px);height:auto;align-self:center;flex-shrink:0}
+.dt-combatant.dt-panel-tiger{flex-direction:row-reverse}
+.dt-combatant .dt-actor img{filter:drop-shadow(0 0 8px var(--dt-aura))}
+.dt-combatant[data-winner=true] .dt-actor img{animation:dtRoar 1.6s ease-in-out 3;filter:drop-shadow(0 0 14px var(--dt-aura))}
+.dt-card{position:relative;z-index:1;flex-shrink:0;width:clamp(38px,12vw,65px);aspect-ratio: .72;border-radius:7px;border:2px solid #ffeac6;box-shadow:0 3px 8px #000b;display:grid;place-items:center;font-size:clamp(20px,6vw,33px);font-weight:900;animation:dtFlip .45s ease}
+.dt-card[data-face=true]{background:linear-gradient(145deg,#fff9e9,#eadabf);color:#202031}
+.dt-card[data-red=true]{color:#bd1728}
+.dt-card[data-face=false]{background:repeating-linear-gradient(45deg,#762647,#762647 5px,#c4814c 6px,#762647 8px);color:#ffe3a2}
+.dt-card[data-winning=true]{box-shadow:0 0 15px #ffdf6d;border-color:#fff4a0}
+.dt-card small{position:absolute;top:3px;left:4px;font-size:.52em;line-height:1}
+.dt-vs{font-weight:1000;font-style:italic;font-size:clamp(27px,8vw,45px);color:#fff0ac;text-shadow:0 2px #e76c26,0 0 12px #fb773b,0 4px 8px #000;align-self:end;margin-bottom:20px}
+.dt-strip{border-block:2px solid #b66f3e;background:linear-gradient(90deg,#130d2e,#231c58,#130d2e);min-height:39px;display:flex;align-items:center;justify-content:center;padding:5px 8px;font-weight:800;color:#ffe28c;text-align:center;font-size:clamp(13px,4vw,19px)}
+.dt-history{display:flex;gap:5px;align-items:center;min-height:34px;overflow:hidden;border-bottom:2px solid #a9653c;background:#130c27d9;padding:6px 9px}
+.dt-history-label{font-size:10px;color:#dfc6a0;flex-shrink:0}
+.dt-result-chip{display:grid;place-items:center;min-width:22px;height:23px;border-radius:6px;border:1px solid #ffffff80;font-size:12px;font-weight:900;box-shadow:inset 0 1px 4px #fff5}
+.dt-result-chip[data-side=Dragon]{background:#4247c8}.dt-result-chip[data-side=Tiger]{background:#b96b23}.dt-result-chip[data-side=Tie]{background:#398d24}
+.dt-choices{padding:13px 6% 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dt-choice{appearance:none;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0;border:2px solid var(--dt-aura);border-radius:14px;background:var(--dt-bg);color:#fff;box-shadow:0 0 11px var(--dt-glow),inset 0 0 22px var(--dt-glow);text-align:center;cursor:pointer;min-width:0;min-height:clamp(175px,45vw,245px);font:inherit;transition:filter .2s,box-shadow .2s}
+.dt-choice:disabled{cursor:default;opacity:1}
+.dt-choice.dt-panel-dragon{--dt-aura:#85c9ff;--dt-glow:#2758fc;--dt-bg:linear-gradient(180deg,#1614a0,#243bd0 52%,#3927b4)}
+.dt-choice.dt-panel-tiger{--dt-aura:#ffca63;--dt-glow:#ff7900;--dt-bg:linear-gradient(180deg,#a84008,#ed8005 60%,#a94b09)}
+.dt-choice.dt-panel-tie{grid-column:1/-1;--dt-aura:#a6f85d;--dt-glow:#42ae0a;--dt-bg:linear-gradient(180deg,#175e04,#318e0d 55%,#1c6708);min-height:clamp(112px,28vw,155px)}
+.dt-choice::before{content:'';position:absolute;inset:18% 0 12%;z-index:-1;background:linear-gradient(145deg,#ffffff26,transparent 35%),radial-gradient(ellipse at 50% 100%,var(--dt-aura),transparent 70%);opacity:.43}
+.dt-choice::after{content:'';position:absolute;bottom:15%;left:0;right:0;height:30%;background:var(--dt-aura);opacity:.13;clip-path:polygon(0 90%,0 68%,11% 29%,21% 72%,37% 2%,49% 60%,64% 15%,75% 62%,90% 27%,100% 74%,100% 100%,0 100%);z-index:-1}
+.dt-choice[aria-pressed=true]{outline:2px solid #fff7c8;outline-offset:2px;filter:brightness(1.13)}
+.dt-choice[data-winner=true]{animation:dtPanelGlow 1.1s ease-in-out infinite}
+.dt-choice-count{width:100%;padding:5px 4px;font-weight:900;font-size:clamp(14px,4.3vw,24px);color:#bcff66;background:#0002;border-bottom:1px solid #ffffff36;text-shadow:0 1px 3px #000}
+.dt-choice-middle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:5px 2px;position:relative;min-height:0}
+.dt-choice .dt-actor{width:clamp(58px,22vw,116px);height:auto}
+.dt-choice .dt-actor img{filter:drop-shadow(0 0 9px var(--dt-aura))}
+.dt-choice-name{font-size:clamp(23px,7vw,40px);font-weight:1000;line-height:1.08;letter-spacing:-.04em;text-shadow:0 2px 3px #000b,0 0 2px #fff}
+.dt-choice-sub{font-size:11px;font-weight:750;color:#fff6df;margin-top:4px}
+.dt-choice-foot{width:100%;padding:5px;font-weight:900;font-size:clamp(14px,4.5vw,23px);color:#ffe76c;background:#0003;border-top:1px solid #ffffff36;text-shadow:0 1px 3px #000}
+.dt-period{padding:9px 12px;text-align:center;color:#c6b7d6;font-size:12px}
+.dt-period strong{color:#fff4d1}
+.dt-landscape-space{flex:1;min-height:clamp(75px,20vw,130px)}
+.dt-bottom{position:relative;padding:12px 10px max(14px,env(safe-area-inset-bottom));border-top:2px solid #e49a4e;background:linear-gradient(#6c283e,#351226);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dt-score{border:1px solid #cf8a4d;border-radius:24px;background:#2c101c;color:#ffe480;padding:6px 16px;font-size:13px;font-weight:900;text-align:center}
+.dt-rules{font-size:11px;color:#f7dfba;max-width:100%;padding:8px 14px;background:#1d1025}
+.dt-rules summary{cursor:pointer}
+@media(max-width:360px){.dt-arena{padding-inline:2%}.dt-topbar{padding-inline:8px}.dt-control{padding:7px 8px}.dt-choices{gap:8px;padding-inline:4%}.dt-choice-name{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.dt-choice,.dt-combatant .dt-actor img{animation:none!important}}
+`}</style><div className="dt-board">
+ <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+ <radialGradient id="dt-moon"><stop stopColor="#fff"/><stop offset=".7" stopColor="#dceeff"/><stop offset="1" stopColor="#8dc8ff"/></radialGradient>
+ <radialGradient id="dt-halo"><stop stopColor="#71baff" stopOpacity=".8"/><stop offset="1" stopColor="#1472ff" stopOpacity="0"/></radialGradient>
+ <linearGradient id="dt-water" x2="0" y2="1"><stop stopColor="#233f9f"/><stop offset="1" stopColor="#03091c"/></linearGradient>
+ <linearGradient id="dt-cloud" x2="0" y2="1"><stop stopColor="#244a92"/><stop offset="1" stopColor="#07102b"/></linearGradient>
+ <linearGradient id="dt-post"><stop stopColor="#5b142e"/><stop offset=".5" stopColor="#c74c32"/><stop offset="1" stopColor="#48152a"/></linearGradient>
+ </defs>
+ <circle cx="98" cy="65" r="57" fill="url(#dt-halo)"/><circle cx="98" cy="65" r="27" fill="url(#dt-moon)"/>
+ <g fill="#8eb5df" opacity=".32"><ellipse cx="90" cy="56" rx="9" ry="6"/><ellipse cx="109" cy="71" rx="6" ry="9"/><ellipse cx="83" cy="74" rx="7" ry="4"/></g>
+ {Array.from({length:35},(_,i)=><circle key={i} cx={(i*83+27)%450} cy={(i*29+9)%145} r={i%4===0?1.2:.65} fill="#c6e7ff" opacity={.25+(i%5)*.13}/>)}
+ <g fill="url(#dt-cloud)" opacity=".92"><path d="M0 15Q35 6 54 24Q77 12 90 31Q52 29 42 39Q20 25 0 33ZM150 8Q185 0 211 19Q240 2 266 21Q295 4 320 17Q363 4 391 28Q432 17 450 36V0H150Z"/><path d="M450 54Q419 29 395 49Q360 36 348 63Q310 51 279 80Q336 66 370 86Q405 71 450 92ZM0 102Q20 80 43 99Q72 83 88 111Q47 99 27 122L0 118Z"/></g>
+ <rect x="8" y="204" width="13" height="600" rx="3" fill="url(#dt-post)" stroke="#de7b40"/><rect x="429" y="204" width="13" height="600" rx="3" fill="url(#dt-post)" stroke="#de7b40"/>
+ <g fill="#ffb836" stroke="#ffe293"><rect x="3" y="208" width="22" height="33" rx="6"/><rect x="425" y="208" width="22" height="33" rx="6"/></g><g fill="#d12c3b"><path d="M12 241l-4 21h8z"/><path d="M435 241l-4 21h8z"/></g>
+ <path d="M22 741L75 684 120 726 168 677 224 737 280 690 330 734 383 679 428 735V817H22Z" fill="#241a59"/>
+ <path d="M22 760L65 719 112 762 163 738 209 772 270 732 318 765 378 712 428 757V817H22Z" fill="#112c5d"/>
+ <rect x="22" y="771" width="406" height="45" fill="url(#dt-water)"/>
+ {Array.from({length:19},(_,i)=><path key={i} d={'M'+(37+(i*53)%325)+' '+(773+i*2)+'h'+(14+i%4*15)} stroke={i%4===0?'#f59a91':'#5c94fa'} strokeWidth=".8" opacity=".6"/>)}
+ {[65,384].map((x,i)=><g key={x} transform={'translate('+x+' '+(i?700:715)+')'}><path d="M-22 49H22V10H-22Z" fill="#49213e" stroke="#e5a154"/><path d="M-30 14L0-2 30 14H-30ZM-25 0L0-17 25 0Z" fill="#172c69" stroke="#e5914b" strokeWidth="2"/>{[-14,0,14].map(v=><rect key={v} x={v-3} y="22" width="6" height="13" rx="1" fill="#ffbf65"/>)}</g>)}
+ {[30,420].map((x,i)=><g key={x} transform={'translate('+x+' 775) scale('+(i?-1:1)+' 1)'}><path d="M0 35Q8 1 30-22M9 10L-2-17M17-4L48-9" stroke="#743651" strokeWidth="4" fill="none"/>{Array.from({length:18},(_,j)=><circle key={j} cx={(j*13)%46-6} cy={-25+(j*17)%37} r={3+j%5} fill={j%3===0?'#f99ac8':j%3===1?'#df4da0':'#a9489c'} opacity=".85"/>)}</g>)}
+ </svg>
+ <header className="dt-topbar"><button className="dt-control" onClick={onLobby}>← Lobby</button><div className="dt-brand">DRAGON TIGER</div><button className="dt-control" onClick={onToggleMusic}>Music {musicEnabled?'ON':'OFF'}</button></header>
+ <div className="dt-arena">
+ <svg className="dt-roof" viewBox="0 0 450 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48Q106 53 225 3Q344 53 450 48V82H0Z" fill="#172f8a" stroke="#eaa84a" strokeWidth="4"/>{Array.from({length:27},(_,i)=><circle key={i} cx={9+i*16.6} cy="75" r="8" fill="#25459e" stroke="#5075ca" strokeWidth="2"/>)}<path d="M137 45Q225 14 313 45L303 66Q225 52 147 66Z" fill="#742b43" stroke="#f3ad4a" strokeWidth="3"/><path d="M0 85H450" stroke="#e69c47" strokeWidth="5"/></svg>
+ {sides.map((side,i)=><div key={side} className={'dt-combatant dt-panel-'+side.toLowerCase()} data-winner={phase==='result'&&winner===side} style={{gridColumn:i===0?1:3,gridRow:1}}>{actor(side)}<div className="dt-card" key={visible?'face':'back'} data-face={visible} data-red={visible&&!!cards&&['♥','♦'].includes(cards[i].suit)} data-winning={phase==='result'&&winner===side} aria-label={visible&&cards?side+' card '+cards[i].rank+cards[i].suit:side+' face-down card'}>{visible&&cards?<><small>{['A','2','3','4','5','6','7','8','9','10','J','Q','K'][cards[i].rank-1]}</small>{cards[i].suit}</>:'◆'}</div></div>)}
+ <span className="dt-vs" style={{gridColumn:2,gridRow:1}}>VS</span></div>
+ <div className="dt-strip" aria-live="polite">{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Showdown…':winner+' wins!'}</div>
+ <div className="dt-history" aria-label="Last 20 rounds"><span className="dt-history-label">History</span>{history.length?history.map((side,i)=><span className="dt-result-chip" key={i} data-side={side} title={side}>{side==='Dragon'?'D':side==='Tiger'?'T':'Tie'}</span>):<span className="dt-history-label">No rounds yet</span>}</div>
+ <div className="dt-choices">{(['Tie','Dragon','Tiger'] as const).map(side=><button key={side} type="button" className={'dt-choice dt-panel-'+side.toLowerCase()} data-phase={phase} data-winner={phase==='result'&&winner===side} data-loser={phase==='result'&&winner!==side} disabled={phase!=='choose'} aria-pressed={choice===side} onClick={()=>setChoice(side)}>
+ <span className="dt-choice-count">{history.filter(h=>h===side).length} wins</span><span className="dt-choice-middle">{side!=='Tie'&&actor(side,true)}<span className="dt-choice-name">{side}</span><span className="dt-choice-sub">{phase==='result'&&winner===side?'WINNER':choice===side?'Selected':'Free prediction'}</span></span><span className="dt-choice-foot">{choice===side?'✓ Selected':'0'}</span></button>)}</div>
+ <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
+ <div className="dt-landscape-space"/>
+ <footer className="dt-bottom"><span style={{fontSize:11,fontWeight:700}}>Free practice</span><span className="dt-score">Score: {score}</span><span style={{fontSize:11}}>No cash prizes</span></footer>
+ <details className="dt-rules"><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Predictions are free and award one score point when correct.</p></details>
+ </div></main>;
 }
