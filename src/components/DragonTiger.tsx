@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {CSSProperties} from 'react';
 type Side='Dragon'|'Tiger'|'Tie';
 const demoSides=['Tie','Dragon','Tiger'] as const;
@@ -22,8 +22,12 @@ function deal():[Card,Card] {
 }
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
  const [photoReady,setPhotoReady]=useState(false);
- const [tigerPhotoReady,setTigerPhotoReady]=useState(false);
- useEffect(()=>{const image=new Image();image.onload=()=>setTigerPhotoReady(true);image.src='/assets/tiger-emerge.webp';const fallback=new Image();fallback.src='/assets/dragon-tiger/tiger-emerge.svg';return ()=>{image.onload=null;};},[]);
+ const [tigerSource,setTigerSource]=useState('/assets/tiger-emerge.webp');
+ useEffect(()=>{
+ const urls=['/assets/tiger-emerge.webp','/assets/dragon-tiger/tiger-emerge.svg',sideIcon.Tiger];
+ const images=urls.map(src=>{const image=new Image();image.src=src;return image;});
+ return ()=>{images.forEach(image=>{image.onload=null;image.onerror=null;});};
+ },[]);
  useEffect(()=>{const image=new Image();image.src='/assets/dragon-tiger/dragon-emerge.svg';},[]);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
@@ -96,6 +100,26 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 
  const dragonVictory=phase==='result'&&winner==='Dragon';
  const tigerVictory=phase==='result'&&winner==='Tiger';
+ const [tigerAnchor,setTigerAnchor]=useState<CSSProperties|undefined>(undefined);
+ useLayoutEffect(()=>{
+ if(!tigerVictory){setTigerAnchor(undefined);return;}
+ const board=boardRef.current;
+ const panel=board?.querySelector<HTMLElement>('.dt-choice.dt-panel-tiger');
+ if(!board||!panel)return;
+ const measure=()=>{
+ const b=board.getBoundingClientRect(),p=panel.getBoundingClientRect();
+ if(!b.width||!b.height)return;
+ const size=Math.min(b.width*.72,b.height*.44,390);
+ const x=Math.min(b.width-size*.42,Math.max(size*.5,p.left-b.left+p.width*.5));
+ const y=Math.min(b.height-size*.55,Math.max(size*.55,p.top-b.top+p.height*.49));
+ setTigerAnchor({left:x/b.width*100+'%',top:y/b.height*100+'%',width:size/b.width*100+'%'});
+ };
+ measure();
+ const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(measure):null;
+ observer?.observe(board);observer?.observe(panel);
+ window.addEventListener('resize',measure);
+ return ()=>{observer?.disconnect();window.removeEventListener('resize',measure);};
+ },[tigerVictory,photoReady]);
  const visible=phase==='reveal'||phase==='result';
  const sides=['Dragon','Tiger'] as const;
  const actor=(side:'Dragon'|'Tiger',particles=false)=><span className="dt-actor"><img src={sideIcon[side]} alt="" width={96} height={96} draggable={false}/>{particles&&phase==='result'&&winner===side&&<span className="dt-energy" aria-hidden="true">{Array.from({length:14},(_,j)=><i key={j} style={{'--dt-angle':(j*360/14)+'deg','--dt-distance':(36+(j%4)*8)+'px',animationDelay:(j%7)*.13+'s'} as CSSProperties}/>)}</span>}</span>;
@@ -361,6 +385,16 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @keyframes dtDemoFly{0%{left:var(--dt-sx);top:var(--dt-sy);opacity:1;transform:translate(-50%,-50%) rotate(-90deg) scale(.65)}48%{left:var(--dt-mx);top:var(--dt-my);opacity:1;transform:translate(-50%,-50%) rotate(120deg) scale(1.12)}100%{left:var(--dt-ex);top:var(--dt-ey);opacity:1;transform:translate(-50%,-50%) rotate(var(--dt-chip-rot)) scale(.85)}}
 @keyframes dtDemoLand{0%{opacity:.6;transform:translate(-50%,-50%) rotate(var(--dt-chip-rot)) scale(1.25)}100%{opacity:1;transform:translate(-50%,-50%) rotate(var(--dt-chip-rot)) scale(1)}}
 @media(prefers-reduced-motion:reduce){.dt-demo-flight-layer{display:none}.dt-demo-pile-chip{animation:none}}
+
+/* Tiger-only foreground fix. Keep the existing board dimensions and Dragon animation. */
+.dt-tiger-foreground{position:absolute;inset:0;z-index:40;pointer-events:none;isolation:isolate;overflow:visible}
+.dt-tiger-foreground .dt-tiger-emerge{position:absolute;left:66%;top:62%;width:72%;aspect-ratio:1;transform:translate(-50%,-50%);perspective:none;overflow:visible;z-index:1}
+.dt-tiger-foreground .dt-tiger-character{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;clip-path:none!important;-webkit-clip-path:none!important;visibility:visible;opacity:1;z-index:3;transform-origin:center;will-change:transform;filter:drop-shadow(0 0 9px #ffad35);animation:dtTigerVisibleVictory 4.5s ease-in-out both}
+.dt-tiger-foreground .dt-tiger-portal{z-index:0}
+.dt-tiger-foreground .dt-tiger-vortex,.dt-tiger-foreground .dt-tiger-wave{z-index:1}
+.dt-tiger-foreground .dt-tiger-sparks{z-index:4}
+@keyframes dtTigerVisibleVictory{0%{opacity:.85;transform:translate(0,10%) scale(.42)}18%{opacity:1;transform:translate(-14%,-9%) scale(.94)}36%{opacity:1;transform:translate(-15%,-15%) scale(1.06)}52%{opacity:1;transform:translate(-14%,-9%) scale(1)}72%{opacity:1;transform:translate(-15%,-13%) scale(1.06)}89%{opacity:1;transform:translate(-12%,-6%) scale(.94)}100%{opacity:1;transform:translate(-8%,0) scale(.78)}}
+@media(prefers-reduced-motion:reduce){.dt-tiger-foreground .dt-tiger-character{animation:none!important;opacity:1;transform:translate(-12%,-8%) scale(.9)}}
 `}</style><div ref={boardRef} className={'dt-board'+(photoReady?' dt-photo':'')}>
  <img className="dt-reference-image" src="/assets/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
@@ -397,12 +431,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <span className="dt-dragon-portal"/><span className="dt-dragon-vortex"/><span className="dt-dragon-wave"/>
  <span className="dt-dragon-sparks">{Array.from({length:22},(_,j)=><i key={j} style={{'--dt-angle':(j*360/22)+'deg','--dt-reach':(45+(j%5)*16)+'px','--dt-delay':(j%9)*.12+'s'} as CSSProperties}/>)}</span>
  <img className="dt-dragon-character" src="/assets/dragon-tiger/dragon-emerge.svg" alt="" draggable={false}/>
- </div>}
- {tigerVictory&&<div className="dt-tiger-emerge" key={'tiger-'+round} aria-hidden="true">
+ </div>}</div>
+ {tigerVictory&&<div className="dt-tiger-foreground" aria-hidden="true"><div className="dt-tiger-emerge" style={tigerAnchor} key={'tiger-'+round}>
  <span className="dt-tiger-portal"/><span className="dt-tiger-vortex"/><span className="dt-tiger-wave"/>
  <span className="dt-tiger-sparks">{Array.from({length:22},(_,j)=><i key={j} style={{'--dt-angle':(j*360/22)+'deg','--dt-reach':(45+(j%5)*16)+'px','--dt-delay':(j%9)*.12+'s'} as CSSProperties}/>)}</span>
- <img className="dt-tiger-character" src={tigerPhotoReady?'/assets/tiger-emerge.webp':'/assets/dragon-tiger/tiger-emerge.svg'} alt="" draggable={false} onError={()=>setTigerPhotoReady(false)}/>
- </div>}</div>
+ <img className="dt-tiger-character" src={tigerSource} alt="" draggable={false} loading="eager" onError={()=>setTigerSource(src=>src==='/assets/tiger-emerge.webp'?'/assets/dragon-tiger/tiger-emerge.svg':sideIcon.Tiger)}/>
+ </div></div>}
  <div className="dt-profiles" aria-label="Decorative avatar gallery, not live players">{[1,2,3,4,5,6].map(n=><span className="dt-profile" key={n}><Art name={'avatar-'+n}/><small>Avatar {n}</small></span>)}</div>
  <div className="dt-demo-flight-layer" aria-hidden="true">{demo.round===round&&demo.flying.map(chip=><span className="dt-demo-flight" key={chip.id} style={{'--dt-sx':chip.sx+'%','--dt-sy':chip.sy+'%','--dt-ex':chip.ex+'%','--dt-ey':chip.ey+'%','--dt-mx':((chip.sx+chip.ex)/2)+'%','--dt-my':(Math.min(chip.sy,chip.ey)-5)+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</div>
  <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
