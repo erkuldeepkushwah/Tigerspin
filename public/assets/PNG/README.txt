@@ -1,0 +1,1 @@
+PNG crops with alpha masks from supplied screenshot. Small stacked chips may retain adjacent chip pixels or missing edges. Profile masks are approximate; original layered assets not available. No game code included.
