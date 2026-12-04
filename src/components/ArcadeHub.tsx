@@ -48,8 +48,7 @@ const avatar = '/arcade-art/avatar.webp';
 const initialSymbols = new Set(INITIAL_GRID.flat().map(symbol => SYMBOLS[symbol].image));
 
 function gameIcon(slug: string) {
- if (slug === 'dragon-tiger') return '/arcade-art/dragon-tiger.svg';
- return `/arcade-art/${slug}.webp`;
+ return slug === 'dragon-tiger' ? '/arcade-art/dragon-tiger.svg' : `/arcade-art/${slug}.webp`;
 }
 
 function preloadImage(src: string, priority: 'high' | 'low' = 'high') {
@@ -90,7 +89,6 @@ function LobbyCard({ name, slug, baked, provider, firstRow, onPlay }:
   <button
    type="button"
    className={`ah-lobby-card${art === 'ready' ? '' : ' ah-lobby-missing'}`}
-   style={{backgroundImage: `url("${gameIcon(slug)}")`, backgroundSize: 'cover', backgroundPosition: 'center'}}
    aria-label={`Open ${name}`}
    onClick={onPlay}
   >
@@ -99,9 +97,9 @@ function LobbyCard({ name, slug, baked, provider, firstRow, onPlay }:
     alt=""
     width={186}
     height={250}
-    loading="eager"
+    loading={firstRow ? 'eager' : 'lazy'}
     decoding="async"
-    fetchPriority={firstRow ? 'high' : 'auto'}
+    fetchPriority={slug === tigerGame.slug ? 'high' : undefined}
     onLoad={() => setArt('ready')}
     onError={() => setArt('missing')}
    />}

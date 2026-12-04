@@ -14,7 +14,3 @@ public/assets/**/*.webp.svg
 # Generated WebP artwork
 public/game-loading/
 public/arcade-art/
-
-.next/
-out/
-next-env.d.ts
