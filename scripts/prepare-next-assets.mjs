@@ -1,6 +1,9 @@
 import { existsSync } from 'node:fs';
 import { cp, readFile, readdir, writeFile, rename } from 'node:fs/promises';
 import sharp from 'sharp';
+import { generateArcadeAssets } from './optimize-loading-assets.mjs';
+
+await generateArcadeAssets();
 
 for (const directory of ['arcade-art', 'game-loading']) {
   const source = new URL('../public/' + directory, import.meta.url);
