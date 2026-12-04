@@ -397,6 +397,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @keyframes dtDemoFly{0%{left:var(--dt-sx);top:var(--dt-sy);opacity:1;transform:translate(-50%,-50%) rotate(-90deg) scale(.65)}48%{left:var(--dt-mx);top:var(--dt-my);opacity:1;transform:translate(-50%,-50%) rotate(120deg) scale(1.12)}100%{left:var(--dt-ex);top:var(--dt-ey);opacity:1;transform:translate(-50%,-50%) rotate(var(--dt-chip-rot)) scale(.85)}}
 @keyframes dtDemoLand{0%{opacity:.6;transform:translate(-50%,-50%) rotate(var(--dt-chip-rot)) scale(1.25)}100%{opacity:1;transform:translate(-50%,-50%) rotate(var(--dt-chip-rot)) scale(1)}}
 @media(prefers-reduced-motion:reduce){.dt-demo-flight-layer{display:none}.dt-demo-pile-chip{animation:none}}
+@media (prefers-reduced-motion: reduce) and (max-width: 600px) {
+  .dt-photo .dt-demo-flight-layer { display: block; }
+  .dt-photo .dt-demo-flight { animation-duration: .45s; }
+  .dt-photo .dt-dragon-character { animation: dtDragonCinematic 2.2s ease-out both !important; }
+  .dt-photo .dt-tiger-foreground .dt-tiger-character { animation: dtTigerVisibleVictory 2.2s ease-out both !important; }
+}
 
 /* Tiger-only foreground fix. Keep the existing board dimensions and Dragon animation. */
 .dt-tiger-foreground{position:absolute;inset:0;z-index:40;pointer-events:none;isolation:isolate;overflow:visible}
