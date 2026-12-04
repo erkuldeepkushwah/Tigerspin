@@ -162,7 +162,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-score{border:0;background:#2d101b;padding:3px 12px;font-size:clamp(10px,3cqw,16px)}
 .dt-photo .dt-rules{position:absolute;bottom:.6%;left:4%;right:4%;z-index:5;background:#251027e8;border-radius:8px;padding:4px 8px}
 `}</style><div className={'dt-board'+(photoReady?' dt-photo':'')}>
- <img className="dt-reference-image" src="/assets/dragon-tiger/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
+ <img className="dt-reference-image" src="/assets/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
  <defs>
  <radialGradient id="dt-moon"><stop stopColor="#fff"/><stop offset=".7" stopColor="#dceeff"/><stop offset="1" stopColor="#8dc8ff"/></radialGradient>
