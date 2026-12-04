@@ -14,7 +14,7 @@ function deal():[Card,Card] {
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
  const [photoReady,setPhotoReady]=useState(false);
  const [tigerPhotoReady,setTigerPhotoReady]=useState(false);
- useEffect(()=>{const image=new Image();image.onload=()=>setTigerPhotoReady(true);image.src='/assets/dragon-tiger/tiger-emerge.webp';const fallback=new Image();fallback.src='/assets/dragon-tiger/tiger-emerge.svg';return ()=>{image.onload=null;};},[]);
+ useEffect(()=>{const image=new Image();image.onload=()=>setTigerPhotoReady(true);image.src='/assets/tiger-emerge.webp';const fallback=new Image();fallback.src='/assets/dragon-tiger/tiger-emerge.svg';return ()=>{image.onload=null;};},[]);
  useEffect(()=>{const image=new Image();image.src='/assets/dragon-tiger/dragon-emerge.svg';},[]);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
@@ -248,7 +248,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  {tigerVictory&&<div className="dt-tiger-emerge" key={'tiger-'+round} aria-hidden="true">
  <span className="dt-tiger-portal"/><span className="dt-tiger-vortex"/><span className="dt-tiger-wave"/>
  <span className="dt-tiger-sparks">{Array.from({length:22},(_,j)=><i key={j} style={{'--dt-angle':(j*360/22)+'deg','--dt-reach':(45+(j%5)*16)+'px','--dt-delay':(j%9)*.12+'s'} as CSSProperties}/>)}</span>
- <img className="dt-tiger-character" src={tigerPhotoReady?'/assets/dragon-tiger/tiger-emerge.webp':'/assets/dragon-tiger/tiger-emerge.svg'} alt="" draggable={false} onError={()=>setTigerPhotoReady(false)}/>
+ <img className="dt-tiger-character" src={tigerPhotoReady?'/assets/tiger-emerge.webp':'/assets/dragon-tiger/tiger-emerge.svg'} alt="" draggable={false} onError={()=>setTigerPhotoReady(false)}/>
  </div>}</div>
  <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
  <div className="dt-landscape-space"/>
