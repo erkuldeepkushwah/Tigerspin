@@ -1,48 +1,166 @@
-import {useEffect,useState} from 'react';
-type Side='Dragon'|'Tiger'|'Tie';
-type Card={rank:number;suit:string};
-function deal():[Card,Card] {
- const deck=Array.from({length:52},(_,i)=>({rank:i%13+1,suit:['♠','♥','♦','♣'][Math.floor(i/13)]}));
- const pick=(n:number)=>{const a=new Uint32Array(1);const limit=2**32-(2**32%n);do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n;};
- return [deck.splice(pick(52),1)[0],deck[pick(51)]];
-}
-export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
- const [seconds,setSeconds]=useState(15);
- const [cards,setCards]=useState<[Card,Card]|null>(null);
- const [choice,setChoice]=useState<Side|null>(null);
- const [history,setHistory]=useState<Side[]>([]);
- const [score,setScore]=useState(0);
- const [round,setRound]=useState(1);
- const [phase,setPhase]=useState<'choose'|'deal'|'reveal'|'result'>('choose');
- const winner:Side|null=cards?(cards[0].rank===cards[1].rank?'Tie':cards[0].rank>cards[1].rank?'Dragon':'Tiger'):null;
- useEffect(()=>{
- const id=window.setTimeout(()=>{
- if(phase==='choose'&&seconds>1){setSeconds(seconds-1);return;}
- if(phase==='choose'){setCards(deal());setPhase('deal');return;}
- if(phase==='deal'){setPhase('reveal');return;}
- if(phase==='reveal'){if(winner){setHistory(h=>[winner,...h].slice(0,20));if(choice===winner)setScore(s=>s+1);}setPhase('result');return;}
- setRound(r=>r+1);setCards(null);setChoice(null);setSeconds(15);setPhase('choose');
- },phase==='choose'?1000:phase==='deal'?3000:phase==='reveal'?2000:5000);
- return ()=>window.clearTimeout(id);
- },[phase,seconds,winner,choice]);
- const button={padding:'12px',border:'1px solid #d8a847',borderRadius:12,background:'#41251b',color:'#fff4c5',cursor:'pointer'};
- return <main style={{minHeight:'100dvh',background:'radial-gradient(ellipse at top,#682222,#140c13 75%)',color:'#fff4c5',padding:16,fontFamily:'system-ui'}}>
- <style>{'@keyframes dtFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}} @media(prefers-reduced-motion:reduce){.dt-card{animation:none!important}}'}</style>
- <section style={{maxWidth:620,margin:'auto',display:'grid',gap:20}}>
- <header style={{display:'flex',justifyContent:'space-between',gap:8}}><button style={button} onClick={onLobby}>← Lobby</button><button style={button} onClick={onToggleMusic}>Music {musicEnabled?'ON':'OFF'}</button></header>
- <h1 style={{textAlign:'center',fontSize:'clamp(28px,7vw,48px)',color:'#ffd477',margin:0}}>DRAGON TIGER</h1>
- <p style={{textAlign:'center',margin:0}}>Free practice • No money or cash prizes</p>
- <div style={{display:'flex',justifyContent:'space-between'}}>Round {round}<span>Correct predictions: {score}</span></div>
- <div aria-live="polite" style={{textAlign:'center',fontSize:24}}>{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Revealing cards…':winner+' wins!'}</div>
- <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
- {(['Dragon','Tiger'] as const).map((side,i)=><section key={side} style={{textAlign:'center',padding:16,border:'2px solid '+(phase==='result'&&winner===side?'#fff2a0':'#a87835'),borderRadius:20,background:i?'#503016':'#651c28'}}>
- <div style={{fontSize:64}}>{i?'🐅':'🐉'}</div><h2>{side}</h2>
- <div key={phase==='reveal'||phase==='result'?'face':'back'} className="dt-card" style={{width:80,height:112,margin:'auto',display:'grid',placeItems:'center',borderRadius:10,background:cards&&phase!=='deal'?'#fff':'repeating-linear-gradient(45deg,#8a2020,#8a2020 8px,#d4a343 9px,#d4a343 10px)',color:cards&&['♥','♦'].includes(cards[i].suit)?'#bd1728':'#111',fontSize:30,fontWeight:700,animation:'dtFlip .45s ease'}}>
- {cards&&phase!=='deal'?(['A','2','3','4','5','6','7','8','9','10','J','Q','K'][cards[i].rank-1]+' '+cards[i].suit):'◆'}</div></section>)}
- </div>
- <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8}}>{(['Dragon','Tie','Tiger'] as const).map(side=><button key={side} disabled={phase!=='choose'} aria-pressed={choice===side} onClick={()=>setChoice(side)} style={{...button,background:choice===side?'#a56c20':'#41251b',opacity:phase==='choose'?1:.7}}>{side}</button>)}</div>
- <p aria-live="polite" style={{textAlign:'center'}}>{phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</p>
- <section><h3>Last 20 rounds</h3><div style={{display:'flex',flexWrap:'wrap',gap:6}}>{history.map((side,i)=><span key={i} title={side} style={{...button,padding:8}}>{side==='Dragon'?'D':side==='Tiger'?'T':'='}</span>)}</div></section>
- <details><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Predictions are free and award one score point when correct.</p></details>
- </section></main>;
+import { useEffect, useReducer, useRef, useState } from 'react';
+import { BookOpen, ChartNoAxesCombined, CircleHelp, Coins, Crown, DoorOpen, Hourglass, List, RotateCcw, Settings, Trophy, UsersRound, Volume2, VolumeX, X } from 'lucide-react';
+import { BetZone, ChipFace, OutcomeMark, PlayingCard, SeatBadge } from './dragon-tiger/TablePieces';
+import { BET_SECONDS, CHIPS, createTable, deal, face, planPracticeSeats, PRACTICE_STACK, RETURNS, SEAT_NAMES, updateTable, type Chip, type Side } from './dragon-tiger/table';
+import './dragon-tiger/table.css';
+
+type Props = { onLobby: () => void; musicEnabled: boolean; onToggleMusic: () => void };
+type Sheet = 'menu' | 'rules' | 'history' | 'seats';
+const sheetTitles: Record<Sheet, string> = { menu: 'Table menu', rules: 'How to play', history: 'Round history', seats: 'Practice seats' };
+const format = (n: number) => n.toLocaleString('en-IN');
+
+export default function DragonTiger({ onLobby, musicEnabled, onToggleMusic }: Props) {
+  const [table, dispatch] = useReducer(updateTable, undefined, () => createTable());
+  const [chip, setChip] = useState<Chip>(1);
+  const [clock, setClock] = useState(Date.now);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { round, phase, deadline, wager, balance, history } = table;
+  const open = phase === 'open';
+
+  // A bet, a menu action or a chip selection must never extend the betting window.
+  useEffect(() => {
+    const atEnd = () => {
+      const now = Date.now();
+      if (phase === 'open') dispatch({ type: 'close', now, round, cards: deal() });
+      else if (phase === 'result') dispatch({ type: 'next', now, round, seats: planPracticeSeats() });
+      else dispatch({ type: 'advance', now, round, from: phase });
+    };
+    const timeout = window.setTimeout(atEnd, Math.max(0, deadline - Date.now()) + 1);
+    const interval = phase === 'open' ? window.setInterval(() => setClock(Date.now()), 250) : undefined;
+    return () => { window.clearTimeout(timeout); window.clearInterval(interval); };
+  }, [round, phase, deadline]);
+
+  useEffect(() => {
+    const node = dialog.current;
+    if (sheet && node && !node.open) node.showModal();
+  }, [sheet]);
+
+  const seconds = Math.min(BET_SECONDS, Math.max(0, Math.ceil((deadline - clock) / 1000)));
+  const elapsed = open ? BET_SECONDS - seconds : BET_SECONDS;
+  const plays = table.seats.filter(play => play.second <= elapsed);
+  const result = phase === 'result' ? history[0] : null;
+  const leftUp = phase === 'dragonUp' || phase === 'bothUp' || phase === 'result';
+  const rightUp = phase === 'bothUp' || phase === 'result';
+  const status = open ? 'Bet time' : phase === 'locked' ? 'Bets closed' : result ? (result.winner === 'Tie' ? 'It’s a tie!' : result.winner + ' wins!') : 'Showdown';
+  const repeatReady = open && !wager && !!table.lastWager && balance >= table.lastWager.amount;
+  const feedback = result ? !wager ? 'Round complete' : result.returned ? `Correct pick · +1 point · ${format(result.returned)} chips returned` : 'Next round starts shortly'
+    : wager ? `Your pick · ${wager.side} · ${format(wager.amount)} chips` : open ? 'Select a chip, then tap a side' : 'Comparing the two cards';
+
+  function zone(side: Side) {
+    const peers = plays.filter(p => p.side === side);
+    const own = wager?.side === side ? wager : null;
+    const chips = peers.map(p => ({ key: `seat-${p.seat}-${p.second}`, value: p.chip }));
+    own?.chips.forEach((value, i) => chips.push({ key: `you-${i}`, value }));
+    return <BetZone side={side} total={peers.reduce((sum, p) => sum + p.chip, own?.amount ?? 0)}
+      yours={own?.amount ?? 0} chips={chips} winner={result?.winner === side}
+      disabled={!open || (balance < chip && (!wager || wager.side === side))}
+      onPlace={() => dispatch({ type: 'place', now: Date.now(), side, chip })} />;
+  }
+
+  function seat(index: number) {
+    if (index < 0) return <SeatBadge name="You" portrait={-1} amount={wager?.amount ?? 0} returned={result?.returned ?? 0} />;
+    const bets = plays.filter(p => p.seat === index);
+    const amount = bets.reduce((sum, p) => sum + p.chip, 0);
+    return <SeatBadge name={SEAT_NAMES[index]} portrait={index} amount={amount}
+      returned={result && bets[0]?.side === result.winner ? amount * RETURNS[result.winner] : 0} />;
+  }
+
+  return <main className="dt-page" aria-label="Dragon Tiger practice game">
+    <div className="dt-cabinet">
+      <header className="dt-arena">
+        <div className="dt-arena-toolbar">
+          <button type="button" className="dt-round-button dt-menu-trigger" aria-label="Open table menu" onClick={() => setSheet('menu')}><List /></button>
+          <div className="dt-nameplate"><span>Practice table</span><h1>Dragon Tiger</h1></div>
+          <button type="button" className="dt-score" onClick={() => setSheet('history')} aria-label={`${table.score} correct predictions. View round history`}>
+            <Trophy /><span><small>Score</small><b>{format(table.score)}</b></span>
+          </button>
+        </div>
+        <div className="dt-deal">
+          <PlayingCard side="Dragon" card={leftUp && table.cards ? table.cards[0] : null} lit={!!result && result.winner !== 'Tiger'} />
+          <strong className="dt-vs" aria-label="versus">VS</strong>
+          <PlayingCard side="Tiger" card={rightUp && table.cards ? table.cards[1] : null} lit={!!result && result.winner !== 'Dragon'} />
+        </div>
+      </header>
+
+      <div className="dt-board">
+        <div className={`dt-status ${open && seconds <= 3 ? 'is-urgent' : ''}`}>
+          {open ? <Hourglass aria-hidden="true" /> : <Crown aria-hidden="true" />}
+          <strong role="status">{status}</strong>{open && <b className="dt-count" aria-label={seconds + ' seconds left'}>{String(seconds).padStart(2, '0')}</b>}
+        </div>
+        <div className="dt-road">
+          <span className="dt-road-label">Last<br />rounds</span>
+          <div className="dt-road-slots" aria-label="Recent results, oldest to newest">
+            {history.slice(0, 9).reverse().map(entry => <OutcomeMark key={entry.round} side={entry.winner} />)}
+            {Array.from({ length: Math.max(0, 9 - history.length) }, (_, i) => <i key={'empty' + i} aria-hidden="true" />)}
+          </div>
+          <button type="button" className="dt-history-button" aria-label="View round history" onClick={() => setSheet('history')}><ChartNoAxesCombined /></button>
+        </div>
+
+        <div className="dt-centre">
+          <div className="dt-fields">
+            {zone('Tie')}{zone('Dragon')}{zone('Tiger')}
+            <div className="dt-seats" aria-hidden="true">
+              {[-1, 0, 1, 2, 3, 4].map(index => <div key={index}>{seat(index)}</div>)}
+            </div>
+            {open && <div key={round} className="dt-start-banner" aria-hidden="true"><strong>Start Betting</strong></div>}
+          </div>
+          <div className="dt-period"><span>Period</span> <b>{String(round).padStart(6, '0')}</b></div>
+          <p className="dt-feedback" role="status">{feedback}</p>
+        </div>
+
+        <div className="dt-utilities">
+          <button type="button" className="dt-utility dt-rules-trigger" onClick={() => setSheet('rules')} aria-label="How to play"><BookOpen /></button>
+          <button type="button" className="dt-utility" onClick={() => setSheet('seats')} aria-label="View practice seats"><UsersRound /></button>
+          <div className="dt-wallet" aria-label={`${balance} practice chips available`}><Coins /><span><small>Practice chips</small><b>{format(balance)}</b></span></div>
+          <button type="button" className="dt-utility" onClick={onToggleMusic} aria-label="Background music" aria-pressed={musicEnabled}>{musicEnabled ? <Volume2 /> : <VolumeX />}</button>
+          <button type="button" className="dt-utility dt-settings-trigger" onClick={() => setSheet('menu')} aria-label="Table settings"><Settings /></button>
+        </div>
+      </div>
+      <footer className="dt-tray" aria-label="Choose a practice chip">
+        {CHIPS.map(value => <button type="button" key={value} className="dt-chip-button" aria-pressed={chip === value}
+          aria-label={`Select ${value} chip`} disabled={!open || balance < value} onClick={() => setChip(value)}><ChipFace value={value} /></button>)}
+        <button type="button" className="dt-rebet" disabled={!repeatReady} onClick={() => dispatch({ type: 'repeat', now: Date.now() })}><RotateCcw /><strong>Rebet</strong></button>
+      </footer>
+      {open && <div key={round} className="dt-round-intro" aria-hidden="true"><b>VS</b></div>}
+    </div>
+
+    {sheet && <dialog className="dt-dialog" ref={dialog} aria-labelledby="dt-dialog-title" onClose={() => setSheet(null)}
+      onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <div className="dt-sheet">
+        <header><h2 id="dt-dialog-title">{sheetTitles[sheet]}</h2><button type="button" autoFocus aria-label="Close panel" onClick={() => dialog.current?.close()}><X /></button></header>
+        {sheet === 'menu' && <div className="dt-menu-list">
+          <button onClick={() => setSheet('rules')}><CircleHelp />How to play</button>
+          <button onClick={() => setSheet('history')}><ChartNoAxesCombined />Round history</button>
+          <button onClick={() => setSheet('seats')}><UsersRound />Practice seats</button>
+          <button onClick={onToggleMusic} aria-pressed={musicEnabled}>{musicEnabled ? <Volume2 /> : <VolumeX />}Music <strong>{musicEnabled ? 'On' : 'Off'}</strong></button>
+          <button onClick={onLobby}><DoorOpen />Back to lobby</button>
+        </div>}
+        {sheet === 'rules' && <div className="dt-help">
+          <p>Pick the higher card, or choose <b>Tie</b> for equal ranks. Ace is low and King is high. Suits have equal value. Each round draws two different cards from a fresh deck of 52.</p>
+          <p>Choose a chip and tap a side during the 15-second timer. Tap again to add chips. Tap another side to move your entire pick. <b>Rebet</b> repeats your last stake in a new round.</p>
+          <dl><div><dt>Dragon or Tiger</dt><dd>2× your stake</dd></div><div><dt>Tie</dt><dd>9× your stake</dd></div></dl>
+          <p>A correct prediction earns one score point. The chip return includes your stake. This table starts with {PRACTICE_STACK} free practice chips and refills an empty stack on the next round. Chips stay at this table and have no cash value.</p>
+        </div>}
+        {sheet === 'history' && <div className="dt-help">
+          <p><b>{table.score}</b> correct predictions this session · Last 20 rounds</p>
+          {!history.length ? <p>The first result appears after the cards are revealed.</p> : <ol className="dt-history-list">
+            {history.map(entry => <li key={entry.round}><OutcomeMark side={entry.winner} /><span><b>{entry.winner === 'Tie' ? 'Tie' : entry.winner + ' wins'}</b>
+              <small>Period {String(entry.round).padStart(6, '0')}</small></span>
+              <span className="dt-history-cards" aria-label="Dragon then Tiger">{entry.cards.map((c, i) => <b key={i} className={'♥♦'.includes(c.suit) ? 'red' : ''}>{face(c)}{c.suit}</b>)}</span>
+            </li>)}
+          </ol>}
+        </div>}
+        {sheet === 'seats' && <div className="dt-help">
+          <p>You share this practice table with five computer-controlled seats.</p>
+          <ul className="dt-roster">{[-1, 0, 1, 2, 3, 4].map(index => {
+            const bets = plays.filter(p => p.seat === index);
+            const side = index < 0 ? wager?.side : bets[0]?.side;
+            const amount = index < 0 ? wager?.amount : bets.reduce((sum, p) => sum + p.chip, 0);
+            return <li key={index}><b>{index < 0 ? 'You' : SEAT_NAMES[index]}</b><span>{side ? `${side} · ${amount} chips` : 'Waiting'}</span></li>;
+          })}</ul>
+        </div>}
+      </div>
+    </dialog>}
+  </main>;
 }
