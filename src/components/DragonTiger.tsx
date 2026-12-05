@@ -29,6 +29,8 @@ type Card={rank:number;suit:string};
 function WinSprite({side}:{side:'Dragon'|'Tiger'}){
  const columns=6;
  const rows=side==='Dragon'?6:4;
+ const sheetWidth=1146;
+ const sheetHeight=side==='Dragon'?1372:1373;
  const frameCount=columns*rows;
  const [frame,setFrame]=useState(0);
  useEffect(()=>{
@@ -37,11 +39,11 @@ function WinSprite({side}:{side:'Dragon'|'Tiger'}){
  },[frameCount]);
  const column=frame%columns;
  const row=Math.floor(frame/columns);
- return <span className="dt-win-clip" aria-hidden="true"><img
-   src={'/assets/dragon-tiger/'+side+'-Win-Clean.webp'}
-   alt="" draggable={false}
-   style={{position:'absolute',left:(-column*100)+'%',top:(-row*100)+'%',width:(columns*100)+'%',height:(rows*100)+'%',maxWidth:'none',objectFit:'fill'}}
- /></span>;
+ const frameWidth=sheetWidth/columns;
+ const frameHeight=sheetHeight/rows;
+ return <svg className="dt-win-clip" viewBox={`${column*frameWidth} ${row*frameHeight} ${frameWidth} ${frameHeight}`} preserveAspectRatio="none" aria-hidden="true">
+   <image href={'/assets/dragon-tiger/'+side+'-Win-Clean.webp'} width={sheetWidth} height={sheetHeight} preserveAspectRatio="none"/>
+ </svg>;
 }
 
 
@@ -461,7 +463,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   .dt-photo .dt-demo-flight { animation-duration: 1.68s; }
 }
 
-.dt-win-clip{display:block;position:relative;width:100%;height:100%;overflow:hidden}
+.dt-win-clip{display:block;position:relative;width:100%;height:100%;overflow:hidden;max-width:100%;}
 /* Tiger-only foreground fix. Keep the existing board dimensions and Dragon animation. */
 .dt-tiger-foreground{position:absolute;inset:0;z-index:40;pointer-events:none;isolation:isolate;overflow:visible}
 .dt-tiger-foreground .dt-tiger-emerge{position:absolute;left:66%;top:62%;width:72%;aspect-ratio:1;transform:translate(-50%,-50%);perspective:none;overflow:visible;z-index:1}
