@@ -223,6 +223,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const visible=phase==='reveal'||phase==='result';
  const sides=['Dragon','Tiger'] as const;
  const actor=(side:'Dragon'|'Tiger',particles=false)=><span className="dt-actor"><img src={sideIcon[side]} alt="" width={96} height={96} draggable={false}/>{particles&&phase==='result'&&winner===side&&<span className="dt-energy" aria-hidden="true">{Array.from({length:14},(_,j)=><i key={j} style={{'--dt-angle':(j*360/14)+'deg','--dt-distance':(36+(j%4)*8)+'px',animationDelay:(j%7)*.13+'s'} as CSSProperties}/>)}</span>}</span>;
+ const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} aria-hidden="true"><img src={'/assets/top-'+side.toLowerCase()+'.svg'} alt="" draggable={false} decoding="async"/></span>;
  return <main className="dt-screen"><style>{`
 @keyframes dtFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
 .dt-panel{position:relative;isolation:isolate;overflow:hidden;transition:border-color .4s,box-shadow .4s}
@@ -267,6 +268,11 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-roof{position:absolute;inset:auto 0 0;width:100%;height:47%;z-index:-1;filter:drop-shadow(0 3px 3px #000)}
 .dt-combatant{position:relative;display:flex;align-items:end;justify-content:center;gap:0;min-width:0}
 .dt-combatant .dt-actor{width:clamp(60px,19vw,102px);height:auto;align-self:center;flex-shrink:0}
+.dt-combatant .dt-top-beast{position:absolute;top:54%;width:clamp(118px,34vw,184px);height:auto;z-index:0;pointer-events:none;filter:drop-shadow(0 4px 8px #000b)}
+.dt-combatant .dt-top-beast img{display:block;width:100%;height:auto;max-width:none;animation:dtBreathe 3.2s ease-in-out infinite}
+.dt-combatant .dt-top-dragon{left:-25%}
+.dt-combatant .dt-top-tiger{right:-25%}
+.dt-combatant .dt-card{z-index:2}
 .dt-combatant.dt-panel-tiger{flex-direction:row-reverse}
 .dt-combatant .dt-actor img{filter:drop-shadow(0 0 8px var(--dt-aura))}
 .dt-combatant[data-winner=true] .dt-actor img{animation:dtRoar 1.6s ease-in-out 3;filter:drop-shadow(0 0 14px var(--dt-aura))}
@@ -592,7 +598,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <header className="dt-topbar"><button className="dt-svg-btn" aria-label="Return to lobby" onClick={onLobby}><Art name="menu"/></button><div className="dt-brand">DRAGON TIGER<span className="dt-demo-label">FREE PRACTICE · DEMO AVATARS</span></div><button className="dt-svg-btn" aria-label={musicEnabled?'Turn music off':'Turn music on'} onClick={onToggleMusic}><Art name="settings"/></button></header>
  <div className="dt-arena">
  {!photoReady && <svg className="dt-roof" viewBox="0 0 450 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48Q106 53 225 3Q344 53 450 48V82H0Z" fill="#172f8a" stroke="#eaa84a" strokeWidth="4"/>{Array.from({length:27},(_,i)=><circle key={i} cx={9+i*16.6} cy="75" r="8" fill="#25459e" stroke="#5075ca" strokeWidth="2"/>)}<path d="M137 45Q225 14 313 45L303 66Q225 52 147 66Z" fill="#742b43" stroke="#f3ad4a" strokeWidth="3"/><path d="M0 85H450" stroke="#e69c47" strokeWidth="5"/></svg>}
- {sides.map((side,i)=><div key={side} className={'dt-combatant dt-panel-'+side.toLowerCase()} data-winner={phase==='result'&&winner===side} style={{gridColumn:i===0?1:3,gridRow:1}}>{actor(side)}<div className="dt-card" key={visible?'face':'back'} data-face={visible} data-red={visible&&!!cards&&['♥','♦'].includes(cards[i].suit)} data-winning={phase==='result'&&winner===side} aria-label={visible&&cards?side+' card '+cards[i].rank+cards[i].suit:side+' face-down card'}>{visible&&cards?(cards[i].rank===10&&cards[i].suit==='♦'&&phase==='result'&&winner===side?<Art name="card-10-diamonds" className="dt-card-art"/>:cards[i].rank===9&&cards[i].suit==='♥'?<Art name="card-9-hearts" className="dt-card-art"/>:<><small>{['A','2','3','4','5','6','7','8','9','10','J','Q','K'][cards[i].rank-1]}</small>{cards[i].suit}</>):'◆'}</div></div>)}
+ {sides.map((side,i)=><div key={side} className={'dt-combatant dt-panel-'+side.toLowerCase()} data-winner={phase==='result'&&winner===side} style={{gridColumn:i===0?1:3,gridRow:1}}>{topBeast(side)}<div className="dt-card" key={visible?'face':'back'} data-face={visible} data-red={visible&&!!cards&&['♥','♦'].includes(cards[i].suit)} data-winning={phase==='result'&&winner===side} aria-label={visible&&cards?side+' card '+cards[i].rank+cards[i].suit:side+' face-down card'}>{visible&&cards?(cards[i].rank===10&&cards[i].suit==='♦'&&phase==='result'&&winner===side?<Art name="card-10-diamonds" className="dt-card-art"/>:cards[i].rank===9&&cards[i].suit==='♥'?<Art name="card-9-hearts" className="dt-card-art"/>:<><small>{['A','2','3','4','5','6','7','8','9','10','J','Q','K'][cards[i].rank-1]}</small>{cards[i].suit}</>):'◆'}</div></div>)}
  <span className="dt-vs" style={{gridColumn:2,gridRow:1}}><Art name="vs"/></span></div>
  <div className="dt-strip" aria-live="polite">{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Showdown…':winner+' wins!'}</div>
  <div className="dt-history" aria-label="Last 20 rounds">{history.length?history.slice(0,12).map((side,i)=><span className="dt-result-chip" key={i} data-side={side} title={side}><Art name={badges[side]}/></span>):<span className="dt-history-label">No rounds yet</span>}<button className="dt-svg-btn" onClick={()=>toggleInfo('history')} aria-label="View round history"><Art name="history"/></button></div>
