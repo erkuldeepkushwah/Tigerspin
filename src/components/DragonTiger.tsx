@@ -25,10 +25,6 @@ const emptyDemo=(round:number):DemoState=>({round,tick:0,flying:[],landed:{Tie:[
 const pngAliases:Record<string,string>={"avatar-1":"profile-adheera","avatar-2":"profile-amayara","avatar-3":"profile-pushkar","avatar-4":"profile-yatharth","avatar-5":"profile-neha","avatar-6":"profile-ajmal","dragon-badge":"history-dragon","tiger-badge":"history-tiger","tie-badge":"history-tie","history":"history-chart","card-10-diamonds":"card-10-diamond","card-9-hearts":"card-9-heart"};
 const Art=({name,className=''}:{name:string;className?:string})=><img className={'dt-svg '+className} src={'/assets/PNG/'+(pngAliases[name]??name)+'.webp'} alt="" draggable={false} decoding="async"/>;
 const badges:Record<Side,string>={Dragon:'dragon-badge',Tiger:'tiger-badge',Tie:'tie-badge'};
-const sideIcon = {
- Dragon: '/assets/dragon-tiger/dragon.svg',
- Tiger: '/assets/dragon-tiger/tiger.svg',
-} as const;
 type Card={rank:number;suit:string};
 function deal():[Card,Card] {
  const deck=Array.from({length:52},(_,i)=>({rank:i%13+1,suit:['♠','♥','♦','♣'][Math.floor(i/13)]}));
@@ -37,13 +33,6 @@ function deal():[Card,Card] {
 }
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
  const [photoReady,setPhotoReady]=useState(false);
- const [tigerSource,setTigerSource]=useState('/assets/tiger-emerge.webp');
- useEffect(()=>{
- const urls=['/assets/tiger-emerge.webp','/assets/dragon-tiger/tiger-emerge.svg',sideIcon.Tiger];
- const images=urls.map(src=>{const image=new Image();image.src=src;return image;});
- return ()=>{images.forEach(image=>{image.onload=null;image.onerror=null;});};
- },[]);
- useEffect(()=>{const image=new Image();image.src='/assets/dragon-tiger/dragon-emerge.svg';},[]);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
  const [choice,setChoice]=useState<Side|null>(null);
@@ -227,7 +216,6 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  },[tigerVictory,photoReady]);
  const visible=phase==='reveal'||phase==='victory-intro'||phase==='result';
  const sides=['Dragon','Tiger'] as const;
- const actor=(side:'Dragon'|'Tiger',particles=false)=><span className="dt-actor"><img src={sideIcon[side]} alt="" width={96} height={96} draggable={false}/>{particles&&phase==='result'&&winner===side&&<span className="dt-energy" aria-hidden="true">{Array.from({length:14},(_,j)=><i key={j} style={{'--dt-angle':(j*360/14)+'deg','--dt-distance':(36+(j%4)*8)+'px',animationDelay:(j%7)*.13+'s'} as CSSProperties}/>)}</span>}</span>;
  const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} data-intro-hidden={introSide===side&&!!introAnchor} aria-hidden="true"><img src={'/assets/dragon-tiger/Top-'+side+'.webp'} alt="" draggable={false} decoding="async"/></span>;
  return <main className="dt-screen"><style>{`
 @keyframes dtFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
@@ -235,28 +223,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-panel-dragon{--dt-aura:#55d9ff;--dt-glow:#1778fc}
 .dt-panel-tiger{--dt-aura:#ffca55;--dt-glow:#ff7425}
 .dt-actor{position:relative;display:grid;place-items:center;width:clamp(68px,22vw,96px);height:clamp(68px,22vw,96px);margin:0 auto;isolation:isolate}
-.dt-actor::before{content:'';position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,var(--dt-aura),transparent 65%);opacity:.22;animation:dtAura 3s ease-in-out infinite;z-index:-1}
-.dt-actor img{display:block;width:100%;height:auto;transform-origin:50% 65%;animation:dtBreathe 3.2s ease-in-out infinite;filter:drop-shadow(0 3px 5px #0009)}
-.dt-panel-tiger .dt-actor img{animation-delay:-1.4s}
-.dt-panel[data-phase="deal"] .dt-actor img{animation:dtReady 1s ease-in-out infinite}
-.dt-panel[data-phase="reveal"] .dt-actor img{animation:dtReady .65s ease-in-out infinite}
+.dt-actor img{display:block;width:100%;height:auto;transform-origin:50% 65%;filter:drop-shadow(0 3px 5px #0009)}
 .dt-panel[data-winner="true"]{border-color:var(--dt-aura)!important;animation:dtPanelGlow 1.1s ease-in-out infinite}
-.dt-panel[data-winner="true"] .dt-actor::before{opacity:.7;animation:dtAura .9s ease-in-out infinite}
-.dt-panel[data-winner="true"] .dt-actor img{animation:dtRoar 1.6s ease-in-out 3;filter:drop-shadow(0 0 9px var(--dt-aura)) drop-shadow(0 0 18px var(--dt-glow))}
 .dt-panel[data-loser="true"] .dt-actor img{animation:none;opacity:.7;transform:scale(.94);filter:saturate(.65)}
-.dt-energy{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:visible}
-.dt-energy i{position:absolute;left:50%;top:50%;width:5px;height:5px;background:var(--dt-aura);box-shadow:0 0 8px var(--dt-aura);border-radius:50%;opacity:0;animation:dtSpark 1.2s ease-out infinite}
-.dt-panel-dragon .dt-energy i{border-radius:0;clip-path:polygon(45% 0,100% 42%,58% 100%,0 56%);width:7px;height:7px}
-.dt-panel-tiger .dt-energy i{width:4px;height:9px;border-radius:70% 30% 50% 50%;background:linear-gradient(#fff4bd,#ff9a25)}
-.dt-panel[data-winner="true"] .dt-energy{z-index:1}
 .dt-victory{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;letter-spacing:.18em;color:var(--dt-aura);white-space:nowrap;text-shadow:0 1px 5px #000;animation:dtVictory .4s ease-out both;pointer-events:none}
 .dt-pick img{transition:transform .25s,filter .25s}
 .dt-pick[aria-pressed="true"] img{transform:scale(1.12);filter:drop-shadow(0 0 5px #ffe7a0)}
-@keyframes dtBreathe{0%,100%{transform:translateY(0) scale(1) rotate(-1deg)}50%{transform:translateY(-3px) scale(1.045) rotate(1deg)}}
-@keyframes dtAura{0%,100%{transform:scale(.92);opacity:.22}50%{transform:scale(1.18);opacity:.55}}
-@keyframes dtReady{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.07)}}
-@keyframes dtRoar{0%,100%{transform:scale(1)}12%{transform:translateY(2px) scale(.94) rotate(-3deg)}30%{transform:translateY(-7px) scale(1.18) rotate(2deg)}45%{transform:translateY(-4px) scale(1.1) rotate(-2deg)}65%{transform:translateY(-2px) scale(1.06)}}
-@keyframes dtSpark{0%{transform:rotate(var(--dt-angle)) translateX(8px) scale(.5);opacity:0}20%{opacity:1}100%{transform:rotate(var(--dt-angle)) translateX(var(--dt-distance)) scale(.2);opacity:0}}
 @keyframes dtPanelGlow{0%,100%{box-shadow:inset 0 0 12px var(--dt-glow),0 0 5px var(--dt-glow)}50%{box-shadow:inset 0 0 28px var(--dt-glow),0 0 18px var(--dt-glow)}}
 @keyframes dtVictory{from{opacity:0;transform:translate(-50%,5px) scale(.85)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.dt-card,.dt-panel,.dt-actor img,.dt-actor::before,.dt-energy i,.dt-victory{animation:none!important}.dt-energy{display:none}.dt-panel,.dt-pick img{transition:none}}
@@ -276,13 +248,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-arena{position:relative;z-index:3}
 .dt-combatant{overflow:visible}
 .dt-combatant .dt-top-beast{display:block!important;visibility:visible!important;position:absolute;top:54%;width:clamp(145px,38vw,210px);height:auto;z-index:4;opacity:1;pointer-events:none;filter:drop-shadow(0 4px 8px #000b)}
-.dt-combatant .dt-top-beast img{display:block!important;visibility:visible!important;opacity:1;width:100%;height:auto;max-width:none;animation:dtBreathe 5.5s ease-in-out infinite}
+.dt-combatant .dt-top-beast img{display:block!important;visibility:visible!important;opacity:1;width:100%;height:auto;max-width:none;}
 .dt-combatant .dt-top-dragon{left:-22%}
 .dt-combatant .dt-top-tiger{right:-22%}
 .dt-combatant .dt-card{position:relative;z-index:5}
 .dt-combatant.dt-panel-tiger{flex-direction:row-reverse}
 .dt-combatant .dt-actor img{filter:drop-shadow(0 0 8px var(--dt-aura))}
-.dt-combatant[data-winner=true] .dt-actor img{animation:dtRoar 1.6s ease-in-out 3;filter:drop-shadow(0 0 14px var(--dt-aura))}
 .dt-card{position:relative;z-index:1;flex-shrink:0;width:clamp(38px,12vw,65px);aspect-ratio: .72;border-radius:7px;border:2px solid #ffeac6;box-shadow:0 3px 8px #000b;display:grid;place-items:center;font-size:clamp(20px,6vw,33px);font-weight:900;animation:dtFlip .45s ease}
 .dt-card[data-face=true]{background:linear-gradient(145deg,#fff9e9,#eadabf);color:#202031}
 .dt-card[data-red=true]{color:#bd1728}
@@ -367,60 +338,21 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-board:not(.dt-photo) .dt-choices{position:relative}
 .dt-dragon-emerge{position:absolute;left:28%;top:66%;width:76%;aspect-ratio:1;z-index:4;pointer-events:none;transform:translate(-50%,-50%);isolation:isolate}
 .dt-photo .dt-dragon-emerge{top:62.2%;left:27.65%}
-.dt-dragon-character{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px #d1fbff) drop-shadow(0 0 16px #1baaff);transform-origin:50% 67%;animation:dtDragonEmerge 4.75s ease-in-out both;will-change:transform,opacity}
-.dt-dragon-portal{position:absolute;left:24%;right:24%;top:64%;height:20%;border:3px solid #97f8ff;border-radius:50%;background:radial-gradient(ellipse,#e9ffffc9,#1ec9ff65 30%,#2c68f12b 60%,transparent 74%);box-shadow:0 0 22px #23c7ff,inset 0 0 18px #43cfff;animation:dtDragonPortal 4.75s ease-out both}
-.dt-dragon-sparks{position:absolute;inset:0;animation:dtDragonSparkLayer 4.75s ease-in-out both}
-.dt-dragon-sparks i{position:absolute;left:50%;top:58%;width:clamp(3px,1vw,7px);height:clamp(3px,1vw,7px);background:#d7ffff;box-shadow:0 0 10px #16d5ff;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:dtDragonSpark 1.3s var(--dt-delay) ease-out infinite}
 .dt-choice.dt-panel-dragon[data-winner=true] .dt-actor{visibility:hidden}
-@keyframes dtDragonEmerge{0%{opacity:0;transform:translate(0,22%) scale(.18) rotate(-8deg)}12%{opacity:1;transform:translate(1%,7%) scale(.5) rotate(-4deg)}32%{opacity:1;transform:translate(17%,-18%) scale(1.05) rotate(3deg)}48%{opacity:1;transform:translate(17%,-21%) scale(1.10) rotate(-3deg)}64%{opacity:1;transform:translate(15%,-16%) scale(1.01) rotate(2deg)}79%{opacity:1;transform:translate(17%,-20%) scale(1.07) rotate(-2deg)}100%{opacity:0;transform:translate(0,20%) scale(.24)}}
-@keyframes dtDragonPortal{0%{opacity:0;transform:scale(.25)}14%,32%{opacity:1;transform:scale(1.05)}60%{opacity:.65;transform:scale(.88)}86%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(.18)}}
-@keyframes dtDragonSpark{0%{opacity:0;transform:rotate(var(--dt-angle)) translateX(12px) scale(.5)}20%{opacity:1}100%{opacity:0;transform:rotate(var(--dt-angle)) translateX(var(--dt-reach)) scale(.1)}}
-@keyframes dtDragonSparkLayer{0%,100%{opacity:0}12%,83%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.dt-dragon-character{animation:none;transform:translate(12%,-12%) scale(.82);opacity:1}.dt-dragon-portal,.dt-dragon-sparks{display:none}}
 
 /* Cinematic ice-dragon victory: depth, curling energy and a forward lunge. */
 .dt-dragon-emerge{width:82%;z-index:8;perspective:700px}
-.dt-dragon-character{filter:drop-shadow(0 0 5px #a9f8ff) drop-shadow(0 0 13px #159dff);animation:dtDragonCinematic 4.75s both}
-.dt-dragon-portal{left:24%;right:24%;top:64%;height:23%;border:2px solid #9afaff;box-shadow:0 0 14px #23c7ff,inset 0 0 26px #43cfff}
-.dt-dragon-vortex{position:absolute;inset:12% 8% 10%;pointer-events:none;border-radius:50%;background:conic-gradient(from 20deg,transparent 0deg,#0dd1ff70 46deg,#d5ffffbb 65deg,transparent 110deg,transparent 180deg,#1a7eff70 220deg,#a3faffaa 240deg,transparent 290deg);mask-image:radial-gradient(ellipse,transparent 42%,#000 57%,#000 68%,transparent 75%);animation:dtVortexLife 4.75s both}
-.dt-dragon-wave{position:absolute;left:21%;top:27%;width:58%;height:58%;border:2px solid #d0fbff;border-radius:50%;box-shadow:0 0 12px #00b8ff,inset 0 0 10px #279fff;animation:dtIceWave 1.5s .65s ease-out 2 both;opacity:0}
 .dt-choice.dt-panel-dragon[data-winner=true]{box-shadow:0 0 15px #51bcff,inset 0 0 30px #43adff}
-@keyframes dtDragonCinematic{0%{opacity:0;transform:translate(0,20%) scale(.14) rotate(-13deg)}9%{opacity:.7;transform:translate(0,8%) scale(.42) rotate(-6deg)}24%{opacity:1;transform:translate(14%,-8%) scale(.91) rotate(5deg)}38%{opacity:1;transform:translate(17%,-12%) scale(1.05) rotate(-5deg)}48%{opacity:1;transform:translate(19%,-4%) scale(1.18) rotate(-9deg)}61%{opacity:1;transform:translate(15%,-13%) scale(1.05) rotate(2deg)}76%{opacity:1;transform:translate(16%,-8%) scale(1.09) rotate(-4deg)}86%{opacity:1;transform:translate(10%,0) scale(.85)}100%{opacity:0;transform:translate(0,20%) scale(.12)}}
-@keyframes dtVortexLife{0%{opacity:0;transform:scale(.3) rotate(0)}20%{opacity:.9;transform:scale(.93) rotate(80deg)}70%{opacity:.75;transform:scale(1.12) rotate(360deg)}100%{opacity:0;transform:scale(.24) rotate(540deg)}}
-@keyframes dtIceWave{0%{opacity:0;transform:scale(.35)}20%{opacity:.75}100%{opacity:0;transform:scale(1.6)}}
-@media(prefers-reduced-motion:reduce){.dt-dragon-character{animation:none!important;transform:translate(12%,-12%) scale(.82);opacity:1}.dt-dragon-wave,.dt-dragon-vortex{display:none}}
 
 /* Tiger-only victory overlay; its source panel remains clipped but the overlay is a sibling. */
 .dt-tiger-emerge{position:absolute;left:72%;top:66%;width:82%;aspect-ratio:1;z-index:8;pointer-events:none;transform:translate(-50%,-50%);isolation:isolate;perspective:700px}
 .dt-photo .dt-tiger-emerge{top:62.2%;left:72.35%}
-.dt-tiger-character{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px #ffdb88) drop-shadow(0 0 14px #ff7900);transform-origin:50% 67%;animation:dtTigerCinematic 4.75s both;will-change:transform,opacity}
-.dt-tiger-portal{position:absolute;left:24%;right:24%;top:64%;height:23%;border:2px solid #ffd36a;border-radius:50%;background:radial-gradient(ellipse,#fff1c9,#ffae2f66 30%,#ff5a002b 60%,transparent 74%);box-shadow:0 0 14px #ff9d00,inset 0 0 26px #ffb347;animation:dtDragonPortal 4.75s ease-out both}
-.dt-tiger-vortex{position:absolute;inset:12% 8% 10%;border-radius:50%;background:conic-gradient(from 20deg,transparent 0deg,#ff8c0070 46deg,#fff1a8bb 65deg,transparent 110deg,transparent 180deg,#ff5a0070 220deg,#ffd76aaa 240deg,transparent 290deg);mask-image:radial-gradient(ellipse,transparent 42%,#000 57%,#000 68%,transparent 75%);animation:dtTigerVortex 4.75s both}
-.dt-tiger-wave{position:absolute;left:21%;top:27%;width:58%;height:58%;border:2px solid #ffe19b;border-radius:50%;box-shadow:0 0 12px #ff9d00,inset 0 0 10px #ffb347;animation:dtIceWave 1.5s .65s ease-out 2 both;opacity:0}
-.dt-tiger-sparks{position:absolute;inset:0;animation:dtDragonSparkLayer 4.75s ease-in-out both}
-.dt-tiger-sparks i{position:absolute;left:50%;top:58%;width:clamp(3px,1vw,7px);height:clamp(4px,1.5vw,10px);background:#ffe6a3;box-shadow:0 0 10px #ff8c00;border-radius:50%;animation:dtDragonSpark 1.3s var(--dt-delay) ease-out infinite}
 .dt-choice.dt-panel-tiger[data-winner=true] .dt-actor{visibility:hidden}
 .dt-choice.dt-panel-tiger[data-winner=true]{box-shadow:0 0 15px #ffb547,inset 0 0 30px #ff9500}
-@keyframes dtTigerCinematic{0%{opacity:0;transform:translate(0,20%) scale(.14) rotate(13deg)}9%{opacity:.7;transform:translate(0,8%) scale(.42) rotate(6deg)}24%{opacity:1;transform:translate(-14%,-8%) scale(.91) rotate(-5deg)}38%{opacity:1;transform:translate(-17%,-12%) scale(1.05) rotate(5deg)}48%{opacity:1;transform:translate(-19%,-4%) scale(1.18) rotate(9deg)}61%{opacity:1;transform:translate(-15%,-13%) scale(1.05) rotate(-2deg)}76%{opacity:1;transform:translate(-16%,-8%) scale(1.09) rotate(4deg)}86%{opacity:1;transform:translate(-10%,0) scale(.85)}100%{opacity:0;transform:translate(0,20%) scale(.12)}}
-@keyframes dtTigerVortex{0%{opacity:0;transform:scale(.3) rotate(0)}20%{opacity:.9;transform:scale(.93) rotate(-80deg)}70%{opacity:.75;transform:scale(1.12) rotate(-360deg)}100%{opacity:0;transform:scale(.24) rotate(-540deg)}}
-@media(prefers-reduced-motion:reduce){.dt-tiger-character{animation:none!important;transform:translate(-12%,-12%) scale(.82);opacity:1}.dt-tiger-portal,.dt-tiger-vortex,.dt-tiger-wave,.dt-tiger-sparks{display:none}}
 
 /* Tiger emerges from the right panel into the center foreground. */
 .dt-tiger-emerge{width:88%;z-index:30;overflow:visible}
 .dt-photo .dt-tiger-emerge{left:72.35%;top:65%}
-.dt-tiger-character{transform-origin:50% 85%;animation:dtTigerBreakout 4.75s linear both}
-@keyframes dtTigerBreakout{
-0%{opacity:0;transform:translate3d(0,19%,0) scale(.08);clip-path:inset(85% 0 0 0)}
-8%{opacity:1;transform:translate3d(0,7%,0) scale(.28);clip-path:inset(35% 0 0 0)}
-20%{opacity:1;transform:translate3d(-12%,-17%,0) scale(.65);clip-path:inset(0)}
-36%{opacity:1;transform:translate3d(-25%,-29%,0) scale(1.04);clip-path:inset(0)}
-48%{opacity:1;transform:translate3d(-25%,-24%,0) scale(1.13);clip-path:inset(0)}
-60%{opacity:1;transform:translate3d(-24%,-28%,0) scale(1.02);clip-path:inset(0)}
-77%{opacity:1;transform:translate3d(-25%,-26%,0) scale(1.07);clip-path:inset(0)}
-88%{opacity:1;transform:translate3d(-10%,-8%,0) scale(.65);clip-path:inset(0)}
-100%{opacity:0;transform:translate3d(0,19%,0) scale(.08);clip-path:inset(85% 0 0 0)}
-}
-@media(prefers-reduced-motion:reduce){.dt-tiger-character{animation:none!important;transform:translate(-25%,-20%) scale(.9);clip-path:none;opacity:1}}
 
 .dt-choice-sub{font-size:clamp(20px,5.5vw,32px);font-weight:900;line-height:1.1;color:#fff; text-shadow:0 2px 3px #000,1px 0 #fff}
 .dt-photo .dt-choice-sub{font-size:clamp(17px,5.5cqw,30px);font-weight:900;line-height:1;top:71%;height:13%;margin:0;background:var(--dt-mask-mid);color:#fff;text-shadow:0 2px 3px #000}
@@ -448,10 +380,6 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-combatant .dt-top-beast img{width:100%;max-height:100%;object-fit:contain}
 .dt-photo .dt-combatant .dt-top-dragon{left:-21%}
 .dt-photo .dt-combatant .dt-top-tiger{right:-21%}
-.dt-photo .dt-combatant .dt-top-dragon img{animation:dtTopDragonMove 5.5s ease-in-out infinite}
-.dt-photo .dt-combatant .dt-top-tiger img{animation:dtTopTigerMove 6s ease-in-out infinite}
-@keyframes dtTopDragonMove{0%,100%{transform:translate(0,0) rotate(-1deg)}50%{transform:translate(3px,-3px) rotate(1.5deg)}}
-@keyframes dtTopTigerMove{0%,100%{transform:translate(0,0) rotate(1deg)}50%{transform:translate(-3px,-3px) rotate(-1.5deg)}}
 .dt-photo .dt-card{width:min(15cqw,81px);max-height:95%;aspect-ratio:104/131}
 .dt-vs .dt-svg{width:100%;max-height:100%;object-fit:contain}
 .dt-photo .dt-vs{display:none!important;visibility:hidden!important}
@@ -532,8 +460,6 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @media (prefers-reduced-motion: reduce) and (max-width: 600px) {
   .dt-photo .dt-demo-flight-layer { display: block; }
   .dt-photo .dt-demo-flight { animation-duration: 1.68s; }
-  .dt-photo .dt-dragon-character { animation: dtDragonCinematic 2.2s ease-out both !important; }
-  .dt-photo .dt-tiger-foreground .dt-tiger-character { animation: dtTigerVisibleVictory 2.2s ease-out both !important; }
 }
 
 /* Winner entrance: move the top artwork first, then mount the existing panel victory animation. */
@@ -551,26 +477,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 /* Tiger-only foreground fix. Keep the existing board dimensions and Dragon animation. */
 .dt-tiger-foreground{position:absolute;inset:0;z-index:40;pointer-events:none;isolation:isolate;overflow:visible}
 .dt-tiger-foreground .dt-tiger-emerge{position:absolute;left:66%;top:62%;width:72%;aspect-ratio:1;transform:translate(-50%,-50%);perspective:none;overflow:visible;z-index:1}
-.dt-tiger-foreground .dt-tiger-character{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;clip-path:none!important;-webkit-clip-path:none!important;visibility:visible;opacity:1;z-index:3;transform-origin:center;will-change:transform;filter:drop-shadow(0 0 9px #ffad35);animation:dtTigerVisibleVictory 4.5s ease-in-out both}
-.dt-tiger-foreground .dt-tiger-portal{z-index:0}
-.dt-tiger-foreground .dt-tiger-vortex,.dt-tiger-foreground .dt-tiger-wave{z-index:1}
-.dt-tiger-foreground .dt-tiger-sparks{z-index:4}
-@keyframes dtTigerVisibleVictory{0%{opacity:.85;transform:translate(0,10%) scale(.42)}18%{opacity:1;transform:translate(-14%,-9%) scale(.94)}36%{opacity:1;transform:translate(-15%,-15%) scale(1.06)}52%{opacity:1;transform:translate(-14%,-9%) scale(1)}72%{opacity:1;transform:translate(-15%,-13%) scale(1.06)}89%{opacity:1;transform:translate(-12%,-6%) scale(.94)}100%{opacity:1;transform:translate(-8%,0) scale(.78)}}
-@media(prefers-reduced-motion:reduce){.dt-tiger-foreground .dt-tiger-character{animation:none!important;opacity:1;transform:translate(-12%,-8%) scale(.9)}}
 /* Keep mobile demo rewards readable and animate the top beasts gently without expensive filters. */
 @keyframes dtMobileProfitPop {
   0% { opacity:0; transform:translate3d(0,6px,0) scale(.9); }
   12% { opacity:1; transform:translate3d(0,-2px,0) scale(1); }
   72% { opacity:1; transform:translate3d(0,-10px,0) scale(1); }
   100% { opacity:0; transform:translate3d(0,-22px,0) scale(1); }
-}
-@keyframes dtMobileTopDragon {
-  0%,100% { transform:translate3d(0,0,0) rotate(-1deg); }
-  50% { transform:translate3d(1px,-6px,0) rotate(1.5deg); }
-}
-@keyframes dtMobileTopTiger {
-  0%,100% { transform:translate3d(0,0,0) rotate(1deg); }
-  50% { transform:translate3d(-1px,-6px,0) rotate(-1.5deg); }
 }
 @media (prefers-reduced-motion:reduce) {
   .dt-profit-bump { animation:none!important; opacity:1; transform:translateY(-4px); }
@@ -580,14 +492,6 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   .dt-profit-bump { animation:dtMobileProfitPop 4.2s linear both; will-change:transform,opacity; }
   .dt-photo .dt-combatant .dt-top-beast,
   .dt-photo .dt-combatant .dt-top-beast img { filter:none; }
-  .dt-photo .dt-combatant .dt-top-beast img { will-change:transform; backface-visibility:hidden; }
-  .dt-photo .dt-combatant .dt-top-dragon img { animation:dtMobileTopDragon 8s ease-in-out infinite; }
-  .dt-photo .dt-combatant .dt-top-tiger img { animation:dtMobileTopTiger 8.5s ease-in-out infinite; }
-  .dt-photo .dt-tiger-vortex, .dt-photo .dt-dragon-vortex,
-  .dt-photo .dt-tiger-wave, .dt-photo .dt-dragon-wave,
-  .dt-photo .dt-tiger-portal, .dt-photo .dt-dragon-portal,
-  .dt-photo .dt-energy { display: none; }
-  .dt-photo .dt-dragon-character, .dt-photo .dt-tiger-foreground .dt-tiger-character { filter: none; }
   .dt-photo .dt-panel[data-winner="true"] {
     animation: none;
     box-shadow: inset 0 0 0 2px var(--dt-aura);
@@ -614,9 +518,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
     100% { left: var(--dt-ex); top: var(--dt-ey); opacity: 1; transform: translate(-50%, -50%) rotate(var(--dt-chip-rot)) scale(.95); }
   }
   .dt-photo .dt-demo-pile-chip { width: 20%; max-width: 39px; filter: none; }
-  .dt-photo .dt-tiger-sparks, .dt-photo .dt-dragon-sparks { display: none; }
   .dt-photo .dt-tiger-foreground .dt-tiger-emerge { width: 86%; }
-  .dt-photo .dt-tiger-foreground .dt-tiger-character { filter: drop-shadow(0 0 5px #ffbb4a); }
   .dt-photo .dt-rules[open] { top: auto; bottom: 15%; max-height: 42%; overflow-y: auto; }
   .dt-photo .dt-bottom { grid-template-rows: minmax(0, 1fr); }
   .dt-photo .dt-bottom .dt-svg-btn { height: 100%; min-height: 0; }
@@ -662,7 +564,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <div className="dt-strip" aria-live="polite">{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Showdown…':winner+' wins!'}</div>
  <div className="dt-history" aria-label="Last 20 rounds">{history.length?history.slice(0,12).map((side,i)=><span className="dt-result-chip" key={i} data-side={side} title={side}><Art name={badges[side]}/></span>):<span className="dt-history-label">No rounds yet</span>}<button className="dt-svg-btn" onClick={()=>toggleInfo('history')} aria-label="View round history"><Art name="history"/></button></div>
  <div className="dt-choices">{(['Tie','Dragon','Tiger'] as const).map(side=><button key={side} type="button" className={'dt-choice dt-panel dt-panel-'+side.toLowerCase()} data-phase={phase} data-winner={phase==='result'&&winner===side} data-loser={phase==='result'&&winner!==side} disabled={phase!=='choose'} aria-pressed={choice===side} onClick={()=>choose(side)}>
- <span className="dt-choice-count" aria-label={'Demo chip points '+(demo.round===round?demo.totals[side]:0)}><span><span className="dt-demo-count-label">DEMO</span>{(demo.round===round?demo.totals[side]:0).toLocaleString('en-IN')}</span></span><span className="dt-choice-middle">{side!=='Tie'&&actor(side,true)}<span className="dt-choice-name">{side}</span><span className="dt-choice-sub" aria-label={'Reference ratio '+(side==='Tie'?'1:9':'1:2')}>{side==='Tie'?'1:9':'1:2'}</span></span><span className="dt-choice-foot" aria-hidden="true">{choice===side?1:0}</span>{choice===side&&<Art name={'chip-'+marker} className="dt-marker"/>}<span className="dt-demo-pile" aria-hidden="true">{demo.round===round&&demo.landed[side].map(chip=><span className="dt-demo-pile-chip" key={chip.id} style={{left:chip.x+'%',top:chip.y+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</span></button>)}
+ <span className="dt-choice-count" aria-label={'Demo chip points '+(demo.round===round?demo.totals[side]:0)}><span><span className="dt-demo-count-label">DEMO</span>{(demo.round===round?demo.totals[side]:0).toLocaleString('en-IN')}</span></span><span className="dt-choice-middle"><span className="dt-choice-name">{side}</span><span className="dt-choice-sub" aria-label={'Reference ratio '+(side==='Tie'?'1:9':'1:2')}>{side==='Tie'?'1:9':'1:2'}</span></span><span className="dt-choice-foot" aria-hidden="true">{choice===side?1:0}</span>{choice===side&&<Art name={'chip-'+marker} className="dt-marker"/>}<span className="dt-demo-pile" aria-hidden="true">{demo.round===round&&demo.landed[side].map(chip=><span className="dt-demo-pile-chip" key={chip.id} style={{left:chip.x+'%',top:chip.y+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</span></button>)}
  {dragonVictory&&<div className="dt-dragon-emerge" aria-hidden="true"><img className="dt-win-clip" src="/assets/dragon-tiger/Dragon-Win.webp" alt=""/></div>}</div>
  {tigerVictory&&<div className="dt-tiger-foreground" aria-hidden="true"><div className="dt-tiger-emerge" style={tigerAnchor}><img className="dt-win-clip" src="/assets/dragon-tiger/Tiger-Win.webp" alt=""/></div></div>}
  <div className="dt-profiles" aria-label="Demo players">{players.slice(0,TABLE_AVATAR_COUNT).map(player=><span className={'dt-profile'+(arrivingPlayers.includes(player.id)?' dt-profile-enter':'')} key={player.id}><Art name={'avatar-'+player.avatar}/><small>Player {player.id}</small>{profitBumps[player.id]&&<b className="dt-profit-bump">+₹{profitBumps[player.id].toLocaleString('en-IN')}</b>}</span>)}</div>
