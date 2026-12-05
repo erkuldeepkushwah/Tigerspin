@@ -26,6 +26,22 @@ const pngAliases:Record<string,string>={"avatar-1":"profile-adheera","avatar-2":
 const Art=({name,className=''}:{name:string;className?:string})=><img className={'dt-svg '+className} src={'/assets/PNG/'+(pngAliases[name]??name)+'.webp'} alt="" draggable={false} decoding="async"/>;
 const badges:Record<Side,string>={Dragon:'dragon-badge',Tiger:'tiger-badge',Tie:'tie-badge'};
 type Card={rank:number;suit:string};
+function Trend({history,onClose}:{history:Side[];onClose:()=>void}){
+ const rounds=[...history].reverse();
+ const counts={Dragon:0,Tiger:0,Tie:0}; rounds.forEach(side=>counts[side]++);
+ const pct=(side:Side)=>rounds.length?Math.round(counts[side]*100/rounds.length):0;
+ const columns:Side[][]=[]; rounds.forEach(side=>{const last=columns[columns.length-1];if(last&&last[0]===side&&last.length<6)last.push(side);else columns.push([side]);});
+ const recentColumns=columns.slice(-14);
+ const token=(side:Side|undefined,key:number|string,isNew=false)=><span key={key} className="dt-trend-token" data-side={side} title={side??'Empty'}>{side?<>{side==='Tie'?'=':side[0]}{isNew&&<em>NEW</em>}</>:null}</span>;
+ return <section className="dt-trend" role="dialog" aria-label="Trend"><header>Trend<button onClick={onClose} aria-label="Close trend">×</button></header><div className="dt-trend-body">
+ <div className="dt-trend-percent"><Art name={badges.Dragon}/><b>{pct('Dragon')}%</b><span>Last 50 rounds</span><b>{pct('Tiger')}%</b><Art name={badges.Tiger}/></div>
+ <div className="dt-trend-recent">{rounds.slice(-12).map((side,i,a)=>token(side,i,i===a.length-1))}</div>
+ <h3>Road</h3><div className="dt-trend-road">{Array.from({length:50},(_,i)=>token(rounds[i],i,i===rounds.length-1))}</div>
+ <div className="dt-trend-streak">{Array.from({length:14},(_,col)=><div key={col}>{Array.from({length:6},(_,row)=>token(recentColumns[col]?.[row],row))}</div>)}</div>
+ <div className="dt-trend-count"><span>D {counts.Dragon}</span><span>T {counts.Tiger}</span><span>TIE {counts.Tie}</span><span>Count {rounds.length}</span></div>
+ <small>Completed practice rounds only · past results do not predict future rounds.</small></div></section>;
+}
+
 function deal():[Card,Card] {
  const deck=Array.from({length:52},(_,i)=>({rank:i%13+1,suit:['♠','♥','♦','♣'][Math.floor(i/13)]}));
  const pick=(n:number)=>{const a=new Uint32Array(1);const limit=2**32-(2**32%n);do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n;};
@@ -68,7 +84,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    });
  };
  useEffect(()=>{
-   if(!info||info==='avatars'||!window.matchMedia('(max-width: 600px)').matches)return;
+   if(!info||info==='avatars'||info==='history'||!window.matchMedia('(max-width: 600px)').matches)return;
    const timer=window.setTimeout(()=>setInfo(null),2200);
    return ()=>window.clearTimeout(timer);
  },[info]);
@@ -166,7 +182,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  if(phase==='choose'&&seconds>1){setSeconds(seconds-1);return;}
  if(phase==='choose'){setCards(deal());setPhase('deal');return;}
  if(phase==='deal'){setPhase('reveal');return;}
- if(phase==='reveal'){if(winner){setHistory(h=>[winner,...h].slice(0,20));if(choice===winner)setScore(s=>s+1);}setPhase('result');return;}
+ if(phase==='reveal'){if(winner){setHistory(h=>[winner,...h].slice(0,50));if(choice===winner)setScore(s=>s+1);}setPhase('result');return;}
  setRound(r=>r+1);setCards(null);setChoice(null);setSeconds(15);setPhase('choose');
  },phase==='choose'?1000:phase==='deal'?3000:phase==='reveal'?2000:resultMs);
  return ()=>window.clearTimeout(id);
@@ -480,6 +496,28 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   }
   .dt-photo .dt-toolbar .dt-svg-btn { min-height: 0; max-width: 100%; }
 }
+
+.dt-trend{position:absolute;z-index:60;left:4%;right:4%;top:18%;max-height:69%;overflow:auto;background:#191e2b;border:3px solid #343b4c;border-radius:9px;color:#fff;box-shadow:0 8px 30px #0009}
+.dt-trend header{position:sticky;top:0;z-index:2;background:#12131c;text-align:center;font-size:clamp(20px,6vw,32px);font-weight:900;padding:9px}
+.dt-trend header button{position:absolute;right:10px;top:5px;border:1px solid white;border-radius:50%;background:none;color:white;font-size:25px;width:34px;height:34px;line-height:25px}
+.dt-trend-body{padding:8px;display:grid;gap:9px}
+.dt-trend-percent{display:flex;align-items:center;justify-content:space-around;gap:3px;background:linear-gradient(90deg,#4148b9 50%,#b77b42 50%);padding:8px 3px;border-radius:6px;font-size:clamp(11px,3.4vw,20px);font-weight:800}
+.dt-trend-percent img{width:11%;height:auto}
+.dt-trend-recent,.dt-trend-road,.dt-trend-streak{display:grid;gap:4px;background:#292f40;padding:6px;border-radius:5px}
+.dt-trend-recent{grid-template-columns:repeat(12,minmax(0,1fr));min-height:30px}
+.dt-trend-road{grid-template-columns:repeat(10,minmax(0,1fr))}
+.dt-trend-streak{grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
+.dt-trend-streak>div{display:grid;gap:3px}
+.dt-trend-token{position:relative;display:grid;place-items:center;aspect-ratio:1;background:#171d29;border-radius:30%;font-size:clamp(9px,3vw,18px);font-weight:900;color:white;min-width:0}
+.dt-trend-token[data-side=Dragon]{background:linear-gradient(#8295f5,#4146bd);border:2px solid #9da9f1}
+.dt-trend-token[data-side=Tiger]{background:linear-gradient(#e8b578,#a76a31);border:2px solid #edc695}
+.dt-trend-token[data-side=Tie]{background:#398d24;border:2px solid #a6e68b}
+.dt-trend-token em{position:absolute;bottom:-3px;right:-2px;background:#e53a18;color:#ffed85;font-size:7px;font-style:normal;z-index:1}
+.dt-trend h3{margin:0;text-align:center;color:#ffe17a}
+.dt-trend-count{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:clamp(10px,3vw,16px);font-weight:800;text-align:center}
+.dt-trend-count span{background:#292f40;padding:6px 2px;border-radius:4px;color:#9aaaff}
+.dt-trend-count span:nth-child(2){color:#e6b278}.dt-trend-count span:nth-child(3){color:#91dc59}.dt-trend-count span:nth-child(4){color:#d9a08b}
+.dt-trend-body>small{font-size:10px;color:#b9c1d1;text-align:center}
 `}</style><div ref={boardRef} className={'dt-board'+(photoReady?' dt-photo':'')}>
  <img className="dt-reference-image" src="/assets/dragon-tiger-background-mobile.svg" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  {!photoReady && <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
@@ -510,7 +548,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <span className="dt-vs" style={{gridColumn:2,gridRow:1}}><Art name="vs"/></span></div>
  
  <div className="dt-strip" aria-live="polite">{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Showdown…':winner+' wins!'}</div>
- <div className="dt-history" aria-label="Last 20 rounds">{history.length?history.slice(0,12).map((side,i)=><span className="dt-result-chip" key={i} data-side={side} title={side}><Art name={badges[side]}/></span>):<span className="dt-history-label">No rounds yet</span>}<button className="dt-svg-btn" onClick={()=>toggleInfo('history')} aria-label="View round history"><Art name="history"/></button></div>
+ <div className="dt-history" aria-label="Recent rounds">{history.length?history.slice(0,12).map((side,i)=><span className="dt-result-chip" key={i} data-side={side} title={side}><Art name={badges[side]}/></span>):<span className="dt-history-label">No rounds yet</span>}<button className="dt-svg-btn" onClick={()=>toggleInfo('history')} aria-label="View round history"><Art name="history"/></button></div>
  <div className="dt-choices">{(['Tie','Dragon','Tiger'] as const).map(side=><button key={side} type="button" className={'dt-choice dt-panel dt-panel-'+side.toLowerCase()} data-phase={phase} data-winner={phase==='result'&&winner===side} data-loser={phase==='result'&&winner!==side} disabled={phase!=='choose'} aria-pressed={choice===side} onClick={()=>choose(side)}>
  <span className="dt-choice-count" aria-label={'Demo chip points '+(demo.round===round?demo.totals[side]:0)}><span><span className="dt-demo-count-label">DEMO</span>{(demo.round===round?demo.totals[side]:0).toLocaleString('en-IN')}</span></span><span className="dt-choice-middle"><span className="dt-choice-name">{side}</span><span className="dt-choice-sub" aria-label={'Reference ratio '+(side==='Tie'?'1:9':'1:2')}>{side==='Tie'?'1:9':'1:2'}</span></span><span className="dt-choice-foot" aria-hidden="true">{choice===side?1:0}</span>{choice===side&&<Art name={'chip-'+marker} className="dt-marker"/>}<span className="dt-demo-pile" aria-hidden="true">{demo.round===round&&demo.landed[side].map(chip=><span className="dt-demo-pile-chip" key={chip.id} style={{left:chip.x+'%',top:chip.y+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</span></button>)}
  </div>
@@ -520,7 +558,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <div className="dt-landscape-space"/>
  <footer className="dt-bottom"><button className="dt-svg-btn" onClick={()=>toggleInfo('help')} aria-label="Jackpot artwork information"><Art name="jackpot"/></button><button className="dt-svg-btn" onClick={()=>toggleInfo('help')} aria-label="Practice help"><Art name="chat"/></button><span className="dt-score">Score: {score}</span><button className="dt-svg-btn" onClick={()=>{throwDemoChips();setPlayerTab('online');setInfo('avatars');}} aria-label="Show demo players"><Art name="players"/></button><button className="dt-svg-btn" onClick={onToggleMusic} aria-label={musicEnabled?'Turn music off':'Turn music on'}><Art name="settings"/></button></footer>
  <div className="dt-toolbar" aria-label="Decorative prediction markers">{[1,5,10,20].map(value=><button className="dt-svg-btn" key={value} type="button" aria-label={'Choose marker '+value+' (visual only)'} aria-pressed={marker===value} onClick={()=>setMarker(value)}><Art name={'chip-'+value}/></button>)}<button className="dt-svg-btn" type="button" disabled={phase!=='choose'||!previous} aria-label="Repeat previous free prediction" onClick={()=>previous&&choose(previous)}><Art name="rebet"/></button></div>
- {info==='avatars'?<section className="dt-player-modal" aria-label="Demo players"><button className="dt-player-close" aria-label="Close players" onClick={()=>setInfo(null)}>×</button><div className="dt-player-modal-tabs"><button aria-pressed={playerTab==='online'} onClick={()=>setPlayerTab('online')}>👥 Online</button><button aria-pressed={playerTab==='winner'} onClick={()=>setPlayerTab('winner')}>🏆 Winner</button></div><div className="dt-player-list">{(playerTab==='winner'?[...players].filter(player=>(profits[player.id]||0)>0).sort((a,b)=>(profits[b.id]||0)-(profits[a.id]||0)):players.slice(TABLE_AVATAR_COUNT)).map(player=><div className="dt-player-row" data-player-id={player.id} data-side={demoPlayerSide(player.id-1,round)} key={player.id}><Art name={'avatar-'+player.avatar}/><span className="dt-player-name">Player {player.id}</span><b className="dt-player-amount">{playerTab==='winner'?'₹ '+(profits[player.id]||0).toLocaleString('en-IN')+' DEMO':'Playing'}</b></div>)}{playerTab==='winner'&&!players.some(player=>(profits[player.id]||0)>0)&&<p>Winner amounts appear after a round. Demo only.</p>}</div></section>:info&&<div className="dt-info" role="status"><button aria-label="Close information" onClick={()=>setInfo(null)}>×</button>{info==='history'?(history.length?'Recent results: '+history.join(' · '):'No completed rounds yet.'):'Free practice only. Chips and displayed amounts are demo values, not money.'}</div>}
+ {info==='avatars'?<section className="dt-player-modal" aria-label="Demo players"><button className="dt-player-close" aria-label="Close players" onClick={()=>setInfo(null)}>×</button><div className="dt-player-modal-tabs"><button aria-pressed={playerTab==='online'} onClick={()=>setPlayerTab('online')}>👥 Online</button><button aria-pressed={playerTab==='winner'} onClick={()=>setPlayerTab('winner')}>🏆 Winner</button></div><div className="dt-player-list">{(playerTab==='winner'?[...players].filter(player=>(profits[player.id]||0)>0).sort((a,b)=>(profits[b.id]||0)-(profits[a.id]||0)):players.slice(TABLE_AVATAR_COUNT)).map(player=><div className="dt-player-row" data-player-id={player.id} data-side={demoPlayerSide(player.id-1,round)} key={player.id}><Art name={'avatar-'+player.avatar}/><span className="dt-player-name">Player {player.id}</span><b className="dt-player-amount">{playerTab==='winner'?'₹ '+(profits[player.id]||0).toLocaleString('en-IN')+' DEMO':'Playing'}</b></div>)}{playerTab==='winner'&&!players.some(player=>(profits[player.id]||0)>0)&&<p>Winner amounts appear after a round. Demo only.</p>}</div></section>:info==='history'?<Trend history={history} onClose={()=>setInfo(null)}/>:info&&<div className="dt-info" role="status"><button aria-label="Close information" onClick={()=>setInfo(null)}>×</button>Free practice only. Chips and displayed amounts are demo values, not money.</div>}
  <details className="dt-rules"><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Predictions are free and award one score point when correct.</p></details>
  </div></main>;
 }
