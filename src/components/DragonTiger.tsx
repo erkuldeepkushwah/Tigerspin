@@ -575,7 +575,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   .dt-photo .dt-toolbar .dt-svg-btn { min-height: 0; max-width: 100%; }
 }
 `}</style><div ref={boardRef} className={'dt-board'+(photoReady?' dt-photo':'')}>
- <img className="dt-reference-image" src="/assets/dragon-tiger-background.webp" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
+ <img className="dt-reference-image" src="/assets/dragon-tiger-background-mobile.svg" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  {!photoReady && <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
  <defs>
  <radialGradient id="dt-moon"><stop stopColor="#fff"/><stop offset=".7" stopColor="#dceeff"/><stop offset="1" stopColor="#8dc8ff"/></radialGradient>
