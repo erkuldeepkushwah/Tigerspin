@@ -540,8 +540,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-top-beast[data-intro-hidden=true]{opacity:0!important}
 .dt-top-victory-intro{position:absolute;z-index:41;pointer-events:none;aspect-ratio:2;transform-origin:center;animation:dtTopWinnerEntrance 2.2s ease-in-out both;will-change:transform,opacity}
 .dt-top-victory-intro img{display:block;width:100%;height:100%;object-fit:contain}
-.dt-win-clip{width:100%;height:100%;object-fit:contain;mask-image:radial-gradient(ellipse,#000 50%,transparent 73%)}
-.dt-top-beast img,.dt-top-victory-intro img{mask-image:radial-gradient(ellipse,#000 48%,transparent 74%)}
+.dt-win-clip{width:100%;height:100%;object-fit:contain}
 @keyframes dtTopWinnerEntrance {
   0%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1)}
   20%{opacity:1;transform:translate3d(calc(-50% + var(--dt-intro-dx)*.15),calc(-50% + var(--dt-intro-dy)*.75),0) scale(1.06)}
