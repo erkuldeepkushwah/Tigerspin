@@ -34,7 +34,9 @@ function WinSprite({side}:{side:'Dragon'|'Tiger'}){
  const frameCount=columns*rows;
  const [frame,setFrame]=useState(0);
  useEffect(()=>{
-   const timer=window.setInterval(()=>setFrame(current=>(current+1)%frameCount),80);
+   const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+   const frameMs=mobile?130:100;
+   const timer=window.setInterval(()=>setFrame(current=>(current+1)%frameCount),frameMs);
    return ()=>window.clearInterval(timer);
  },[frameCount]);
  const column=frame%columns;
@@ -182,13 +184,14 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  },[phase,winner,round,players]);
 
  useEffect(()=>{
+ const resultMs=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches?8000:5000;
  const id=window.setTimeout(()=>{
  if(phase==='choose'&&seconds>1){setSeconds(seconds-1);return;}
  if(phase==='choose'){setCards(deal());setPhase('deal');return;}
  if(phase==='deal'){setPhase('reveal');return;}
  if(phase==='reveal'){if(winner){setHistory(h=>[winner,...h].slice(0,20));if(choice===winner)setScore(s=>s+1);}setPhase('result');return;}
  setRound(r=>r+1);setCards(null);setChoice(null);setSeconds(15);setPhase('choose');
- },phase==='choose'?1000:phase==='deal'?3000:phase==='reveal'?2000:5000);
+ },phase==='choose'?1000:phase==='deal'?3000:phase==='reveal'?2000:resultMs);
  return ()=>window.clearTimeout(id);
  },[phase,seconds,winner,choice]);
 
