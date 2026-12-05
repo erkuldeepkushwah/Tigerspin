@@ -465,7 +465,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-toolbar .dt-svg-btn{height:100%;width:auto;aspect-ratio:1}
 .dt-photo .dt-toolbar .dt-svg{height:100%;width:100%}
 .dt-photo .dt-rules{top:80.4%;bottom:auto;left:19%;right:19%;z-index:12;text-align:center;background:#100c25cf}
-.dt-photo .dt-demo-flight-layer.dt-demo-flight-front{z-index:40}\n.dt-photo .dt-demo-flight-layer.dt-demo-flight-front .dt-demo-flight{width:12%;max-width:48px;filter:drop-shadow(0 0 8px #ffd746)}
+.dt-photo .dt-demo-flight-layer.dt-demo-flight-front{z-index:40}
+.dt-photo .dt-demo-flight-layer.dt-demo-flight-front .dt-demo-flight{width:12%;max-width:48px;filter:drop-shadow(0 0 8px #ffd746)}
 .dt-player-modal{position:absolute;z-index:30;left:5%;right:5%;top:19%;max-height:66%;overflow:hidden;border:2px solid #d48a45;border-radius:12px;background:#24101eef;box-shadow:0 0 0 999px #0009,0 8px 28px #000c;color:#ffe3ab;padding:10px}
 .dt-player-modal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 8% 10px}
 .dt-player-modal-tabs button{border:0;border-radius:9px;padding:10px 5px;background:linear-gradient(#f2c31a,#cb6810);color:#fff5d6;font-weight:900;font-size:clamp(13px,4cqw,19px)}
