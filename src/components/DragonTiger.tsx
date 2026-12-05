@@ -434,7 +434,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-topbar{top:3.2%;z-index:10}
 .dt-photo .dt-arena{top:16.3%;left:25%;right:25%;height:10.3%;grid-template-columns:1fr .7fr 1fr;gap:0}
 .dt-photo .dt-combatant{position:static}
-.dt-photo .dt-combatant .dt-top-beast{top:18%;width:50cqw;max-width:none}
+.dt-photo .dt-combatant .dt-top-beast{top:18%;width:25cqw;max-width:none}
 .dt-photo .dt-combatant .dt-top-dragon{left:-25cqw}
 .dt-photo .dt-combatant .dt-top-tiger{right:-25cqw}
 .dt-photo .dt-card{width:clamp(29px,15cqw,81px);aspect-ratio:104/131}
