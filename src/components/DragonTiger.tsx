@@ -59,9 +59,9 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  observer.observe(board);
  board.querySelectorAll('.dt-profile .dt-svg,.dt-choice').forEach(el=>observer.observe(el));
  const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
- const tickMs=mobile?360:180;
- const landingTicks=Math.round((mobile?960:720)/tickMs);
- const pileLimit=mobile?8:12;
+ const tickMs=mobile?260:180;
+ const landingTicks=Math.round((mobile?900:720)/tickMs);
+ const pileLimit=mobile?10:12;
  const id=window.setInterval(()=>{
  if(document.hidden)return;
  const {bounds,sources,targets}=geometry;
@@ -80,7 +80,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  }else flying.push({...chip,age:chip.age+1});
  }
  if(phase==='choose'&&sources.length===6){
- for(let j=0;j<2;j++){
+ for(let j=0;j<(mobile?3:2);j++){
  const n=((tick-1)*2+j)%6;
  const side=demoSides[(n+Math.floor((tick-1)/3))%3];
  const source=sources[n],target=targets[side];
