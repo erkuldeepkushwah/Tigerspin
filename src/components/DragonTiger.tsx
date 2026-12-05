@@ -39,6 +39,11 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const [info,setInfo]=useState<'history'|'avatars'|'help'|null>(null);
  const choose=(side:Side)=>{setChoice(side);setPrevious(side);};
  const toggleInfo=(value:'history'|'avatars'|'help')=>setInfo(old=>old===value?null:value);
+ useEffect(()=>{
+   if(!info||!window.matchMedia('(max-width: 600px)').matches)return;
+   const timer=window.setTimeout(()=>setInfo(null),2200);
+   return ()=>window.clearTimeout(timer);
+ },[info]);
  const [round,setRound]=useState(1);
  const [players,setPlayers]=useState(()=>[1,2,3,4,5,6].map((avatar,index)=>({id:index+1,avatar})));
  const [arrivingPlayers,setArrivingPlayers]=useState<number[]>([]);
