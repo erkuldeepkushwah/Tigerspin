@@ -142,8 +142,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  observer.observe(board);
  board.querySelectorAll('.dt-profile .dt-svg,.dt-choice').forEach(el=>observer.observe(el));
  const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
- const tickMs=mobile?420:180;
- const landingTicks=Math.round((mobile?1680:720)/tickMs);
+ const tickMs=mobile?500:180;
+ const landingTicks=Math.round((mobile?3000:1080)/tickMs);
  const pileLimit=mobile?10:12;
  const id=window.setInterval(()=>{
  if(document.hidden)return;
@@ -247,24 +247,16 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-combatant .dt-top-tiger{right:-22%}
 
 /* Subtle idle motion on both character images; preserve the positioned wrappers. */
-.dt-combatant .dt-top-beast img{transform-origin:50% 78%;animation:dtBeastIdle 5s ease-in-out infinite;will-change:transform}
-.dt-combatant .dt-top-dragon img{animation-name:dtDragonIdle}
-.dt-combatant .dt-top-tiger img{animation-name:dtTigerIdle;animation-delay:-1s}
+.dt-combatant .dt-top-beast img{transform-origin:50% 78%;animation:dtBeastIdle 3s ease-in-out infinite}
+.dt-combatant .dt-top-dragon img{animation-delay:-.6s}
+.dt-combatant .dt-top-tiger img{animation-duration:3s;animation-delay:-1.5s}
+@media (pointer: coarse), (max-width: 600px){
+ .dt-combatant .dt-top-beast img{animation-duration:8s}
+ .dt-combatant .dt-top-tiger img{animation-delay:-4s}
+}
 @keyframes dtBeastIdle{
-  0%,100%{transform:translate3d(0,0,0) scale(1)}
-  50%{transform:translate3d(0,-4px,0) scale(1.035)}
-}
-@keyframes dtDragonIdle{
-  0%,100%{transform:translate3d(0,0,0) rotate(0) scale(1)}
-  25%{transform:translate3d(2px,-5px,0) rotate(2deg) scale(1.035)}
-  50%{transform:translate3d(0,-8px,0) rotate(-1deg) scale(1.06)}
-  75%{transform:translate3d(-2px,-3px,0) rotate(-2deg) scale(1.025)}
-}
-@keyframes dtTigerIdle{
-  0%,100%{transform:translate3d(0,0,0) rotate(0) scale(1)}
-  25%{transform:translate3d(-2px,-2px,0) rotate(-1.5deg) scale(1.025)}
-  50%{transform:translate3d(0,-6px,0) rotate(1deg) scale(1.055)}
-  75%{transform:translate3d(2px,-2px,0) rotate(1.5deg) scale(1.025)}
+  0%,100%{transform:translate3d(0,0,0) rotate(-.7deg) scale(1)}
+  50%{transform:translate3d(0,-4px,0) rotate(.7deg) scale(1.025)}
 }
 @media(prefers-reduced-motion:reduce){.dt-combatant .dt-top-beast img{animation:none!important;transform:none}}
 
@@ -457,7 +449,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 
 /* Animated WebP demo chips; their counters increment only when they arrive. */
 .dt-demo-flight-layer{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
-.dt-demo-flight{position:absolute;width:7%;max-width:42px;aspect-ratio:1;transform:translate(-50%,-50%);animation:dtDemoFly .72s cubic-bezier(.22,.66,.38,1) both;filter:drop-shadow(0 2px 3px #0009)}
+.dt-demo-flight{position:absolute;width:7%;max-width:42px;aspect-ratio:1;transform:translate(-50%,-50%);animation:dtDemoFly 1.08s cubic-bezier(.22,.66,.38,1) both;filter:drop-shadow(0 2px 3px #0009)}
 .dt-demo-flight .dt-svg,.dt-demo-pile-chip .dt-svg{width:100%;height:100%;object-fit:contain;clip-path:circle(47%)}
 .dt-demo-pile{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .dt-demo-pile-chip{position:absolute;width:17%;max-width:35px;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--dt-chip-rot));animation:dtDemoLand .18s ease-out both;filter:drop-shadow(0 1px 2px #000b)}
@@ -476,7 +468,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @media(prefers-reduced-motion:reduce){.dt-demo-flight-layer{display:none}.dt-demo-pile-chip{animation:none}}
 @media (prefers-reduced-motion: reduce) and (max-width: 600px) {
   .dt-photo .dt-demo-flight-layer { display: block; }
-  .dt-photo .dt-demo-flight { animation-duration: 1.68s; }
+  .dt-photo .dt-demo-flight { animation-duration: 3s; }
 }
 
 
@@ -495,7 +487,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   .dt-profit-bump { animation:none!important; opacity:1; transform:translateY(-4px); }
 }
 @media (pointer: coarse), (max-width: 600px) {
-  .dt-demo-flight { animation-duration:1.68s; }
+  .dt-demo-flight { animation-duration:3s; }
   .dt-profit-bump { animation:dtMobileProfitPop 4.2s linear both; will-change:transform,opacity; }
   .dt-photo .dt-combatant .dt-top-beast,
   .dt-photo .dt-combatant .dt-top-beast img { filter:none; }
@@ -516,7 +508,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
     top: var(--dt-sy);
     width: 10%;
     max-width: 42px;
-    animation: dtMobileFlight 1.68s cubic-bezier(.18,.62,.32,1) both;
+    animation: dtMobileFlight 3s cubic-bezier(.18,.62,.32,1) both;
     filter: none;
   }
   @keyframes dtMobileFlight {
