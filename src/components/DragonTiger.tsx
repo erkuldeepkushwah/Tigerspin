@@ -37,6 +37,9 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const [marker,setMarker]=useState(1);
  const [previous,setPrevious]=useState<Side|null>(null);
  const [info,setInfo]=useState<'history'|'avatars'|'help'|null>(null);
+ const [playerTab,setPlayerTab]=useState<'online'|'winner'>('online');
+ const [profits,setProfits]=useState<Record<number,number>>({});
+ const [profitBumps,setProfitBumps]=useState<Record<number,number>>({});
  const choose=(side:Side)=>{setChoice(side);setPrevious(side);};
  const toggleInfo=(value:'history'|'avatars'|'help')=>setInfo(old=>old===value?null:value);
  const throwDemoChips=()=>{
