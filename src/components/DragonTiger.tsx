@@ -268,11 +268,13 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-roof{position:absolute;inset:auto 0 0;width:100%;height:47%;z-index:-1;filter:drop-shadow(0 3px 3px #000)}
 .dt-combatant{position:relative;display:flex;align-items:end;justify-content:center;gap:0;min-width:0}
 .dt-combatant .dt-actor{width:clamp(60px,19vw,102px);height:auto;align-self:center;flex-shrink:0}
-.dt-combatant .dt-top-beast{position:absolute;top:54%;width:clamp(118px,34vw,184px);height:auto;z-index:0;pointer-events:none;filter:drop-shadow(0 4px 8px #000b)}
-.dt-combatant .dt-top-beast img{display:block;width:100%;height:auto;max-width:none;animation:dtBreathe 3.2s ease-in-out infinite}
-.dt-combatant .dt-top-dragon{left:-25%}
-.dt-combatant .dt-top-tiger{right:-25%}
-.dt-combatant .dt-card{z-index:2}
+.dt-arena{position:relative;z-index:3}
+.dt-combatant{overflow:visible}
+.dt-combatant .dt-top-beast{display:block!important;visibility:visible!important;position:absolute;top:54%;width:clamp(145px,38vw,210px);height:auto;z-index:4;opacity:1;pointer-events:none;filter:drop-shadow(0 4px 8px #000b)}
+.dt-combatant .dt-top-beast img{display:block!important;visibility:visible!important;opacity:1;width:100%;height:auto;max-width:none;animation:dtBreathe 3.2s ease-in-out infinite}
+.dt-combatant .dt-top-dragon{left:-22%}
+.dt-combatant .dt-top-tiger{right:-22%}
+.dt-combatant .dt-card{position:relative;z-index:5}
 .dt-combatant.dt-panel-tiger{flex-direction:row-reverse}
 .dt-combatant .dt-actor img{filter:drop-shadow(0 0 8px var(--dt-aura))}
 .dt-combatant[data-winner=true] .dt-actor img{animation:dtRoar 1.6s ease-in-out 3;filter:drop-shadow(0 0 14px var(--dt-aura))}
