@@ -434,9 +434,13 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-topbar{top:3.2%;z-index:10}
 .dt-photo .dt-arena{top:16.3%;left:25%;right:25%;height:10.3%;grid-template-columns:1fr .7fr 1fr;gap:0}
 .dt-photo .dt-combatant{position:static}
-.dt-photo .dt-combatant .dt-top-beast{top:18%;width:25cqw;max-width:none}
-.dt-photo .dt-combatant .dt-top-dragon{left:-25cqw}
-.dt-photo .dt-combatant .dt-top-tiger{right:-25cqw}
+.dt-photo .dt-combatant .dt-top-beast{top:18%;width:30cqw;max-width:none}
+.dt-photo .dt-combatant .dt-top-dragon{left:-30cqw}
+.dt-photo .dt-combatant .dt-top-tiger{right:-30cqw}
+.dt-photo .dt-combatant .dt-top-dragon img{animation:dtTopDragonMove 3s ease-in-out infinite}
+.dt-photo .dt-combatant .dt-top-tiger img{animation:dtTopTigerMove 3.2s ease-in-out infinite}
+@keyframes dtTopDragonMove{0%,100%{transform:translate(0,0) rotate(-1deg)}50%{transform:translate(3px,-3px) rotate(1.5deg)}}
+@keyframes dtTopTigerMove{0%,100%{transform:translate(0,0) rotate(1deg)}50%{transform:translate(-3px,-3px) rotate(-1.5deg)}}
 .dt-photo .dt-card{width:clamp(29px,15cqw,81px);aspect-ratio:104/131}
 .dt-vs .dt-svg{width:100%;max-height:100%;object-fit:contain}
 .dt-photo .dt-vs{width:100%;height:100%;display:grid;place-items:center};visibility:hidden
