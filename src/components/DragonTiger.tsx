@@ -60,7 +60,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  board.querySelectorAll('.dt-profile .dt-svg,.dt-choice').forEach(el=>observer.observe(el));
  const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
  const tickMs=mobile?360:180;
- const landingTicks=Math.round(720/tickMs);
+ const landingTicks=Math.round((mobile?960:720)/tickMs);
  const pileLimit=mobile?8:12;
  const id=window.setInterval(()=>{
  if(document.hidden)return;
@@ -397,6 +397,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @keyframes dtDemoFly{0%{left:var(--dt-sx);top:var(--dt-sy);opacity:1;transform:translate(-50%,-50%) rotate(-90deg) scale(.65)}48%{left:var(--dt-mx);top:var(--dt-my);opacity:1;transform:translate(-50%,-50%) rotate(120deg) scale(1.12)}100%{left:var(--dt-ex);top:var(--dt-ey);opacity:1;transform:translate(-50%,-50%) rotate(var(--dt-chip-rot)) scale(.85)}}
 @keyframes dtDemoLand{0%{opacity:.6;transform:translate(-50%,-50%) rotate(var(--dt-chip-rot)) scale(1.25)}100%{opacity:1;transform:translate(-50%,-50%) rotate(var(--dt-chip-rot)) scale(1)}}
 @media(prefers-reduced-motion:reduce){.dt-demo-flight-layer{display:none}.dt-demo-pile-chip{animation:none}}
+@media (prefers-reduced-motion: reduce) and (max-width: 600px) {
+  .dt-photo .dt-demo-flight-layer { display: block; }
+  .dt-photo .dt-demo-flight { animation-duration: .95s; }
+  .dt-photo .dt-dragon-character { animation: dtDragonCinematic 2.2s ease-out both !important; }
+  .dt-photo .dt-tiger-foreground .dt-tiger-character { animation: dtTigerVisibleVictory 2.2s ease-out both !important; }
+}
 
 /* Tiger-only foreground fix. Keep the existing board dimensions and Dragon animation. */
 .dt-tiger-foreground{position:absolute;inset:0;z-index:40;pointer-events:none;isolation:isolate;overflow:visible}
@@ -436,7 +442,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
     to { transform: translate(var(--dt-dx), var(--dt-dy)) translate(-50%, -50%) rotate(var(--dt-chip-rot)) scale(.85); }
   }
   .dt-photo .dt-demo-pile-chip { filter: none; }
-  .dt-photo .dt-tiger-sparks, .dt-photo .dt-dragon-sparks { display: none; }
+  .dt-photo .dt-tiger-sparks, .dt-photo .dt-dragon-sparks { display: none; }\n  .dt-photo .dt-tiger-foreground .dt-tiger-emerge { width: 86%; }\n  .dt-photo .dt-tiger-foreground .dt-tiger-character { filter: drop-shadow(0 0 5px #ffbb4a); }
   .dt-photo .dt-rules[open] { top: auto; bottom: 15%; max-height: 42%; overflow-y: auto; }
   .dt-photo .dt-bottom { grid-template-rows: minmax(0, 1fr); }
   .dt-photo .dt-bottom .dt-svg-btn { height: 100%; min-height: 0; }
@@ -494,7 +500,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <img className="dt-tiger-character" src={tigerSource} alt="" draggable={false} loading="eager" onError={()=>setTigerSource(src=>src==='/assets/tiger-emerge.webp'?'/assets/dragon-tiger/tiger-emerge.svg':sideIcon.Tiger)}/>
  </div></div>}
  <div className="dt-profiles" aria-label="Decorative avatar gallery, not live players">{[1,2,3,4,5,6].map(n=><span className="dt-profile" key={n}><Art name={'avatar-'+n}/><small>Avatar {n}</small></span>)}</div>
- <div className="dt-demo-flight-layer" aria-hidden="true">{demo.round===round&&demo.flying.map(chip=><span className="dt-demo-flight" key={chip.id} style={{'--dt-sx':chip.sx+'%','--dt-sy':chip.sy+'%','--dt-dx':(chip.ex-chip.sx)+'cqw','--dt-dy':(chip.ey-chip.sy)+'cqh','--dt-ex':chip.ex+'%','--dt-ey':chip.ey+'%','--dt-mx':((chip.sx+chip.ex)/2)+'%','--dt-my':(Math.min(chip.sy,chip.ey)-5)+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</div>
+ <div className="dt-demo-flight-layer" aria-hidden="true">{demo.round===round&&demo.flying.map(chip=><span className="dt-demo-flight" key={chip.id} style={{'--dt-sx':chip.sx+'%','--dt-sy':chip.sy+'%','--dt-dx':(chip.ex-chip.sx)+'cqw','--dt-dy':(chip.ey-chip.sy)+'cqh','--dt-fx':((chip.ex-chip.sx)*.5)+'cqw','--dt-fy':((chip.ey-chip.sy)*.5+5)+'cqh','--dt-ex':chip.ex+'%','--dt-ey':chip.ey+'%','--dt-mx':((chip.sx+chip.ex)/2)+'%','--dt-my':(Math.min(chip.sy,chip.ey)-5)+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</div>
  <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
  <div className="dt-landscape-space"/>
  <footer className="dt-bottom"><button className="dt-svg-btn" onClick={()=>toggleInfo('help')} aria-label="Jackpot artwork information"><Art name="jackpot"/></button><button className="dt-svg-btn" onClick={()=>toggleInfo('help')} aria-label="Practice help"><Art name="chat"/></button><span className="dt-score">Score: {score}</span><button className="dt-svg-btn" onClick={()=>toggleInfo('avatars')} aria-label="Avatar gallery"><Art name="players"/></button><button className="dt-svg-btn" onClick={onToggleMusic} aria-label={musicEnabled?'Turn music off':'Turn music on'}><Art name="settings"/></button></footer>
