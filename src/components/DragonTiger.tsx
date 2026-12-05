@@ -82,27 +82,6 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const [profitBumps,setProfitBumps]=useState<Record<number,number>>({});
  const choose=(side:Side)=>{setChoice(side);setPrevious(side);};
  const toggleInfo=(value:'history'|'avatars'|'help')=>setInfo(old=>old===value?null:value);
- const throwDemoChips=()=>{
-   const board=boardRef.current;
-   if(!board||phase!=='choose')return;
-   const bounds=board.getBoundingClientRect();
-   const sources=demoChipSources(board);
-   const targets=Object.fromEntries(demoSides.map(side=>[side,board.querySelector('.dt-choice.dt-panel-'+side.toLowerCase())?.getBoundingClientRect()])) as Record<Side,DOMRect|undefined>;
-   if(sources.length!==DEMO_PLAYER_COUNT||!bounds.width||!bounds.height||demoSides.some(side=>!targets[side]))return;
-   setInfo(null);
-   setDemo(old=>{
-     const flying=sources.map((source,index)=>{
-       const side=demoPlayerSide(index,round),target=targets[side]!;
-       const seed=Date.now()+index*17;
-       const x=side==='Tie'?(index%2===0?25:70):35+seed%30;
-       const y=side==='Tie'?50:38+seed%22;
-       const px=(v:number)=>(v-bounds.left)/bounds.width*100;
-       const py=(v:number)=>(v-bounds.top)/bounds.height*100;
-       return {id:'tap-'+seed+'-'+index,side,value:demoValues[seed%demoValues.length],age:0,sx:px(source.left+source.width/2),sy:py(source.top+source.height/2),ex:px(target.left+target.width*x/100),ey:py(target.top+target.height*y/100),x,y,rotation:seed%70-35} as DemoChip;
-     });
-     return {...old,flying:[...old.flying,...flying]};
-   });
- };
  useEffect(()=>{
    if(!info||info==='avatars'||info==='history'||!window.matchMedia('(max-width: 600px)').matches)return;
    const timer=window.setTimeout(()=>setInfo(null),2200);
@@ -163,10 +142,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  landed[chip.side]=[...landed[chip.side],chip].slice(-pileLimit);
  }else flying.push({...chip,age:chip.age+1});
  }
- if(phase==='choose'&&sources.length===DEMO_PLAYER_COUNT&&(!mobile||(tick-1)%6===0)){
- const batch=mobile?6:2;
+ if(phase==='choose'&&sources.length===DEMO_PLAYER_COUNT){
+ const batch=1;
  for(let j=0;j<batch;j++){
- const sourceIndex=((mobile?Math.floor((tick-1)/6):tick-1)*batch+j)%DEMO_PLAYER_COUNT;
+ // Alternate table and other demo avatars, releasing one chip each tick.
+ const turn=(tick-1)%DEMO_PLAYER_COUNT;
+ const sourceIndex=Math.floor(turn/2)+(turn%2)*TABLE_AVATAR_COUNT;
  const side=demoPlayerSide(sourceIndex,round);
  const source=sources[sourceIndex],target=targets[side];
  if(!source||!target)continue;
@@ -627,7 +608,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <div className={'dt-demo-flight-layer'+(info==='avatars'?' dt-demo-flight-front':'')} aria-hidden="true">{demo.round===round&&demo.flying.map(chip=><span className="dt-demo-flight" key={chip.id} style={{'--dt-sx':chip.sx+'%','--dt-sy':chip.sy+'%','--dt-dx':(chip.ex-chip.sx)+'cqw','--dt-dy':(chip.ey-chip.sy)+'cqh','--dt-fx':((chip.ex-chip.sx)*.5)+'cqw','--dt-fy':((chip.ey-chip.sy)*.5+5)+'cqh','--dt-ex':chip.ex+'%','--dt-ey':chip.ey+'%','--dt-mx':((chip.sx+chip.ex)/2)+'%','--dt-my':(Math.min(chip.sy,chip.ey)-5)+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</div>
  <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
  <div className="dt-landscape-space"/>
- <footer className="dt-bottom"><button className="dt-svg-btn" onClick={()=>openPanel('jackpot')} aria-label="Jackpot card practice"><Art name="jackpot"/></button><button className="dt-svg-btn" onClick={()=>openPanel('emote')} aria-label="Open emotes"><Art name="chat"/></button><span className="dt-score">Score: {score}</span><button className="dt-svg-btn" onClick={()=>{throwDemoChips();setPlayerTab('online');setInfo('avatars');}} aria-label="Show demo players"><Art name="players"/></button></footer>
+ <footer className="dt-bottom"><button className="dt-svg-btn" onClick={()=>openPanel('jackpot')} aria-label="Jackpot card practice"><Art name="jackpot"/></button><button className="dt-svg-btn" onClick={()=>openPanel('emote')} aria-label="Open emotes"><Art name="chat"/></button><span className="dt-score">Score: {score}</span><button className="dt-svg-btn" onClick={()=>{setPlayerTab('online');setInfo('avatars');}} aria-label="Show demo players"><Art name="players"/></button></footer>
  <div className="dt-toolbar" aria-label="Decorative prediction markers">{markerSet.map(value=><button className="dt-svg-btn" key={value} type="button" aria-label={'Choose marker '+value+' (visual only)'} aria-pressed={marker===value} onClick={()=>setMarker(value)} onContextMenu={event=>{event.preventDefault();openChips();}}><MarkerIcon value={value}/></button>)}<button className="dt-svg-btn" type="button" disabled={phase!=='choose'||!previous} aria-label="Repeat previous free prediction" onClick={()=>previous&&choose(previous)}><Art name="rebet"/></button></div>
  {info==='avatars'?<section className="dt-player-modal" aria-label="Demo players"><button className="dt-player-close" aria-label="Close players" onClick={()=>setInfo(null)}>×</button><div className="dt-player-modal-tabs"><button aria-pressed={playerTab==='online'} onClick={()=>setPlayerTab('online')}>👥 Online</button><button aria-pressed={playerTab==='winner'} onClick={()=>setPlayerTab('winner')}>🏆 Winner</button></div><div className="dt-player-list">{(playerTab==='winner'?[...players].filter(player=>(profits[player.id]||0)>0).sort((a,b)=>(profits[b.id]||0)-(profits[a.id]||0)):players.slice(TABLE_AVATAR_COUNT)).map(player=><div className="dt-player-row" data-player-id={player.id} data-side={demoPlayerSide(player.id-1,round)} key={player.id}><Art name={'avatar-'+player.avatar}/><span className="dt-player-name">Player {player.id}</span><b className="dt-player-amount">{playerTab==='winner'?'₹ '+(profits[player.id]||0).toLocaleString('en-IN')+' DEMO':'Playing'}</b></div>)}{playerTab==='winner'&&!players.some(player=>(profits[player.id]||0)>0)&&<p>Winner amounts appear after a round. Demo only.</p>}</div></section>:info==='history'?<Trend history={history} onClose={()=>setInfo(null)}/>:info&&<div className="dt-info" role="status"><button aria-label="Close information" onClick={()=>setInfo(null)}>×</button>Free practice only. Chips and displayed amounts are demo values, not money.</div>}
  {reaction&&<div className="dt-local-reaction" role="status">{reaction}</div>}
