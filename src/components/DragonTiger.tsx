@@ -39,6 +39,28 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const [info,setInfo]=useState<'history'|'avatars'|'help'|null>(null);
  const choose=(side:Side)=>{setChoice(side);setPrevious(side);};
  const toggleInfo=(value:'history'|'avatars'|'help')=>setInfo(old=>old===value?null:value);
+ const throwDemoChips=()=>{
+   const board=boardRef.current;
+   if(!board)return;
+   const bounds=board.getBoundingClientRect();
+   const sources=Array.from(board.querySelectorAll<HTMLElement>('.dt-profile .dt-svg'),el=>el.getBoundingClientRect());
+   const targets=Object.fromEntries(demoSides.map(side=>[side,board.querySelector('.dt-choice.dt-panel-'+side.toLowerCase())?.getBoundingClientRect()])) as Record<Side,DOMRect|undefined>;
+   if(sources.length!==6||!bounds.width||!bounds.height)return;
+   const sourceSides:Side[]=['Tie','Tie','Dragon','Tiger','Dragon','Tiger'];
+   setInfo(null);
+   setDemo(old=>{
+     const flying=sources.map((source,index)=>{
+       const side=sourceSides[index],target=targets[side]!;
+       const seed=Date.now()+index*17;
+       const x=side==='Tie'?(index%2===0?25:70):35+seed%30;
+       const y=side==='Tie'?50:38+seed%22;
+       const px=(v:number)=>(v-bounds.left)/bounds.width*100;
+       const py=(v:number)=>(v-bounds.top)/bounds.height*100;
+       return {id:'tap-'+seed+'-'+index,side,value:demoValues[seed%demoValues.length],age:0,sx:px(source.left+source.width/2),sy:py(source.top+source.height/2),ex:px(target.left+target.width*x/100),ey:py(target.top+target.height*y/100),x,y,rotation:seed%70-35} as DemoChip;
+     });
+     return {...old,flying:[...old.flying,...flying]};
+   });
+ };
  useEffect(()=>{
    if(!info||!window.matchMedia('(max-width: 600px)').matches)return;
    const timer=window.setTimeout(()=>setInfo(null),2200);
@@ -534,7 +556,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <div className="dt-demo-flight-layer" aria-hidden="true">{demo.round===round&&demo.flying.map(chip=><span className="dt-demo-flight" key={chip.id} style={{'--dt-sx':chip.sx+'%','--dt-sy':chip.sy+'%','--dt-dx':(chip.ex-chip.sx)+'cqw','--dt-dy':(chip.ey-chip.sy)+'cqh','--dt-fx':((chip.ex-chip.sx)*.5)+'cqw','--dt-fy':((chip.ey-chip.sy)*.5+5)+'cqh','--dt-ex':chip.ex+'%','--dt-ey':chip.ey+'%','--dt-mx':((chip.sx+chip.ex)/2)+'%','--dt-my':(Math.min(chip.sy,chip.ey)-5)+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</div>
  <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
  <div className="dt-landscape-space"/>
- <footer className="dt-bottom"><button className="dt-svg-btn" onClick={()=>toggleInfo('help')} aria-label="Jackpot artwork information"><Art name="jackpot"/></button><button className="dt-svg-btn" onClick={()=>toggleInfo('help')} aria-label="Practice help"><Art name="chat"/></button><span className="dt-score">Score: {score}</span><button className="dt-svg-btn" onClick={()=>toggleInfo('avatars')} aria-label="Avatar gallery"><Art name="players"/></button><button className="dt-svg-btn" onClick={onToggleMusic} aria-label={musicEnabled?'Turn music off':'Turn music on'}><Art name="settings"/></button></footer>
+ <footer className="dt-bottom"><button className="dt-svg-btn" onClick={()=>toggleInfo('help')} aria-label="Jackpot artwork information"><Art name="jackpot"/></button><button className="dt-svg-btn" onClick={()=>toggleInfo('help')} aria-label="Practice help"><Art name="chat"/></button><span className="dt-score">Score: {score}</span><button className="dt-svg-btn" onClick={throwDemoChips} aria-label="Demo players throw chips"><Art name="players"/></button><button className="dt-svg-btn" onClick={onToggleMusic} aria-label={musicEnabled?'Turn music off':'Turn music on'}><Art name="settings"/></button></footer>
  <div className="dt-toolbar" aria-label="Decorative prediction markers">{[1,5,10,20].map(value=><button className="dt-svg-btn" key={value} type="button" aria-label={'Choose marker '+value+' (visual only)'} aria-pressed={marker===value} onClick={()=>setMarker(value)}><Art name={'chip-'+value}/></button>)}<button className="dt-svg-btn" type="button" disabled={phase!=='choose'||!previous} aria-label="Repeat previous free prediction" onClick={()=>previous&&choose(previous)}><Art name="rebet"/></button></div>
  {info&&<div className="dt-info" role="status"><button aria-label="Close information" onClick={()=>setInfo(null)}>×</button>{info==='history'?(history.length?'Recent results: '+history.join(' · '):'No completed rounds yet.'):info==='avatars'?'The six demo avatars animate decorative chips, not real players or wagers. Panel totals show only the demo chips that have landed.':'Free practice only. Chips are visual markers and demo points, not money. Jackpot artwork has no prize or payout. Each correct prediction earns one score point.'}</div>}
  <details className="dt-rules"><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Predictions are free and award one score point when correct.</p></details>
