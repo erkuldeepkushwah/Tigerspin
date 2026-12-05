@@ -328,15 +328,15 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-combatant{align-items:center}
 .dt-photo .dt-vs{margin:0;align-self:center;font-size:clamp(19px,7cqw,38px)}
 .dt-photo .dt-card{width:clamp(26px,11cqw,59px);font-size:clamp(17px,5cqw,29px)}
-.dt-photo .dt-strip{position:absolute;left:6%;right:6%;top:23.7%;height:3.2%;min-height:0;padding:0;border:0;background:transparent;font-size:clamp(11px,3.5cqw,19px)}
+.dt-photo .dt-strip{position:absolute;left:6%;right:6%;top:26.8%;height:3.2%;min-height:0;padding:0;border:0;background:transparent;font-size:clamp(11px,3.5cqw,19px)}
 .dt-photo .dt-history{position:absolute;left:6%;right:6%;top:27.5%;height:2.5%;min-height:0;padding:0 4px;border:0;background:transparent}
 .dt-photo .dt-result-chip{min-width:clamp(15px,5cqw,25px);height:clamp(15px,4.8cqw,24px);font-size:clamp(9px,2.5cqw,13px)}
 .dt-photo .dt-choices{position:absolute;inset:0;display:block;padding:0;pointer-events:none}
 .dt-photo .dt-choice{position:absolute;display:flex;pointer-events:auto;padding:0;border:0;border-radius:4cqw;box-shadow:none;background:transparent;min-height:0;overflow:hidden}
 .dt-photo .dt-choice::before,.dt-photo .dt-choice::after{display:none}
-.dt-photo .dt-choice.dt-panel-tie{left:6.4%;top:31.45%;width:87.3%;height:15.3%}
-.dt-photo .dt-choice.dt-panel-dragon{left:6.4%;top:48.3%;width:42.5%;height:28.3%}
-.dt-photo .dt-choice.dt-panel-tiger{left:51%;top:48.3%;width:42.5%;height:28.3%}
+.dt-photo .dt-choice.dt-panel-tie{left:8.2%;top:39.15%;width:83.6%;height:13.7%}
+.dt-photo .dt-choice.dt-panel-dragon{left:8.1%;top:54.35%;width:40.8%;height:26.4%}
+.dt-photo .dt-choice.dt-panel-tiger{left:51.1%;top:54.35%;width:40.8%;height:26.4%}
 .dt-photo .dt-choice-count,.dt-photo .dt-choice-foot,.dt-photo .dt-choice-sub{position:absolute;display:grid;place-items:center;font-size:clamp(10px,3.5cqw,19px);line-height:1.1;font-weight:900;padding:0;text-shadow:0 1px 2px #000;border:0}
 .dt-photo .dt-choice-count{top:1%;left:19%;width:62%;height:14%;border-radius:8px;color:#c9ff6e;background:var(--dt-mask-top)}
 .dt-photo .dt-panel-tie .dt-choice-count{top:1%;height:22%;left:34%;width:32%}
@@ -352,7 +352,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-choice .dt-actor{position:absolute;left:23%;top:18%;width:54%;height:45%;opacity:0;transition:opacity .3s}
 .dt-photo .dt-choice[data-winner=true] .dt-actor{opacity:1}
 .dt-photo .dt-choice[aria-pressed=true]{outline:2px solid #fff7c8;outline-offset:-3px;filter:none}
-.dt-photo .dt-period{position:absolute;top:77.3%;left:6%;right:6%;padding:2px;background:#16102caa;border-radius:8px;font-size:clamp(10px,2.8cqw,15px)}
+.dt-photo .dt-period{position:absolute;top:81.3%;left:6%;right:6%;padding:2px;background:#16102caa;border-radius:8px;font-size:clamp(10px,2.8cqw,15px)}
 .dt-photo .dt-bottom{position:absolute;top:91.5%;left:4%;right:4%;height:3.1%;padding:0;border:0;background:transparent}
 .dt-photo .dt-bottom>span:not(.dt-score){font-size:clamp(8px,2.1cqw,12px)!important;text-shadow:0 2px 3px #000}
 .dt-photo .dt-score{border:0;background:#2d101b;padding:3px 12px;font-size:clamp(10px,3cqw,16px)}
@@ -432,7 +432,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-topbar .dt-brand{padding:5px 9px;border:1px solid #d4a455;border-radius:7px;background:linear-gradient(#784322,#2b1622);line-height:1.2}
 .dt-demo-label{display:block;font-size:.62em;letter-spacing:0;color:#fff8da}
 .dt-photo .dt-topbar{top:3.2%;z-index:10}
-.dt-photo .dt-arena{top:12%;left:25%;right:25%;height:10.3%;grid-template-columns:1fr .7fr 1fr;gap:0}
+.dt-photo .dt-arena{top:16.3%;left:25%;right:25%;height:10.3%;grid-template-columns:1fr .7fr 1fr;gap:0}
 .dt-photo .dt-card{width:clamp(29px,15cqw,81px);aspect-ratio:104/131}
 .dt-vs .dt-svg{width:100%;max-height:100%;object-fit:contain}
 .dt-photo .dt-vs{width:100%;height:100%;display:grid;place-items:center}
@@ -440,7 +440,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-history .dt-svg-btn{flex:0 0 auto;width:9%;margin-left:auto}
 .dt-history .dt-result-chip{border:0;background:transparent;box-shadow:none}
 .dt-result-chip .dt-svg{height:100%;width:100%}
-.dt-photo .dt-history{height:2.7%;top:27.3%}
+.dt-photo .dt-history{height:2.7%;top:30.1%}
 .dt-photo .dt-result-chip{min-width:0;width:5.1cqw;height:5.1cqw}
 .dt-photo .dt-choice-count{top:1%;left:15%;width:70%;height:13%;background:var(--dt-mask-top)}
 .dt-photo .dt-panel-tie .dt-choice-count{top:1%;left:32%;width:36%;height:23%}
@@ -455,12 +455,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-profile small{font-size:clamp(7px,2.1cqw,11px);line-height:1;background:#1a1025eb;border:1px solid #c68a41;border-radius:10px;padding:3px 4px;white-space:nowrap;color:#ffe0a2}
 .dt-photo .dt-profiles{position:absolute;inset:0;display:block;padding:0;z-index:6}
 .dt-photo .dt-profile{position:absolute;width:15%;transform:translateY(-50%)}
-.dt-photo .dt-profile:nth-child(1){top:39%;left:0}
-.dt-photo .dt-profile:nth-child(2){top:39%;right:0}
-.dt-photo .dt-profile:nth-child(3){top:53%;left:0}
-.dt-photo .dt-profile:nth-child(4){top:53%;right:0}
-.dt-photo .dt-profile:nth-child(5){top:64%;left:0}
-.dt-photo .dt-profile:nth-child(6){top:64%;right:0}
+.dt-photo .dt-profile:nth-child(1){top:41.3%;left:0}
+.dt-photo .dt-profile:nth-child(2){top:41.3%;right:0}
+.dt-photo .dt-profile:nth-child(3){top:56.1%;left:0}
+.dt-photo .dt-profile:nth-child(4){top:56.1%;right:0}
+.dt-photo .dt-profile:nth-child(5){top:68.9%;left:0}
+.dt-photo .dt-profile:nth-child(6){top:68.9%;right:0}
 .dt-toolbar{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;align-items:center;padding:4px 12px}
 .dt-toolbar .dt-svg-btn{max-width:65px;width:100%;justify-self:center}
 .dt-toolbar .dt-svg{aspect-ratio:1;clip-path:circle(48%)}
@@ -472,7 +472,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-toolbar{position:absolute;left:3%;right:3%;top:94%;height:5.5%;padding:0;z-index:10}
 .dt-photo .dt-toolbar .dt-svg-btn{height:100%;width:auto;aspect-ratio:1}
 .dt-photo .dt-toolbar .dt-svg{height:100%;width:100%}
-.dt-photo .dt-rules{top:80.4%;bottom:auto;left:19%;right:19%;z-index:12;text-align:center;background:#100c25cf}
+.dt-photo .dt-rules{top:82.5%;bottom:auto;left:19%;right:19%;z-index:12;text-align:center;background:#100c25cf}
 .dt-photo .dt-demo-flight-layer.dt-demo-flight-front{z-index:40}
 .dt-photo .dt-demo-flight-layer.dt-demo-flight-front .dt-demo-flight{width:12%;max-width:48px;filter:drop-shadow(0 0 8px #ffd746)}
 .dt-player-modal{position:absolute;z-index:30;left:5%;right:5%;top:19%;max-height:66%;overflow:hidden;border:2px solid #d48a45;border-radius:12px;background:#24101eef;box-shadow:0 0 0 999px #0009,0 8px 28px #000c;color:#ffe3ab;padding:10px}
