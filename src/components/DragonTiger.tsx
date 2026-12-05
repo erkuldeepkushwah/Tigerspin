@@ -247,16 +247,24 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-combatant .dt-top-tiger{right:-22%}
 
 /* Subtle idle motion on both character images; preserve the positioned wrappers. */
-.dt-combatant .dt-top-beast img{transform-origin:50% 78%;animation:dtBeastIdle 3s ease-in-out infinite}
-.dt-combatant .dt-top-dragon img{animation-delay:-.6s}
-.dt-combatant .dt-top-tiger img{animation-duration:3s;animation-delay:-1.5s}
-@media (pointer: coarse), (max-width: 600px){
- .dt-combatant .dt-top-beast img{animation-duration:8s}
- .dt-combatant .dt-top-tiger img{animation-delay:-4s}
-}
+.dt-combatant .dt-top-beast img{transform-origin:50% 78%;animation:dtBeastIdle 5s ease-in-out infinite;will-change:transform}
+.dt-combatant .dt-top-dragon img{animation-name:dtDragonIdle}
+.dt-combatant .dt-top-tiger img{animation-name:dtTigerIdle;animation-delay:-1s}
 @keyframes dtBeastIdle{
-  0%,100%{transform:translate3d(0,0,0) rotate(-.7deg) scale(1)}
-  50%{transform:translate3d(0,-4px,0) rotate(.7deg) scale(1.025)}
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(0,-4px,0) scale(1.035)}
+}
+@keyframes dtDragonIdle{
+  0%,100%{transform:translate3d(0,0,0) rotate(0) scale(1)}
+  25%{transform:translate3d(2px,-5px,0) rotate(2deg) scale(1.035)}
+  50%{transform:translate3d(0,-8px,0) rotate(-1deg) scale(1.06)}
+  75%{transform:translate3d(-2px,-3px,0) rotate(-2deg) scale(1.025)}
+}
+@keyframes dtTigerIdle{
+  0%,100%{transform:translate3d(0,0,0) rotate(0) scale(1)}
+  25%{transform:translate3d(-2px,-2px,0) rotate(-1.5deg) scale(1.025)}
+  50%{transform:translate3d(0,-6px,0) rotate(1deg) scale(1.055)}
+  75%{transform:translate3d(2px,-2px,0) rotate(1.5deg) scale(1.025)}
 }
 @media(prefers-reduced-motion:reduce){.dt-combatant .dt-top-beast img{animation:none!important;transform:none}}
 
