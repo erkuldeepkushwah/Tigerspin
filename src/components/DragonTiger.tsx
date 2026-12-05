@@ -443,7 +443,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @keyframes dtTopTigerMove{0%,100%{transform:translate(0,0) rotate(1deg)}50%{transform:translate(-3px,-3px) rotate(-1.5deg)}}
 .dt-photo .dt-card{width:clamp(29px,15cqw,81px);aspect-ratio:104/131}
 .dt-vs .dt-svg{width:100%;max-height:100%;object-fit:contain}
-.dt-photo .dt-vs{width:100%;height:100%;display:grid;place-items:center};visibility:hidden
+.dt-photo .dt-vs{display:none!important;visibility:hidden!important}
 .dt-card .dt-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:5px}
 .dt-history .dt-svg-btn{flex:0 0 auto;width:9%;margin-left:auto}
 .dt-history .dt-result-chip{border:0;background:transparent;box-shadow:none}
