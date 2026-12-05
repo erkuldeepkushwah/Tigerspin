@@ -423,10 +423,10 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-combatant .dt-card{position:absolute;top:50%;translate:-50% -50%;margin:0}
 .dt-photo .dt-combatant.dt-panel-dragon .dt-card{left:71%}
 .dt-photo .dt-combatant.dt-panel-tiger .dt-card{left:29%}
-.dt-photo .dt-combatant .dt-top-beast{top:50%;transform:translateY(-50%);width:52%;max-width:none;height:100%;margin:0;display:grid!important;place-items:center}
+.dt-photo .dt-combatant .dt-top-beast{top:50%;transform:translateY(-50%);width:74%;max-width:none;height:135%;margin:0;display:grid!important;place-items:center}
 .dt-photo .dt-combatant .dt-top-beast img{width:100%;max-height:100%;object-fit:contain}
-.dt-photo .dt-combatant .dt-top-dragon{left:1%}
-.dt-photo .dt-combatant .dt-top-tiger{right:1%}
+.dt-photo .dt-combatant .dt-top-dragon{left:-21%}
+.dt-photo .dt-combatant .dt-top-tiger{right:-21%}
 .dt-photo .dt-combatant .dt-top-dragon img{animation:dtTopDragonMove 5.5s ease-in-out infinite}
 .dt-photo .dt-combatant .dt-top-tiger img{animation:dtTopTigerMove 6s ease-in-out infinite}
 @keyframes dtTopDragonMove{0%,100%{transform:translate(0,0) rotate(-1deg)}50%{transform:translate(3px,-3px) rotate(1.5deg)}}
