@@ -26,12 +26,33 @@ const pngAliases:Record<string,string>={"avatar-1":"profile-adheera","avatar-2":
 const Art=({name,className=''}:{name:string;className?:string})=><img className={'dt-svg '+className} src={'/assets/PNG/'+(pngAliases[name]??name)+'.webp'} alt="" draggable={false} decoding="async"/>;
 const badges:Record<Side,string>={Dragon:'dragon-badge',Tiger:'tiger-badge',Tie:'tie-badge'};
 type Card={rank:number;suit:string};
+function celebrationUrl(side:'Dragon'|'Tiger'){
+ return '/assets/dragon-tiger/'+side+'-Celebration-16.webp';
+}
+
+function WinnerCelebration({side}:{side:'Dragon'|'Tiger'}){
+ const [frame,setFrame]=useState(0);
+ const [ready,setReady]=useState(false);
+ useEffect(()=>{
+   if(!ready || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+   const timer=window.setInterval(()=>setFrame(previous=>(previous+1)%16),mobile?240:140);
+   return ()=>window.clearInterval(timer);
+ },[ready]);
+ return <div className="dt-win-foreground" aria-hidden="true"><div className="dt-center-celebration">
+   <img src={celebrationUrl(side)} onLoad={()=>setReady(true)} alt="" style={{transform:`translate(${-(frame%4)*25}%, ${-Math.floor(frame/4)*25}%)`}}/>
+ </div></div>;
+}
+
 function deal():[Card,Card] {
  const deck=Array.from({length:52},(_,i)=>({rank:i%13+1,suit:['♠','♥','♦','♣'][Math.floor(i/13)]}));
  const pick=(n:number)=>{const a=new Uint32Array(1);const limit=2**32-(2**32%n);do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n;};
  return [deck.splice(pick(52),1)[0],deck[pick(51)]];
 }
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
+ useEffect(()=>{
+   for(const side of ['Dragon','Tiger'] as const)new Image().src=celebrationUrl(side);
+ },[]);
  const [photoReady,setPhotoReady]=useState(false);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
@@ -421,7 +442,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   .dt-photo .dt-demo-flight { animation-duration: 1.68s; }
 }
 
-.dt-center-celebration{position:absolute;top:50%;left:50%;width:76%;max-height:55%;object-fit:contain;transform:translate(-50%,-50%)}
+.dt-center-celebration{position:absolute;top:50%;left:50%;width:min(76%,48dvh);aspect-ratio:1;overflow:hidden;transform:translate(-50%,-50%)}
+.dt-center-celebration img{display:block;width:400%;height:400%;max-width:none;max-height:none}
 /* One exclusive overlay hosts exactly one winning sprite sheet. */
 .dt-win-foreground{position:absolute;inset:0;z-index:40;pointer-events:none;isolation:isolate;overflow:visible}
 /* Keep mobile demo rewards readable and animate the top beasts gently without expensive filters. */
@@ -513,7 +535,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <div className="dt-choices">{(['Tie','Dragon','Tiger'] as const).map(side=><button key={side} type="button" className={'dt-choice dt-panel dt-panel-'+side.toLowerCase()} data-phase={phase} data-winner={phase==='result'&&winner===side} data-loser={phase==='result'&&winner!==side} disabled={phase!=='choose'} aria-pressed={choice===side} onClick={()=>choose(side)}>
  <span className="dt-choice-count" aria-label={'Demo chip points '+(demo.round===round?demo.totals[side]:0)}><span><span className="dt-demo-count-label">DEMO</span>{(demo.round===round?demo.totals[side]:0).toLocaleString('en-IN')}</span></span><span className="dt-choice-middle"><span className="dt-choice-name">{side}</span><span className="dt-choice-sub" aria-label={'Reference ratio '+(side==='Tie'?'1:9':'1:2')}>{side==='Tie'?'1:9':'1:2'}</span></span><span className="dt-choice-foot" aria-hidden="true">{choice===side?1:0}</span>{choice===side&&<Art name={'chip-'+marker} className="dt-marker"/>}<span className="dt-demo-pile" aria-hidden="true">{demo.round===round&&demo.landed[side].map(chip=><span className="dt-demo-pile-chip" key={chip.id} style={{left:chip.x+'%',top:chip.y+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</span></button>)}
  </div>
- {celebrating&&<div className="dt-win-foreground" aria-hidden="true"><img className="dt-center-celebration" src={'/assets/dragon-tiger/'+celebrating+'-Win.webp'} alt=""/></div>}
+ {celebrating&&<WinnerCelebration key={celebrating} side={celebrating}/>}
  <div className="dt-profiles" aria-label="Demo players">{players.slice(0,TABLE_AVATAR_COUNT).map(player=><span className={'dt-profile'+(arrivingPlayers.includes(player.id)?' dt-profile-enter':'')} key={player.id}><Art name={'avatar-'+player.avatar}/><small>Player {player.id}</small>{profitBumps[player.id]&&<b className="dt-profit-bump">+₹{profitBumps[player.id].toLocaleString('en-IN')}</b>}</span>)}</div>
  <div className={'dt-demo-flight-layer'+(info==='avatars'?' dt-demo-flight-front':'')} aria-hidden="true">{demo.round===round&&demo.flying.map(chip=><span className="dt-demo-flight" key={chip.id} style={{'--dt-sx':chip.sx+'%','--dt-sy':chip.sy+'%','--dt-dx':(chip.ex-chip.sx)+'cqw','--dt-dy':(chip.ey-chip.sy)+'cqh','--dt-fx':((chip.ex-chip.sx)*.5)+'cqw','--dt-fy':((chip.ey-chip.sy)*.5+5)+'cqh','--dt-ex':chip.ex+'%','--dt-ey':chip.ey+'%','--dt-mx':((chip.sx+chip.ex)/2)+'%','--dt-my':(Math.min(chip.sy,chip.ey)-5)+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</div>
  <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
