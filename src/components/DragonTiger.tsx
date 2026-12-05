@@ -143,7 +143,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  board.querySelectorAll('.dt-profile .dt-svg,.dt-choice').forEach(el=>observer.observe(el));
  const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
  const tickMs=mobile?500:180;
- const landingTicks=Math.round((mobile?3000:1080)/tickMs);
+ const landingTicks=Math.round((mobile?5000:1080)/tickMs);
  const pileLimit=mobile?10:12;
  const id=window.setInterval(()=>{
  if(document.hidden)return;
@@ -163,10 +163,10 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  landed[chip.side]=[...landed[chip.side],chip].slice(-pileLimit);
  }else flying.push({...chip,age:chip.age+1});
  }
- if(phase==='choose'&&sources.length===DEMO_PLAYER_COUNT&&(!mobile||(tick-1)%6===0)){
+ if(phase==='choose'&&sources.length===DEMO_PLAYER_COUNT&&(!mobile||(tick-1)%10===0)){
  const batch=mobile?6:2;
  for(let j=0;j<batch;j++){
- const sourceIndex=((mobile?Math.floor((tick-1)/6):tick-1)*batch+j)%DEMO_PLAYER_COUNT;
+ const sourceIndex=((mobile?Math.floor((tick-1)/10):tick-1)*batch+j)%DEMO_PLAYER_COUNT;
  const side=demoPlayerSide(sourceIndex,round);
  const source=sources[sourceIndex],target=targets[side];
  if(!source||!target)continue;
@@ -250,6 +250,10 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-combatant .dt-top-beast img{transform-origin:50% 78%;animation:dtBeastIdle 3s ease-in-out infinite}
 .dt-combatant .dt-top-dragon img{animation-delay:-.6s}
 .dt-combatant .dt-top-tiger img{animation-duration:3s;animation-delay:-1.5s}
+@media (pointer: coarse), (max-width: 600px){
+ .dt-combatant .dt-top-beast img{animation-duration:5s}
+ .dt-combatant .dt-top-tiger img{animation-delay:-2.5s}
+}
 @keyframes dtBeastIdle{
   0%,100%{transform:translate3d(0,0,0) rotate(-.7deg) scale(1)}
   50%{transform:translate3d(0,-4px,0) rotate(.7deg) scale(1.025)}
@@ -464,7 +468,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @media(prefers-reduced-motion:reduce){.dt-demo-flight-layer{display:none}.dt-demo-pile-chip{animation:none}}
 @media (prefers-reduced-motion: reduce) and (max-width: 600px) {
   .dt-photo .dt-demo-flight-layer { display: block; }
-  .dt-photo .dt-demo-flight { animation-duration: 3s; }
+  .dt-photo .dt-demo-flight { animation-duration: 5s; }
 }
 
 
@@ -483,7 +487,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   .dt-profit-bump { animation:none!important; opacity:1; transform:translateY(-4px); }
 }
 @media (pointer: coarse), (max-width: 600px) {
-  .dt-demo-flight { animation-duration:3s; }
+  .dt-demo-flight { animation-duration:5s; }
   .dt-profit-bump { animation:dtMobileProfitPop 4.2s linear both; will-change:transform,opacity; }
   .dt-photo .dt-combatant .dt-top-beast,
   .dt-photo .dt-combatant .dt-top-beast img { filter:none; }
@@ -504,7 +508,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
     top: var(--dt-sy);
     width: 10%;
     max-width: 42px;
-    animation: dtMobileFlight 3s cubic-bezier(.18,.62,.32,1) both;
+    animation: dtMobileFlight 5s cubic-bezier(.18,.62,.32,1) both;
     filter: none;
   }
   @keyframes dtMobileFlight {
