@@ -434,15 +434,19 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   .dt-photo .dt-demo-flight {
     left: var(--dt-sx);
     top: var(--dt-sy);
-    animation-name: dtMobileFlight;
+    width: 10%;
+    max-width: 42px;
+    animation: dtMobileFlight .95s cubic-bezier(.18,.62,.32,1) both;
     filter: none;
   }
   @keyframes dtMobileFlight {
-    from { transform: translate(-50%, -50%) rotate(-60deg) scale(.7); }
-    to { transform: translate(var(--dt-dx), var(--dt-dy)) translate(-50%, -50%) rotate(var(--dt-chip-rot)) scale(.85); }
+    0% { opacity: .85; transform: translate(-50%, -50%) rotate(-25deg) scale(.6); }
+    42% { opacity: 1; transform: translate(var(--dt-fx), var(--dt-fy)) rotate(145deg) scale(1.15); }
+    100% { opacity: 1; transform: translate(var(--dt-dx), var(--dt-dy)) translate(-50%, -50%) rotate(var(--dt-chip-rot)) scale(.9); }
   }
-  .dt-photo .dt-demo-pile-chip { filter: none; }
-  .dt-photo .dt-tiger-sparks, .dt-photo .dt-dragon-sparks { display: none; }\n  .dt-photo .dt-tiger-foreground .dt-tiger-emerge { width: 86%; }\n  .dt-photo .dt-tiger-foreground .dt-tiger-character { filter: drop-shadow(0 0 5px #ffbb4a); }
+  .dt-photo .dt-demo-pile-chip { width: 20%; max-width: 39px; filter: none; }
+  .dt-photo .dt-tiger-sparks, .dt-photo .dt-dragon-sparks { display: none; }
+  .dt-photo .dt-tiger-foreground .dt-tiger-emerge { width: 86%; }\n  .dt-photo .dt-tiger-foreground .dt-tiger-character { filter: drop-shadow(0 0 5px #ffbb4a); }
   .dt-photo .dt-rules[open] { top: auto; bottom: 15%; max-height: 42%; overflow-y: auto; }
   .dt-photo .dt-bottom { grid-template-rows: minmax(0, 1fr); }
   .dt-photo .dt-bottom .dt-svg-btn { height: 100%; min-height: 0; }
