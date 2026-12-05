@@ -54,7 +54,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    const profileEls=Array.from(board.querySelectorAll<HTMLElement>('.dt-profile .dt-svg'));
    const sources=profileEls.map(el=>el.getBoundingClientRect());
    const targets=Object.fromEntries(demoSides.map(side=>[side,board.querySelector('.dt-choice.dt-panel-'+side.toLowerCase())?.getBoundingClientRect()])) as Record<Side,DOMRect|undefined>;
-   const sourceSides=profileEls.map(el=>el.closest('.dt-profile')?.classList.contains('dt-profile-left')?'Dragon':'Tiger');
+   const sourceSides:Side[]=['Tie','Tie','Dragon','Tiger','Dragon','Tiger'];
    return {bounds,sources,targets,sourceSides};
  };
  let geometry=measure();
