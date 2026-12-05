@@ -49,11 +49,14 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  if(phase!=='choose'&&phase!=='deal')return;
  const board=boardRef.current;
  if(!board)return;
- const measure=()=>({
-   bounds:board.getBoundingClientRect(),
-   sources:Array.from(board.querySelectorAll<HTMLElement>('.dt-profile .dt-svg'),el=>el.getBoundingClientRect()),
-   targets:Object.fromEntries(demoSides.map(side=>[side,board.querySelector('.dt-choice.dt-panel-'+side.toLowerCase())?.getBoundingClientRect()])) as Record<Side,DOMRect|undefined>
- });
+ const measure=()=>{
+   const bounds=board.getBoundingClientRect();
+   const profileEls=Array.from(board.querySelectorAll<HTMLElement>('.dt-profile .dt-svg'));
+   const sources=profileEls.map(el=>el.getBoundingClientRect());
+   const targets=Object.fromEntries(demoSides.map(side=>[side,board.querySelector('.dt-choice.dt-panel-'+side.toLowerCase())?.getBoundingClientRect()])) as Record<Side,DOMRect|undefined>;
+   const sourceSides=profileEls.map(el=>el.closest('.dt-profile')?.classList.contains('dt-profile-left')?'Dragon':'Tiger');
+   return {bounds,sources,targets,sourceSides};
+ };
  let geometry=measure();
  const observer=new ResizeObserver(()=>{geometry=measure();});
  observer.observe(board);
@@ -64,7 +67,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const pileLimit=mobile?10:12;
  const id=window.setInterval(()=>{
  if(document.hidden)return;
- const {bounds,sources,targets}=geometry;
+ const {bounds,sources,targets,sourceSides}=geometry;
  if(!bounds.width||!bounds.height)return;
  setDemo(old=>{
  if(old.round!==round)return old;
@@ -81,16 +84,17 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  }
  if(phase==='choose'&&sources.length===6){
  for(let j=0;j<(mobile?3:2);j++){
- const n=((tick-1)*2+j)%6;
- const side=demoSides[(n+Math.floor((tick-1)/3))%3];
- const source=sources[n],target=targets[side];
+ const n=(tick-1)*3+j;
+ const sourceIndex=n%6;
+ const side=sourceSides[sourceIndex] as Side;
+ const source=sources[sourceIndex],target=targets[side];
  if(!source||!target)continue;
- const seed=tick*7+n*13;
- const x=side==='Tie'?(n%2===0?20+seed%15:65+seed%15):31+seed%39;
+ const seed=tick*7+sourceIndex*13+j*5;
+ const x=side==='Tie'?(sourceIndex%2===0?20+seed%15:65+seed%15):31+seed%39;
  const y=side==='Tie'?44+seed%15:32+seed%27;
  const px=(v:number)=>(v-bounds.left)/bounds.width*100;
  const py=(v:number)=>(v-bounds.top)/bounds.height*100;
- flying.push({id:round+'-'+tick+'-'+n,side,value:demoValues[seed%demoValues.length],age:0,sx:px(source.left+source.width/2),sy:py(source.top+source.height/2),ex:px(target.left+target.width*x/100),ey:py(target.top+target.height*y/100),x,y,rotation:seed%70-35});
+ flying.push({id:round+'-'+tick+'-'+sourceIndex+'-'+j,side,value:demoValues[seed%demoValues.length],age:0,sx:px(source.left+source.width/2),sy:py(source.top+source.height/2),ex:px(target.left+target.width*x/100),ey:py(target.top+target.height*y/100),x,y,rotation:seed%70-35});
  }
  }
  return {round,tick,totals,landed,flying};
