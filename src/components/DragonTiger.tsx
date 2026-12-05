@@ -446,7 +446,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   }
   .dt-photo .dt-demo-pile-chip { width: 20%; max-width: 39px; filter: none; }
   .dt-photo .dt-tiger-sparks, .dt-photo .dt-dragon-sparks { display: none; }
-  .dt-photo .dt-tiger-foreground .dt-tiger-emerge { width: 86%; }\n  .dt-photo .dt-tiger-foreground .dt-tiger-character { filter: drop-shadow(0 0 5px #ffbb4a); }
+  .dt-photo .dt-tiger-foreground .dt-tiger-emerge { width: 86%; }
+  .dt-photo .dt-tiger-foreground .dt-tiger-character { filter: drop-shadow(0 0 5px #ffbb4a); }
   .dt-photo .dt-rules[open] { top: auto; bottom: 15%; max-height: 42%; overflow-y: auto; }
   .dt-photo .dt-bottom { grid-template-rows: minmax(0, 1fr); }
   .dt-photo .dt-bottom .dt-svg-btn { height: 100%; min-height: 0; }
