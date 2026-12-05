@@ -121,7 +121,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  observer.observe(board);
  board.querySelectorAll('.dt-profile .dt-svg,.dt-choice').forEach(el=>observer.observe(el));
  const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
- const tickMs=mobile?300:150;
+ const tickMs=mobile?200:100;
  const landingTicks=Math.round((mobile?1200:600)/tickMs);
  const pileLimit=mobile?10:12;
  const id=window.setInterval(()=>{
@@ -145,9 +145,11 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  if(phase==='choose'&&sources.length===DEMO_PLAYER_COUNT){
  const batch=1;
  for(let j=0;j<batch;j++){
- // Alternate table and other demo avatars, releasing one chip each tick.
- const turn=(tick-1)%DEMO_PLAYER_COUNT;
- const sourceIndex=Math.floor(turn/2)+(turn%2)*TABLE_AVATAR_COUNT;
+ // One table avatar throw followed by two other demo avatar throws.
+ const turn=tick-1;
+ const group=Math.floor(turn/3);
+ const slot=turn%3;
+ const sourceIndex=slot===0?group%TABLE_AVATAR_COUNT:TABLE_AVATAR_COUNT+(group*2+slot-1)%(DEMO_PLAYER_COUNT-TABLE_AVATAR_COUNT);
  const side=demoPlayerSide(sourceIndex,round);
  const source=sources[sourceIndex],target=targets[side];
  if(!source||!target)continue;
