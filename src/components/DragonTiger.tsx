@@ -97,7 +97,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    const timer=window.setTimeout(()=>setArrivingPlayers([]),900);
    return ()=>window.clearTimeout(timer);
  },[round]);
- const [phase,setPhase]=useState<'choose'|'deal'|'reveal'|'result'>('choose');
+ const [phase,setPhase]=useState<'choose'|'deal'|'reveal'|'victory-intro'|'result'>('choose');
  const boardRef=useRef<HTMLDivElement>(null);
  const [demo,setDemo]=useState<DemoState>(()=>emptyDemo(1));
  useEffect(()=>{setDemo(emptyDemo(round));},[round]);
@@ -176,12 +176,33 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  if(phase==='choose'&&seconds>1){setSeconds(seconds-1);return;}
  if(phase==='choose'){setCards(deal());setPhase('deal');return;}
  if(phase==='deal'){setPhase('reveal');return;}
- if(phase==='reveal'){if(winner){setHistory(h=>[winner,...h].slice(0,20));if(choice===winner)setScore(s=>s+1);}setPhase('result');return;}
+ if(phase==='reveal'){if(winner){setHistory(h=>[winner,...h].slice(0,20));if(choice===winner)setScore(s=>s+1);}setPhase(winner==='Dragon'||winner==='Tiger'?'victory-intro':'result');return;}
+ if(phase==='victory-intro'){setPhase('result');return;}
  setRound(r=>r+1);setCards(null);setChoice(null);setSeconds(15);setPhase('choose');
- },phase==='choose'?1000:phase==='deal'?3000:phase==='reveal'?2000:5000);
+ },phase==='choose'?1000:phase==='deal'?3000:phase==='reveal'?2000:phase==='victory-intro'?2200:5000);
  return ()=>window.clearTimeout(id);
  },[phase,seconds,winner,choice]);
 
+ // Stage one: the actual top winner art rises from its measured position to the centre.
+ const introSide=phase==='victory-intro'&&(winner==='Dragon'||winner==='Tiger')?winner:null;
+ const [introAnchor,setIntroAnchor]=useState<CSSProperties|undefined>(undefined);
+ useLayoutEffect(()=>{
+   if(!introSide){setIntroAnchor(undefined);return;}
+   const board=boardRef.current;
+   const source=board?.querySelector<HTMLElement>('.dt-top-'+introSide.toLowerCase()+' img');
+   if(!board||!source)return;
+   const measure=()=>{
+     const b=board.getBoundingClientRect(),r=source.getBoundingClientRect();
+     if(!b.width||!b.height||!r.width||!r.height)return;
+     const startX=r.left-b.left+r.width/2,startY=r.top-b.top+r.height/2;
+     const endX=b.width/2,endY=Math.min(startY-b.height*.025,Math.max(b.height*.15,startY-b.width*.14));
+     const finalWidth=Math.min(b.width*.54,b.height*.30,320);
+     setIntroAnchor({left:startX+'px',top:startY+'px',width:r.width+'px','--dt-intro-dx':(endX-startX)+'px','--dt-intro-dy':(endY-startY)+'px','--dt-intro-scale':finalWidth/r.width} as CSSProperties);
+   };
+   measure();
+   window.addEventListener('resize',measure);
+   return ()=>window.removeEventListener('resize',measure);
+ },[introSide,photoReady]);
  const dragonVictory=phase==='result'&&winner==='Dragon';
  const tigerVictory=phase==='result'&&winner==='Tiger';
  const [tigerAnchor,setTigerAnchor]=useState<CSSProperties|undefined>(undefined);
@@ -204,10 +225,10 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  window.addEventListener('resize',measure);
  return ()=>{observer?.disconnect();window.removeEventListener('resize',measure);};
  },[tigerVictory,photoReady]);
- const visible=phase==='reveal'||phase==='result';
+ const visible=phase==='reveal'||phase==='victory-intro'||phase==='result';
  const sides=['Dragon','Tiger'] as const;
  const actor=(side:'Dragon'|'Tiger',particles=false)=><span className="dt-actor"><img src={sideIcon[side]} alt="" width={96} height={96} draggable={false}/>{particles&&phase==='result'&&winner===side&&<span className="dt-energy" aria-hidden="true">{Array.from({length:14},(_,j)=><i key={j} style={{'--dt-angle':(j*360/14)+'deg','--dt-distance':(36+(j%4)*8)+'px',animationDelay:(j%7)*.13+'s'} as CSSProperties}/>)}</span>}</span>;
- const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} aria-hidden="true"><img src={'/assets/top-'+side.toLowerCase()+'.svg'} alt="" draggable={false} decoding="async"/></span>;
+ const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} data-intro-hidden={introSide===side&&!!introAnchor} aria-hidden="true"><img src={'/assets/top-'+side.toLowerCase()+'.svg'} alt="" draggable={false} decoding="async"/></span>;
  return <main className="dt-screen"><style>{`
 @keyframes dtFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
 .dt-panel{position:relative;isolation:isolate;overflow:hidden;transition:border-color .4s,box-shadow .4s}
@@ -515,6 +536,17 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   .dt-photo .dt-tiger-foreground .dt-tiger-character { animation: dtTigerVisibleVictory 2.2s ease-out both !important; }
 }
 
+/* Winner entrance: move the top artwork first, then mount the existing panel victory animation. */
+.dt-top-beast[data-intro-hidden=true]{opacity:0!important}
+.dt-top-victory-intro{position:absolute;z-index:41;pointer-events:none;aspect-ratio:2;transform-origin:center;animation:dtTopWinnerEntrance 2.2s ease-in-out both;will-change:transform,opacity}
+.dt-top-victory-intro img{display:block;width:100%;height:100%;object-fit:contain}
+@keyframes dtTopWinnerEntrance {
+  0%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1)}
+  20%{opacity:1;transform:translate3d(calc(-50% + var(--dt-intro-dx)*.15),calc(-50% + var(--dt-intro-dy)*.75),0) scale(1.06)}
+  62%,82%{opacity:1;transform:translate3d(calc(-50% + var(--dt-intro-dx)),calc(-50% + var(--dt-intro-dy)),0) scale(var(--dt-intro-scale))}
+  100%{opacity:0;transform:translate3d(calc(-50% + var(--dt-intro-dx)),calc(-50% + var(--dt-intro-dy) - 5px),0) scale(var(--dt-intro-scale))}
+}
+@media(prefers-reduced-motion:reduce){.dt-top-victory-intro{animation:none!important;opacity:1;transform:translate3d(calc(-50% + var(--dt-intro-dx)),calc(-50% + var(--dt-intro-dy)),0) scale(var(--dt-intro-scale))}}
 /* Tiger-only foreground fix. Keep the existing board dimensions and Dragon animation. */
 .dt-tiger-foreground{position:absolute;inset:0;z-index:40;pointer-events:none;isolation:isolate;overflow:visible}
 .dt-tiger-foreground .dt-tiger-emerge{position:absolute;left:66%;top:62%;width:72%;aspect-ratio:1;transform:translate(-50%,-50%);perspective:none;overflow:visible;z-index:1}
@@ -625,6 +657,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  {!photoReady && <svg className="dt-roof" viewBox="0 0 450 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48Q106 53 225 3Q344 53 450 48V82H0Z" fill="#172f8a" stroke="#eaa84a" strokeWidth="4"/>{Array.from({length:27},(_,i)=><circle key={i} cx={9+i*16.6} cy="75" r="8" fill="#25459e" stroke="#5075ca" strokeWidth="2"/>)}<path d="M137 45Q225 14 313 45L303 66Q225 52 147 66Z" fill="#742b43" stroke="#f3ad4a" strokeWidth="3"/><path d="M0 85H450" stroke="#e69c47" strokeWidth="5"/></svg>}
  {sides.map((side,i)=><div key={side} className={'dt-combatant dt-panel-'+side.toLowerCase()} data-winner={phase==='result'&&winner===side} style={{gridColumn:i===0?1:3,gridRow:1}}>{topBeast(side)}<div className="dt-card" key={visible?'face':'back'} data-face={visible} data-red={visible&&!!cards&&['♥','♦'].includes(cards[i].suit)} data-winning={phase==='result'&&winner===side} aria-label={visible&&cards?side+' card '+cards[i].rank+cards[i].suit:side+' face-down card'}>{visible&&cards?(cards[i].rank===10&&cards[i].suit==='♦'&&phase==='result'&&winner===side?<Art name="card-10-diamonds" className="dt-card-art"/>:cards[i].rank===9&&cards[i].suit==='♥'?<Art name="card-9-hearts" className="dt-card-art"/>:<><small>{['A','2','3','4','5','6','7','8','9','10','J','Q','K'][cards[i].rank-1]}</small>{cards[i].suit}</>):'◆'}</div></div>)}
  <span className="dt-vs" style={{gridColumn:2,gridRow:1}}><Art name="vs"/></span></div>
+ {introSide&&introAnchor&&<div className="dt-top-victory-intro" style={introAnchor} key={'intro-'+round+'-'+introSide} aria-hidden="true"><img src={'/assets/top-'+introSide.toLowerCase()+'.svg'} alt="" draggable={false}/></div>}
  <div className="dt-strip" aria-live="polite">{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Showdown…':winner+' wins!'}</div>
  <div className="dt-history" aria-label="Last 20 rounds">{history.length?history.slice(0,12).map((side,i)=><span className="dt-result-chip" key={i} data-side={side} title={side}><Art name={badges[side]}/></span>):<span className="dt-history-label">No rounds yet</span>}<button className="dt-svg-btn" onClick={()=>toggleInfo('history')} aria-label="View round history"><Art name="history"/></button></div>
  <div className="dt-choices">{(['Tie','Dragon','Tiger'] as const).map(side=><button key={side} type="button" className={'dt-choice dt-panel dt-panel-'+side.toLowerCase()} data-phase={phase} data-winner={phase==='result'&&winner===side} data-loser={phase==='result'&&winner!==side} disabled={phase!=='choose'} aria-pressed={choice===side} onClick={()=>choose(side)}>
