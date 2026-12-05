@@ -40,6 +40,27 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const choose=(side:Side)=>{setChoice(side);setPrevious(side);};
  const toggleInfo=(value:'history'|'avatars'|'help')=>setInfo(old=>old===value?null:value);
  const [round,setRound]=useState(1);
+ const [players,setPlayers]=useState(()=>[1,2,3,4,5,6].map((avatar,index)=>({id:index+1,avatar})));
+ const [arrivingPlayers,setArrivingPlayers]=useState<number[]>([]);
+ useEffect(()=>{
+   if(round<=1||(round-1)%5!==0)return;
+   const cycle=Math.floor((round-1)/5);
+   const count=cycle%2===1?2:1;
+   const start=(cycle*2)%6;
+   setPlayers(current=>{
+     const next=[...current];
+     const firstId=Math.max(...current.map(player=>player.id))+1;
+     for(let index=0;index<count;index++){
+       const slot=(start+index)%6;
+       const outgoing=next[slot];
+       next[slot]={id:firstId+index,avatar:outgoing.avatar%6+1};
+     }
+     setArrivingPlayers(next.slice(start,start+count).map(player=>player.id));
+     return next;
+   });
+   const timer=window.setTimeout(()=>setArrivingPlayers([]),900);
+   return ()=>window.clearTimeout(timer);
+ },[round]);
  const [phase,setPhase]=useState<'choose'|'deal'|'reveal'|'result'>('choose');
  const boardRef=useRef<HTMLDivElement>(null);
  const [demo,setDemo]=useState<DemoState>(()=>emptyDemo(1));
@@ -393,6 +414,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-choice-count{position:relative;z-index:4;font-size:clamp(11px,3.1vw,18px)}
 .dt-photo .dt-choice-count{font-size:clamp(10px,3.4cqw,18px)}
 .dt-demo-count-label{font-size:.66em;color:#fff9dd;margin-right:3px;white-space:nowrap}
+.dt-photo .dt-profile-enter{animation:dtPlayerJoin .8s cubic-bezier(.18,.72,.3,1) both}
+@keyframes dtPlayerJoin{0%{opacity:0;transform:scale(.45) translateY(12px);filter:brightness(1.8)}65%{opacity:1;transform:scale(1.12) translateY(-3px);filter:brightness(1.3)}100%{opacity:1;transform:scale(1) translateY(0);filter:none}}
 .dt-photo .dt-profile{width:13%}
 .dt-photo .dt-profile .dt-svg{aspect-ratio:1.08}
 .dt-photo .dt-choice-middle .dt-choice-name,.dt-photo .dt-choice-sub{z-index:3}
@@ -507,7 +530,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <span className="dt-tiger-sparks">{Array.from({length:22},(_,j)=><i key={j} style={{'--dt-angle':(j*360/22)+'deg','--dt-reach':(45+(j%5)*16)+'px','--dt-delay':(j%9)*.12+'s'} as CSSProperties}/>)}</span>
  <img className="dt-tiger-character" src={tigerSource} alt="" draggable={false} loading="eager" onError={()=>setTigerSource(src=>src==='/assets/tiger-emerge.webp'?'/assets/dragon-tiger/tiger-emerge.svg':sideIcon.Tiger)}/>
  </div></div>}
- <div className="dt-profiles" aria-label="Decorative avatar gallery, not live players">{[1,2,3,4,5,6].map(n=><span className="dt-profile" key={n}><Art name={'avatar-'+n}/><small>Avatar {n}</small></span>)}</div>
+ <div className="dt-profiles" aria-label="Decorative avatar gallery, not live players">{players.map(player=><span className={'dt-profile'+(arrivingPlayers.includes(player.id)?' dt-profile-enter':'')} key={player.id}><Art name={'avatar-'+player.avatar}/><small>Player {player.id}</small></span>)}</div>
  <div className="dt-demo-flight-layer" aria-hidden="true">{demo.round===round&&demo.flying.map(chip=><span className="dt-demo-flight" key={chip.id} style={{'--dt-sx':chip.sx+'%','--dt-sy':chip.sy+'%','--dt-dx':(chip.ex-chip.sx)+'cqw','--dt-dy':(chip.ey-chip.sy)+'cqh','--dt-fx':((chip.ex-chip.sx)*.5)+'cqw','--dt-fy':((chip.ey-chip.sy)*.5+5)+'cqh','--dt-ex':chip.ex+'%','--dt-ey':chip.ey+'%','--dt-mx':((chip.sx+chip.ex)/2)+'%','--dt-my':(Math.min(chip.sy,chip.ey)-5)+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</div>
  <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
  <div className="dt-landscape-space"/>
