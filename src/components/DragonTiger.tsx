@@ -47,17 +47,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    const cycle=Math.floor((round-1)/5);
    const count=cycle%2===1?2:1;
    const start=(cycle*2)%6;
-   setPlayers(current=>{
-     const next=[...current];
-     const firstId=Math.max(...current.map(player=>player.id))+1;
-     for(let index=0;index<count;index++){
-       const slot=(start+index)%6;
-       const outgoing=next[slot];
-       next[slot]={id:firstId+index,avatar:outgoing.avatar%6+1};
-     }
-     setArrivingPlayers(next.slice(start,start+count).map(player=>player.id));
-     return next;
-   });
+   const incomingIds=Array.from({length:count},(_,index)=>100+cycle*10+index);
+   setPlayers(current=>current.map((player,slot)=>{
+     const incomingIndex=(slot-start+6)%6;
+     return incomingIndex<count?{id:incomingIds[incomingIndex],avatar:player.avatar%6+1}:player;
+   }));
+   setArrivingPlayers(incomingIds);
    const timer=window.setTimeout(()=>setArrivingPlayers([]),900);
    return ()=>window.clearTimeout(timer);
  },[round]);
