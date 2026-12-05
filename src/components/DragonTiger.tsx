@@ -149,6 +149,18 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  },[round,phase,photoReady]);
  const winner:Side|null=cards?(cards[0].rank===cards[1].rank?'Tie':cards[0].rank>cards[1].rank?'Dragon':'Tiger'):null;
  useEffect(()=>{
+   if(phase!=='result'||!winner)return;
+   const sides:Side[]=['Tie','Tie','Dragon','Tiger','Dragon','Tiger'];
+   const winners=players.filter((_,index)=>sides[index]===winner);
+   const earned:Record<number,number>={};
+   winners.forEach((player,index)=>{earned[player.id]=500+((round*317+index*809)%4500);});
+   setProfits(old=>{const next={...old};Object.keys(earned).forEach(id=>{next[Number(id)]=(next[Number(id)]||0)+earned[Number(id)];});return next;});
+   setProfitBumps(earned);
+   const timer=window.setTimeout(()=>setProfitBumps({}),1800);
+   return ()=>window.clearTimeout(timer);
+ },[phase,winner,round,players]);
+
+ useEffect(()=>{
  const id=window.setTimeout(()=>{
  if(phase==='choose'&&seconds>1){setSeconds(seconds-1);return;}
  if(phase==='choose'){setCards(deal());setPhase('deal');return;}
