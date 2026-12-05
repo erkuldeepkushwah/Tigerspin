@@ -166,7 +166,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    winners.forEach((player,index)=>{earned[player.id]=500+((round*317+index*809)%4500);});
    setProfits(old=>{const next={...old};Object.keys(earned).forEach(id=>{next[Number(id)]=(next[Number(id)]||0)+earned[Number(id)];});return next;});
    setProfitBumps(earned);
-   const timer=window.setTimeout(()=>setProfitBumps({}),1800);
+   const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+   const timer=window.setTimeout(()=>setProfitBumps({}),mobile?4200:1800);
    return ()=>window.clearTimeout(timer);
  },[phase,winner,round,players]);
 
@@ -523,7 +524,31 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-tiger-foreground .dt-tiger-sparks{z-index:4}
 @keyframes dtTigerVisibleVictory{0%{opacity:.85;transform:translate(0,10%) scale(.42)}18%{opacity:1;transform:translate(-14%,-9%) scale(.94)}36%{opacity:1;transform:translate(-15%,-15%) scale(1.06)}52%{opacity:1;transform:translate(-14%,-9%) scale(1)}72%{opacity:1;transform:translate(-15%,-13%) scale(1.06)}89%{opacity:1;transform:translate(-12%,-6%) scale(.94)}100%{opacity:1;transform:translate(-8%,0) scale(.78)}}
 @media(prefers-reduced-motion:reduce){.dt-tiger-foreground .dt-tiger-character{animation:none!important;opacity:1;transform:translate(-12%,-8%) scale(.9)}}
+/* Keep mobile demo rewards readable and animate the top beasts gently without expensive filters. */
+@keyframes dtMobileProfitPop {
+  0% { opacity:0; transform:translate3d(0,6px,0) scale(.9); }
+  12% { opacity:1; transform:translate3d(0,-2px,0) scale(1); }
+  72% { opacity:1; transform:translate3d(0,-10px,0) scale(1); }
+  100% { opacity:0; transform:translate3d(0,-22px,0) scale(1); }
+}
+@keyframes dtMobileTopDragon {
+  0%,100% { transform:translate3d(0,0,0) rotate(-1deg); }
+  50% { transform:translate3d(1px,-6px,0) rotate(1.5deg); }
+}
+@keyframes dtMobileTopTiger {
+  0%,100% { transform:translate3d(0,0,0) rotate(1deg); }
+  50% { transform:translate3d(-1px,-6px,0) rotate(-1.5deg); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .dt-profit-bump { animation:none!important; opacity:1; transform:translateY(-4px); }
+}
 @media (pointer: coarse), (max-width: 600px) {
+  .dt-profit-bump { animation:dtMobileProfitPop 4.2s linear both; will-change:transform,opacity; }
+  .dt-photo .dt-combatant .dt-top-beast,
+  .dt-photo .dt-combatant .dt-top-beast img { filter:none; }
+  .dt-photo .dt-combatant .dt-top-beast img { will-change:transform; backface-visibility:hidden; }
+  .dt-photo .dt-combatant .dt-top-dragon img { animation:dtMobileTopDragon 8s ease-in-out infinite; }
+  .dt-photo .dt-combatant .dt-top-tiger img { animation:dtMobileTopTiger 8.5s ease-in-out infinite; }
   .dt-photo .dt-tiger-vortex, .dt-photo .dt-dragon-vortex,
   .dt-photo .dt-tiger-wave, .dt-photo .dt-dragon-wave,
   .dt-photo .dt-tiger-portal, .dt-photo .dt-dragon-portal,
