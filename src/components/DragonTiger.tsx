@@ -27,19 +27,24 @@ const Art=({name,className=''}:{name:string;className?:string})=><img className=
 const badges:Record<Side,string>={Dragon:'dragon-badge',Tiger:'tiger-badge',Tie:'tie-badge'};
 type Card={rank:number;suit:string};
 function WinSprite({side}:{side:'Dragon'|'Tiger'}){
- const [frame,setFrame]=useState(0);
+ const columns=6;
  const rows=side==='Dragon'?6:4;
- const frameCount=side==='Dragon'?36:12;
+ const frameCount=columns*rows;
+ const [frame,setFrame]=useState(0);
  useEffect(()=>{
-   const timer=window.setInterval(()=>setFrame(current=>(current+1)%frameCount),72);
+   const timer=window.setInterval(()=>setFrame(current=>(current+1)%frameCount),80);
    return ()=>window.clearInterval(timer);
  },[frameCount]);
- const frameIndex=side==='Dragon'?frame:6+frame;
- const column=frameIndex%6;
- const row=Math.floor(frameIndex/6);
- const vertical=rows===6?row*20:row/3*100;
- return <span className="dt-win-clip dt-win-sheet" aria-hidden="true" style={{backgroundImage:'url(/assets/dragon-tiger/'+side+'-Win-Clean.webp)',backgroundSize:'600% '+(rows*100)+'%',backgroundPosition:column*20+'% '+vertical+'%'}}/>;
+ const column=frame%columns;
+ const row=Math.floor(frame/columns);
+ return <span className="dt-win-clip" aria-hidden="true"><img
+   src={'/assets/dragon-tiger/'+side+'-Win-Clean.webp'}
+   alt="" draggable={false}
+   style={{position:'absolute',left:(-column*100)+'%',top:(-row*100)+'%',width:(columns*100)+'%',height:(rows*100)+'%',maxWidth:'none',objectFit:'fill'}}
+ /></span>;
 }
+
+
 function deal():[Card,Card] {
  const deck=Array.from({length:52},(_,i)=>({rank:i%13+1,suit:['♠','♥','♦','♣'][Math.floor(i/13)]}));
  const pick=(n:number)=>{const a=new Uint32Array(1);const limit=2**32-(2**32%n);do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n;};
@@ -456,7 +461,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   .dt-photo .dt-demo-flight { animation-duration: 1.68s; }
 }
 
-.dt-win-clip{display:block;width:100%;height:100%;background-repeat:no-repeat}
+.dt-win-clip{display:block;position:relative;width:100%;height:100%;overflow:hidden}
 /* Tiger-only foreground fix. Keep the existing board dimensions and Dragon animation. */
 .dt-tiger-foreground{position:absolute;inset:0;z-index:40;pointer-events:none;isolation:isolate;overflow:visible}
 .dt-tiger-foreground .dt-tiger-emerge{position:absolute;left:66%;top:62%;width:72%;aspect-ratio:1;transform:translate(-50%,-50%);perspective:none;overflow:visible;z-index:1}
