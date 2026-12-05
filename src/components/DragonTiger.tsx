@@ -323,13 +323,13 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-reference-image{visibility:visible}
 .dt-photo .dt-art,.dt-photo .dt-roof,.dt-photo .dt-landscape-space{display:none}
 .dt-photo .dt-topbar{position:absolute;top:1.2%;left:2%;right:2%;padding:0}
-.dt-photo .dt-arena{position:absolute;top:13.5%;left:24.5%;right:24.5%;height:8.5%;min-height:0;margin:0;padding:0;align-items:center}
+.dt-photo .dt-arena{position:absolute;top:16.3%;left:0;right:0;height:11.6%;min-height:0;margin:0;padding:0;display:block}
 .dt-photo .dt-combatant .dt-actor{display:none}
 .dt-photo .dt-combatant{align-items:center}
 .dt-photo .dt-vs{margin:0;align-self:center;font-size:clamp(19px,7cqw,38px)}
 .dt-photo .dt-card{width:clamp(26px,11cqw,59px);font-size:clamp(17px,5cqw,29px)}
-.dt-photo .dt-strip{position:absolute;left:6%;right:6%;top:27%;height:2.7%;min-height:0;padding:0;border:0;background:transparent;font-size:clamp(11px,3.5cqw,19px)}
-.dt-photo .dt-history{position:absolute;left:6%;right:6%;top:27.5%;height:2.5%;min-height:0;padding:0 4px;border:0;background:transparent}
+.dt-photo .dt-strip{position:absolute;left:6%;right:6%;top:28.5%;height:3.2%;min-height:0;padding:0 4px;border-block:1px solid #b66f3e;background:linear-gradient(90deg,#130d2e99,#231c58b8,#130d2e99);font-size:clamp(11px,3.5cqw,19px);z-index:4}
+.dt-photo .dt-history{position:absolute;left:6%;right:6%;top:32.1%;height:3.4%;min-height:0;padding:0 4px;border-bottom:1px solid #b66f3e;background:#130c2788;z-index:4}
 .dt-photo .dt-result-chip{min-width:clamp(15px,5cqw,25px);height:clamp(15px,4.8cqw,24px);font-size:clamp(9px,2.5cqw,13px)}
 .dt-photo .dt-choices{position:absolute;inset:0;display:block;padding:0;pointer-events:none}
 .dt-photo .dt-choice{position:absolute;display:flex;pointer-events:auto;padding:0;border:0;border-radius:4cqw;box-shadow:none;background:transparent;min-height:0;overflow:hidden}
@@ -432,24 +432,31 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-topbar .dt-brand{padding:5px 9px;border:1px solid #d4a455;border-radius:7px;background:linear-gradient(#784322,#2b1622);line-height:1.2}
 .dt-demo-label{display:block;font-size:.62em;letter-spacing:0;color:#fff8da}
 .dt-photo .dt-topbar{top:3.2%;z-index:10}
-.dt-photo .dt-arena{top:16.3%;left:25%;right:25%;height:10.3%;grid-template-columns:1fr .7fr 1fr;gap:0;align-items:center}
-.dt-photo .dt-combatant{position:static}
-.dt-photo .dt-combatant .dt-top-beast{top:50%;transform:translateY(-50%);width:30cqw;max-width:none}
-.dt-photo .dt-combatant .dt-top-dragon{left:-30cqw}
-.dt-photo .dt-combatant .dt-top-tiger{right:-30cqw}
+/* Use the background's VS/roof coordinates, not grid auto-placement. */
+.dt-photo .dt-combatant{position:absolute;top:0;bottom:0;width:50%;display:block;isolation:auto;overflow:visible;pointer-events:none}
+.dt-photo .dt-combatant.dt-panel-dragon{left:0}
+.dt-photo .dt-combatant.dt-panel-tiger{right:0}
+.dt-photo .dt-combatant .dt-card{position:absolute;top:50%;translate:-50% -50%;margin:0}
+.dt-photo .dt-combatant.dt-panel-dragon .dt-card{left:71%}
+.dt-photo .dt-combatant.dt-panel-tiger .dt-card{left:29%}
+.dt-photo .dt-combatant .dt-top-beast{top:50%;transform:translateY(-50%);width:52%;max-width:none;height:100%;margin:0;display:grid!important;place-items:center}
+.dt-photo .dt-combatant .dt-top-beast img{width:100%;max-height:100%;object-fit:contain}
+.dt-photo .dt-combatant .dt-top-dragon{left:1%}
+.dt-photo .dt-combatant .dt-top-tiger{right:1%}
 .dt-photo .dt-combatant .dt-top-dragon img{animation:dtTopDragonMove 3s ease-in-out infinite}
 .dt-photo .dt-combatant .dt-top-tiger img{animation:dtTopTigerMove 3.2s ease-in-out infinite}
 @keyframes dtTopDragonMove{0%,100%{transform:translate(0,0) rotate(-1deg)}50%{transform:translate(3px,-3px) rotate(1.5deg)}}
 @keyframes dtTopTigerMove{0%,100%{transform:translate(0,0) rotate(1deg)}50%{transform:translate(-3px,-3px) rotate(-1.5deg)}}
-.dt-photo .dt-card{width:clamp(29px,15cqw,81px);aspect-ratio:104/131}
+.dt-photo .dt-card{width:min(15cqw,81px);max-height:95%;aspect-ratio:104/131}
 .dt-vs .dt-svg{width:100%;max-height:100%;object-fit:contain}
-.dt-photo .dt-vs{display:block!important;visibility:hidden!important}
+.dt-photo .dt-vs{display:none!important;visibility:hidden!important}
 .dt-card .dt-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:5px}
 .dt-history .dt-svg-btn{flex:0 0 auto;width:9%;margin-left:auto}
 .dt-history .dt-result-chip{border:0;background:transparent;box-shadow:none}
 .dt-result-chip .dt-svg{height:100%;width:100%}
-.dt-photo .dt-history{height:2.7%;top:30.1%}
-.dt-photo .dt-result-chip{min-width:0;width:5.1cqw;height:5.1cqw}
+.dt-photo .dt-history .dt-svg-btn{height:100%;width:9%;max-width:42px}
+.dt-photo .dt-history .dt-svg-btn .dt-svg{height:100%;width:100%;object-fit:contain}
+.dt-photo .dt-result-chip{min-width:0;width:5.1cqw;height:min(5.1cqw,100%)}
 .dt-photo .dt-choice-count{top:1%;left:15%;width:70%;height:13%;background:var(--dt-mask-top)}
 .dt-photo .dt-panel-tie .dt-choice-count{top:1%;left:32%;width:36%;height:23%}
 .dt-photo .dt-choice-foot{left:25%;width:50%;bottom:1%;height:12%;background:var(--dt-mask-bottom)}
@@ -572,8 +579,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   .dt-photo .dt-bottom { grid-template-rows: minmax(0, 1fr); }
   .dt-photo .dt-bottom .dt-svg-btn { height: 100%; min-height: 0; }
   .dt-photo .dt-bottom .dt-svg { height: 100%; object-fit: contain; }
-  .dt-photo .dt-arena { grid-template-rows: minmax(0, 1fr); }
-  .dt-photo .dt-card { width: min(15cqw, 8cqh); }
+  .dt-photo .dt-card { width: min(15cqw, 8.7cqh); }
   .dt-photo .dt-toolbar {
     top: 93%;
     bottom: 0.6%;
