@@ -435,7 +435,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-arena{top:16.3%;left:25%;right:25%;height:10.3%;grid-template-columns:1fr .7fr 1fr;gap:0}
 .dt-photo .dt-card{width:clamp(29px,15cqw,81px);aspect-ratio:104/131}
 .dt-vs .dt-svg{width:100%;max-height:100%;object-fit:contain}
-.dt-photo .dt-vs{width:100%;height:100%;display:grid;place-items:center}
+.dt-photo .dt-vs{width:100%;height:100%;display:grid;place-items:center};visibility:hidden
 .dt-card .dt-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:5px}
 .dt-history .dt-svg-btn{flex:0 0 auto;width:9%;margin-left:auto}
 .dt-history .dt-result-chip{border:0;background:transparent;box-shadow:none}
