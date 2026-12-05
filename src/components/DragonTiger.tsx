@@ -544,9 +544,9 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
     filter: none;
   }
   @keyframes dtMobileFlight {
-    0% { opacity: .85; transform: translate(-50%, -50%) rotate(-25deg) scale(.6); }
-    42% { opacity: 1; transform: translate(var(--dt-fx), var(--dt-fy)) rotate(145deg) scale(1.15); }
-    100% { opacity: 1; transform: translate(var(--dt-dx), var(--dt-dy)) translate(-50%, -50%) rotate(var(--dt-chip-rot)) scale(.9); }
+    0% { left: var(--dt-sx); top: var(--dt-sy); opacity: .9; transform: translate(-50%, -50%) rotate(-25deg) scale(.65); }
+    42% { left: var(--dt-mx); top: var(--dt-my); opacity: 1; transform: translate(-50%, -50%) rotate(145deg) scale(1.15); }
+    100% { left: var(--dt-ex); top: var(--dt-ey); opacity: 1; transform: translate(-50%, -50%) rotate(var(--dt-chip-rot)) scale(.95); }
   }
   .dt-photo .dt-demo-pile-chip { width: 20%; max-width: 39px; filter: none; }
   .dt-photo .dt-tiger-sparks, .dt-photo .dt-dragon-sparks { display: none; }
