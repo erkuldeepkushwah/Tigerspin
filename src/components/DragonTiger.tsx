@@ -90,6 +90,33 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const boardRef=useRef<HTMLDivElement>(null);
  const [demo,setDemo]=useState<DemoState>(()=>emptyDemo(1));
  useEffect(()=>{setDemo(emptyDemo(round));},[round]);
+ useEffect(()=>{
+   if(info!=='avatars'||(phase!=='choose'&&phase!=='deal'))return;
+   const board=boardRef.current;
+   if(!board)return;
+   const launch=()=>{
+     const bounds=board.getBoundingClientRect();
+     if(!bounds.width||!bounds.height)return;
+     const rows=Array.from(board.querySelectorAll<HTMLElement>('.dt-player-row'));
+     const targets=Object.fromEntries(demoSides.map(side=>[side,board.querySelector('.dt-choice.dt-panel-'+side.toLowerCase())?.getBoundingClientRect()])) as Record<Side,DOMRect|undefined>;
+     const chips=rows.map((row,index)=>{
+       const source=row.querySelector('img')?.getBoundingClientRect();
+       const side=row.dataset.side as Side;
+       const target=targets[side];
+       if(!source||!target)return null;
+       const seed=Date.now()+index*19;
+       const x=side==='Tie'?(index%2===0?25:70):35+seed%30;
+       const y=side==='Tie'?50:38+seed%22;
+       const px=(v:number)=>(v-bounds.left)/bounds.width*100;
+       const py=(v:number)=>(v-bounds.top)/bounds.height*100;
+       return {id:'list-'+seed+'-'+index,side,value:demoValues[seed%demoValues.length],age:0,sx:px(source.left+source.width/2),sy:py(source.top+source.height/2),ex:px(target.left+target.width*x/100),ey:py(target.top+target.height*y/100),x,y,rotation:seed%70-35} as DemoChip;
+     }).filter((chip):chip is DemoChip=>chip!==null);
+     if(chips.length)setDemo(old=>({...old,flying:[...old.flying,...chips]}));
+   };
+   launch();
+   const timer=window.setInterval(launch,1300);
+   return ()=>window.clearInterval(timer);
+ },[info,playerTab,phase,round]);
  // Decorative, deterministic chip choreography. No real players, stakes or payouts.
  useEffect(()=>{
  if(phase!=='choose'&&phase!=='deal')return;
@@ -438,6 +465,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-toolbar .dt-svg-btn{height:100%;width:auto;aspect-ratio:1}
 .dt-photo .dt-toolbar .dt-svg{height:100%;width:100%}
 .dt-photo .dt-rules{top:80.4%;bottom:auto;left:19%;right:19%;z-index:12;text-align:center;background:#100c25cf}
+.dt-photo .dt-demo-flight-layer.dt-demo-flight-front{z-index:40}
 .dt-player-modal{position:absolute;z-index:30;left:5%;right:5%;top:19%;max-height:66%;overflow:hidden;border:2px solid #d48a45;border-radius:12px;background:#24101eef;box-shadow:0 0 0 999px #0009,0 8px 28px #000c;color:#ffe3ab;padding:10px}
 .dt-player-modal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 8% 10px}
 .dt-player-modal-tabs button{border:0;border-radius:9px;padding:10px 5px;background:linear-gradient(#f2c31a,#cb6810);color:#fff5d6;font-weight:900;font-size:clamp(13px,4cqw,19px)}
@@ -580,12 +608,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <img className="dt-tiger-character" src={tigerSource} alt="" draggable={false} loading="eager" onError={()=>setTigerSource(src=>src==='/assets/tiger-emerge.webp'?'/assets/dragon-tiger/tiger-emerge.svg':sideIcon.Tiger)}/>
  </div></div>}
  <div className="dt-profiles" aria-label="Demo players">{players.map(player=><span className={'dt-profile'+(arrivingPlayers.includes(player.id)?' dt-profile-enter':'')} key={player.id}><Art name={'avatar-'+player.avatar}/><small>Player {player.id}</small>{profitBumps[player.id]&&<b className="dt-profit-bump">+₹{profitBumps[player.id].toLocaleString('en-IN')}</b>}</span>)}</div>
- <div className="dt-demo-flight-layer" aria-hidden="true">{demo.round===round&&demo.flying.map(chip=><span className="dt-demo-flight" key={chip.id} style={{'--dt-sx':chip.sx+'%','--dt-sy':chip.sy+'%','--dt-dx':(chip.ex-chip.sx)+'cqw','--dt-dy':(chip.ey-chip.sy)+'cqh','--dt-fx':((chip.ex-chip.sx)*.5)+'cqw','--dt-fy':((chip.ey-chip.sy)*.5+5)+'cqh','--dt-ex':chip.ex+'%','--dt-ey':chip.ey+'%','--dt-mx':((chip.sx+chip.ex)/2)+'%','--dt-my':(Math.min(chip.sy,chip.ey)-5)+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</div>
+ <div className={'dt-demo-flight-layer'+(info==='avatars'?' dt-demo-flight-front':'')} aria-hidden="true">{demo.round===round&&demo.flying.map(chip=><span className="dt-demo-flight" key={chip.id} style={{'--dt-sx':chip.sx+'%','--dt-sy':chip.sy+'%','--dt-dx':(chip.ex-chip.sx)+'cqw','--dt-dy':(chip.ey-chip.sy)+'cqh','--dt-fx':((chip.ex-chip.sx)*.5)+'cqw','--dt-fy':((chip.ey-chip.sy)*.5+5)+'cqh','--dt-ex':chip.ex+'%','--dt-ey':chip.ey+'%','--dt-mx':((chip.sx+chip.ex)/2)+'%','--dt-my':(Math.min(chip.sy,chip.ey)-5)+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</div>
  <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
  <div className="dt-landscape-space"/>
  <footer className="dt-bottom"><button className="dt-svg-btn" onClick={()=>toggleInfo('help')} aria-label="Jackpot artwork information"><Art name="jackpot"/></button><button className="dt-svg-btn" onClick={()=>toggleInfo('help')} aria-label="Practice help"><Art name="chat"/></button><span className="dt-score">Score: {score}</span><button className="dt-svg-btn" onClick={()=>{throwDemoChips();setPlayerTab('online');setInfo('avatars');}} aria-label="Show demo players"><Art name="players"/></button><button className="dt-svg-btn" onClick={onToggleMusic} aria-label={musicEnabled?'Turn music off':'Turn music on'}><Art name="settings"/></button></footer>
  <div className="dt-toolbar" aria-label="Decorative prediction markers">{[1,5,10,20].map(value=><button className="dt-svg-btn" key={value} type="button" aria-label={'Choose marker '+value+' (visual only)'} aria-pressed={marker===value} onClick={()=>setMarker(value)}><Art name={'chip-'+value}/></button>)}<button className="dt-svg-btn" type="button" disabled={phase!=='choose'||!previous} aria-label="Repeat previous free prediction" onClick={()=>previous&&choose(previous)}><Art name="rebet"/></button></div>
- {info==='avatars'?<section className="dt-player-modal" aria-label="Demo players"><button className="dt-player-close" aria-label="Close players" onClick={()=>setInfo(null)}>×</button><div className="dt-player-modal-tabs"><button aria-pressed={playerTab==='online'} onClick={()=>setPlayerTab('online')}>👥 Online</button><button aria-pressed={playerTab==='winner'} onClick={()=>setPlayerTab('winner')}>🏆 Winner</button></div><div className="dt-player-list">{(playerTab==='winner'?[...players].filter(player=>(profits[player.id]||0)>0).sort((a,b)=>(profits[b.id]||0)-(profits[a.id]||0)):players).map(player=><div className="dt-player-row" key={player.id}><Art name={'avatar-'+player.avatar}/><span className="dt-player-name">Player {player.id}</span><b className="dt-player-amount">₹ {(profits[player.id]||0).toLocaleString('en-IN')} DEMO</b></div>)}{playerTab==='winner'&&!players.some(player=>(profits[player.id]||0)>0)&&<p>Winner amounts appear after a round. Demo only.</p>}</div></section>:info&&<div className="dt-info" role="status"><button aria-label="Close information" onClick={()=>setInfo(null)}>×</button>{info==='history'?(history.length?'Recent results: '+history.join(' · '):'No completed rounds yet.'):'Free practice only. Chips and displayed amounts are demo values, not money.'}</div>}
+ {info==='avatars'?<section className="dt-player-modal" aria-label="Demo players"><button className="dt-player-close" aria-label="Close players" onClick={()=>setInfo(null)}>×</button><div className="dt-player-modal-tabs"><button aria-pressed={playerTab==='online'} onClick={()=>setPlayerTab('online')}>👥 Online</button><button aria-pressed={playerTab==='winner'} onClick={()=>setPlayerTab('winner')}>🏆 Winner</button></div><div className="dt-player-list">{(playerTab==='winner'?[...players].filter(player=>(profits[player.id]||0)>0).sort((a,b)=>(profits[b.id]||0)-(profits[a.id]||0)):players).map(player=><div className="dt-player-row" data-side={(['Tie','Tie','Dragon','Tiger','Dragon','Tiger'] as Side[])[players.findIndex(item=>item.id===player.id)]} key={player.id}><Art name={'avatar-'+player.avatar}/><span className="dt-player-name">Player {player.id}</span><b className="dt-player-amount">₹ {(profits[player.id]||0).toLocaleString('en-IN')} DEMO</b></div>)}{playerTab==='winner'&&!players.some(player=>(profits[player.id]||0)>0)&&<p>Winner amounts appear after a round. Demo only.</p>}</div></section>:info&&<div className="dt-info" role="status"><button aria-label="Close information" onClick={()=>setInfo(null)}>×</button>{info==='history'?(history.length?'Recent results: '+history.join(' · '):'No completed rounds yet.'):'Free practice only. Chips and displayed amounts are demo values, not money.'}</div>}
  <details className="dt-rules"><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Predictions are free and award one score point when correct.</p></details>
  </div></main>;
 }
