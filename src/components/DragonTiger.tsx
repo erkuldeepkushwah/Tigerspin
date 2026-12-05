@@ -34,12 +34,14 @@ function WinnerCelebration({side}:{side:'Dragon'|'Tiger'}){
  const [frame,setFrame]=useState(0);
  const [ready,setReady]=useState(false);
  useEffect(()=>{
-   if(!ready || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
-   const timer=window.setInterval(()=>setFrame(previous=>(previous+1)%16),mobile?240:140);
-   return ()=>window.clearInterval(timer);
- },[ready]);
- return <div className="dt-win-foreground" aria-hidden="true"><div className="dt-center-celebration">
+   if(!ready || frame>=16)return;
+   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const frameMs=Math.round((frame+1)*5000/16)-Math.round(frame*5000/16);
+   const timer=window.setTimeout(()=>setFrame(reduced?16:frame+1),reduced?5000:frameMs);
+   return ()=>window.clearTimeout(timer);
+ },[ready,frame]);
+ if(frame===16)return null;
+ return <div className="dt-win-foreground" aria-hidden="true"><div className="dt-center-celebration" data-side={side}>
    <img src={celebrationUrl(side)} onLoad={()=>setReady(true)} alt="" style={{transform:`translate(${-(frame%4)*25}%, ${-Math.floor(frame/4)*25}%)`}}/>
  </div></div>;
 }
@@ -443,6 +445,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 }
 
 .dt-center-celebration{position:absolute;top:50%;left:50%;width:min(76%,48dvh);aspect-ratio:1;overflow:hidden;transform:translate(-50%,-50%)}
+.dt-center-celebration[data-side=Dragon]{width:min(92%,58dvh)}
 .dt-center-celebration img{display:block;width:400%;height:400%;max-width:none;max-height:none}
 /* One exclusive overlay hosts exactly one winning sprite sheet. */
 .dt-win-foreground{position:absolute;inset:0;z-index:40;pointer-events:none;isolation:isolate;overflow:visible}
