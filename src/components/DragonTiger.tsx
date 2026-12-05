@@ -245,6 +245,17 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-combatant .dt-top-beast img{display:block!important;visibility:visible!important;opacity:1;width:100%;height:auto;max-width:none;}
 .dt-combatant .dt-top-dragon{left:-22%}
 .dt-combatant .dt-top-tiger{right:-22%}
+
+/* Subtle idle motion on both character images; preserve the positioned wrappers. */
+.dt-combatant .dt-top-beast img{transform-origin:50% 78%;animation:dtBeastIdle 4.2s ease-in-out infinite}
+.dt-combatant .dt-top-dragon img{animation-delay:-.6s}
+.dt-combatant .dt-top-tiger img{animation-duration:4.8s;animation-delay:-2s}
+@keyframes dtBeastIdle{
+  0%,100%{transform:translate3d(0,0,0) rotate(-.7deg) scale(1)}
+  50%{transform:translate3d(0,-4px,0) rotate(.7deg) scale(1.025)}
+}
+@media(prefers-reduced-motion:reduce){.dt-combatant .dt-top-beast img{animation:none!important;transform:none}}
+
 .dt-combatant .dt-card{position:relative;z-index:5}
 .dt-combatant.dt-panel-tiger{flex-direction:row-reverse}
 .dt-combatant .dt-actor img{filter:drop-shadow(0 0 8px var(--dt-aura))}
