@@ -102,7 +102,7 @@ async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boo
  }
  return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
 }
-// Blend neighboring decoded poses on display refreshes while keeping the 2-second cycle.
+// Display decoded poses sequentially, one frame at a time over the 2-second cycle.
 type BeastDecoder={
  tracks:{ready:Promise<unknown>;selectedTrack?:{frameCount:number}|null};
  decode(options:{frameIndex:number}):Promise<{image:VideoFrame}>;
@@ -130,7 +130,7 @@ function SmoothBeast({src,motion}:{src:string;motion:boolean}){
        await decoder.tracks.ready;
        const count=decoder.tracks.selectedTrack?.frameCount??0;
        if(count<2||count>64)throw new Error('Unsupported frame count');
-       // Retain eight evenly spaced source poses; blend them over the same two-second cycle.
+       // Retain eight evenly spaced source poses and display them individually.
        const poseCount=Math.min(count,8);
        for(let i=0;i<poseCount;i++){
          if(controller.signal.aborted)return;
@@ -144,18 +144,18 @@ function SmoothBeast({src,motion}:{src:string;motion:boolean}){
        const canvas=canvasRef.current,ctx=canvas?.getContext('2d');
        if(controller.signal.aborted||!canvas||!ctx)return;
        canvas.width=frames[0].width;canvas.height=frames[0].height;
+       // Render exactly one opaque source pose at a time, without crossfade or ghosting.
+       let lastIndex=-1;
        const draw=(now:number)=>{
          if(controller.signal.aborted||!frames.length)return;
-         const position=(now%2000)/2000*frames.length;
-         const index=Math.floor(position),mix=position-index;
-         ctx.clearRect(0,0,canvas.width,canvas.height);
-         ctx.globalCompositeOperation='source-over';
-         ctx.globalAlpha=1-mix;
-         ctx.drawImage(frames[index],0,0,canvas.width,canvas.height);
-         ctx.globalCompositeOperation='lighter';
-         ctx.globalAlpha=mix;
-         ctx.drawImage(frames[(index+1)%frames.length],0,0,canvas.width,canvas.height);
-         ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+         const index=Math.floor((now%2000)/2000*frames.length);
+         if(index!==lastIndex){
+           ctx.globalAlpha=1;
+           ctx.globalCompositeOperation='source-over';
+           ctx.clearRect(0,0,canvas.width,canvas.height);
+           ctx.drawImage(frames[index],0,0,canvas.width,canvas.height);
+           lastIndex=index;
+         }
          raf=requestAnimationFrame(draw);
        };
        draw(performance.now());
