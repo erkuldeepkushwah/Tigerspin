@@ -55,7 +55,44 @@ function deal():[Card,Card] {
  const pick=(n:number)=>{const a=new Uint32Array(1);const limit=2**32-(2**32%n);do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n;};
  return [deck.splice(pick(52),1)[0],deck[pick(51)]];
 }
+// Retiming the WebP's own frames is necessary: CSS cannot slow an animated WebP.
+async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boolean):Promise<string>{
+ const response=await fetch('/assets/dragon-tiger/Top-'+side+'.webp',{signal});
+ if(!response.ok)throw new Error('Character artwork unavailable');
+ const buffer=await response.arrayBuffer(),view=new DataView(buffer);
+ const tag=(offset:number)=>String.fromCharCode(view.getUint8(offset),view.getUint8(offset+1),view.getUint8(offset+2),view.getUint8(offset+3));
+ if(buffer.byteLength<12||tag(0)!=='RIFF'||tag(8)!=='WEBP')throw new Error('Invalid WebP');
+ const frames:number[]=[];
+ let animationOffset=-1;
+ for(let offset=12;offset+8<=buffer.byteLength;){
+   const size=view.getUint32(offset+4,true),next=offset+8+size+(size%2);
+   if(next>buffer.byteLength)throw new Error('Truncated WebP');
+   if(tag(offset)==='ANMF'&&size>=16)frames.push(offset+20);
+   if(tag(offset)==='ANIM'&&size>=6)animationOffset=offset+8;
+   offset=next;
+ }
+ if(!frames.length||animationOffset<0)throw new Error('Missing animated frames');
+ if(reduced)view.setUint16(animationOffset+4,1,true);
+ // Hold the neutral first pose, then play the remaining frames in a 1.5-second gesture.
+ frames.forEach((offset,index)=>{
+   const duration=reduced?0xffffff:index===0?3500:Math.round(index*1500/(frames.length-1))-Math.round((index-1)*1500/(frames.length-1));
+   view.setUint8(offset,duration&255);view.setUint8(offset+1,(duration>>8)&255);view.setUint8(offset+2,(duration>>16)&255);
+ });
+ return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
+}
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
+ const [beastUrls,setBeastUrls]=useState<Partial<Record<'Dragon'|'Tiger',string>>>({});
+ useEffect(()=>{
+   const controller=new AbortController(),urls:string[]=[];
+   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   for(const side of ['Dragon','Tiger'] as const){
+     retimedBeast(side,controller.signal,reduced).then(url=>{
+       if(controller.signal.aborted){URL.revokeObjectURL(url);return;}
+       urls.push(url);setBeastUrls(old=>({...old,[side]:url}));
+     }).catch(()=>{if(!controller.signal.aborted)setBeastUrls(old=>({...old,[side]:'/assets/dragon-tiger/Top-'+side+'.webp'}));});
+   }
+   return ()=>{controller.abort();urls.forEach(url=>URL.revokeObjectURL(url));};
+ },[]);
  const [photoReady,setPhotoReady]=useState(false);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
@@ -193,7 +230,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 
  const visible=phase==='reveal'||phase==='result';
  const sides=['Dragon','Tiger'] as const;
- const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} aria-hidden="true"><img src={'/assets/dragon-tiger/Top-'+side+'.webp'} alt="" draggable={false} decoding="async"/></span>;
+ const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} aria-hidden="true"><img src={beastUrls[side]} alt="" draggable={false} decoding="async"/></span>;
  return <main className="dt-screen"><style>{`
 @keyframes dtFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
 .dt-panel{position:relative;isolation:isolate;overflow:hidden;transition:border-color .4s,box-shadow .4s}
@@ -229,12 +266,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-combatant .dt-top-dragon{left:-22%}
 .dt-combatant .dt-top-tiger{right:-22%}
 
-/* One gentle idle gesture every five seconds on mobile and desktop. */
-.dt-combatant .dt-top-beast img{transform-origin:50% 78%;animation:dtBeastIdle 5s ease-in-out infinite}
-@keyframes dtBeastIdle{
-  0%,70%,100%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
-  85%{transform:translate3d(0,-3px,0) rotate(.7deg) scale(1.018)}
-}
+/* The artwork contains its own retimed animation; avoid a second CSS movement. */
+.dt-combatant .dt-top-beast img{animation:none;transform:none}
 @media(prefers-reduced-motion:reduce){.dt-combatant .dt-top-beast img{animation:none!important;transform:none}}
 
 .dt-combatant .dt-card{position:relative;z-index:5}
