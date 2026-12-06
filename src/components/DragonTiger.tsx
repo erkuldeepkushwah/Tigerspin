@@ -73,9 +73,9 @@ async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boo
  }
  if(!frames.length||animationOffset<0)throw new Error('Missing animated frames');
  if(reduced)view.setUint16(animationOffset+4,1,true);
- // Hold the neutral first pose, then play the remaining frames in a 1.5-second gesture.
+ // Reference video: mostly still top characters, with a brief gesture on a five-second loop.
  frames.forEach((offset,index)=>{
-   const duration=reduced?0xffffff:index===0?3500:Math.round(index*1500/(frames.length-1))-Math.round((index-1)*1500/(frames.length-1));
+   const duration=reduced?0xffffff:index===0?4200:Math.max(1,Math.round(index*800/Math.max(1,frames.length-1))-Math.round((index-1)*800/Math.max(1,frames.length-1)));
    view.setUint8(offset,duration&255);view.setUint8(offset+1,(duration>>8)&255);view.setUint8(offset+2,(duration>>16)&255);
  });
  return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
@@ -168,8 +168,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  observer.observe(board);
  board.querySelectorAll('.dt-profile .dt-svg,.dt-choice').forEach(el=>observer.observe(el));
  const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
- const tickMs=mobile?200:100;
- const landingTicks=Math.round((mobile?1200:600)/tickMs);
+ const tickMs=mobile?120:100;
+ const landingTicks=Math.round(600/tickMs);
  const pileLimit=mobile?10:12;
  const id=window.setInterval(()=>{
  if(document.hidden)return;
@@ -220,21 +220,22 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    const earned:Record<number,number>={};
    winners.forEach((player,index)=>{earned[player.id]=500+((round*317+index*809)%4500);});
    setProfits(old=>{const next={...old};Object.keys(earned).forEach(id=>{next[Number(id)]=(next[Number(id)]||0)+earned[Number(id)];});return next;});
-   setProfitBumps(earned);
-   const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
-   const timer=window.setTimeout(()=>setProfitBumps({}),mobile?4200:1800);
-   return ()=>window.clearTimeout(timer);
+   // Show demo result amounts after the initial result highlight, as in the reference.
+   setProfitBumps({});
+   const show=window.setTimeout(()=>setProfitBumps(earned),1900);
+   const hide=window.setTimeout(()=>setProfitBumps({}),4300);
+   return ()=>{window.clearTimeout(show);window.clearTimeout(hide);};
  },[phase,winner,round,players]);
 
  useEffect(()=>{
- const resultMs=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches?8000:5000;
+ const resultMs=6000;
  const id=window.setTimeout(()=>{
  if(phase==='choose'&&seconds>1){setSeconds(seconds-1);return;}
  if(phase==='choose'){setCards(deal());setPhase('deal');return;}
  if(phase==='deal'){setPhase('reveal');return;}
  if(phase==='reveal'){if(winner){setHistory(h=>[winner,...h].slice(0,50));if(choice===winner)setScore(s=>s+1);}setPhase('result');return;}
  setRound(r=>r+1);setCards(null);setChoice(null);setSeconds(15);setPhase('choose');
- },phase==='choose'?1000:phase==='deal'?3000:phase==='reveal'?2000:resultMs);
+ },phase==='choose'?1000:phase==='deal'?2000:phase==='reveal'?1000:resultMs);
  return ()=>window.clearTimeout(id);
  },[phase,seconds,winner,choice]);
 
@@ -462,8 +463,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-player-row img{width:52px;height:52px;object-fit:contain}
 .dt-player-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffe5c3}
 .dt-player-amount{font-weight:900;color:#ffd83d;white-space:nowrap;font-size:clamp(13px,3.5cqw,18px)}
-.dt-profit-bump{position:absolute;top:-12%;left:0;color:#fff13d;font-size:clamp(12px,4cqw,20px);font-weight:1000;text-shadow:0 2px 4px #b34b00,0 0 8px #ffd92e;white-space:nowrap;animation:dtProfitPop 1.8s ease-out both;z-index:12}
-@keyframes dtProfitPop{0%{opacity:0;transform:translateY(10px) scale(.7)}20%,65%{opacity:1;transform:translateY(-8px) scale(1.1)}100%{opacity:0;transform:translateY(-28px) scale(.95)}}
+.dt-profit-bump{position:absolute;top:-9%;left:50%;color:#ffdf55;font-size:clamp(11px,4.3cqw,21px);line-height:1;font-weight:900;text-shadow:0 1px 2px #3d2100,0 0 3px #8a4a00;white-space:nowrap;animation:dtProfitPop 2.4s ease-out both;z-index:12;pointer-events:none;font-variant-numeric:tabular-nums}
+@keyframes dtProfitPop{0%{opacity:0;transform:translate(-50%,5px) scale(.9)}12%,85%{opacity:1;transform:translate(-50%,-3px) scale(1)}100%{opacity:0;transform:translate(-50%,-8px) scale(1)}}
 .dt-info{position:absolute;left:9%;right:9%;top:79%;z-index:15;border:1px solid #e7b76a;border-radius:10px;background:#160f29f5;color:#fff2ce;padding:9px 12px;font-size:clamp(11px,3cqw,15px);box-shadow:0 4px 12px #0009}
 .dt-info button{float:right;background:none;border:0;color:#fff;font-size:17px;cursor:pointer}
 
@@ -488,7 +489,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @media(prefers-reduced-motion:reduce){.dt-demo-flight-layer{display:none}.dt-demo-pile-chip{animation:none}}
 @media (prefers-reduced-motion: reduce) and (max-width: 600px) {
   .dt-photo .dt-demo-flight-layer { display: block; }
-  .dt-photo .dt-demo-flight { animation-duration: 1.2s; }
+  .dt-photo .dt-demo-flight { animation-duration: .6s; }
 }
 
 
@@ -504,11 +505,11 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
   100% { opacity:0; transform:translate3d(0,-22px,0) scale(1); }
 }
 @media (prefers-reduced-motion:reduce) {
-  .dt-profit-bump { animation:none!important; opacity:1; transform:translateY(-4px); }
+  .dt-profit-bump { animation:none!important; opacity:1; transform:translate(-50%,-3px); }
 }
 @media (pointer: coarse), (max-width: 600px) {
-  .dt-demo-flight { animation-duration:1.2s; }
-  .dt-profit-bump { animation:dtMobileProfitPop 4.2s linear both; will-change:transform,opacity; }
+  .dt-demo-flight { animation-duration:.6s; }
+  .dt-profit-bump { animation:dtProfitPop 2.4s ease-out both; will-change:transform,opacity; }
   .dt-photo .dt-combatant .dt-top-beast,
   .dt-photo .dt-combatant .dt-top-beast img { filter:none; }
   .dt-photo .dt-panel[data-winner="true"] {
@@ -528,7 +529,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
     top: var(--dt-sy);
     width: 10%;
     max-width: 42px;
-    animation: dtMobileFlight 1.2s cubic-bezier(.18,.62,.32,1) both;
+    animation: dtMobileFlight .6s cubic-bezier(.18,.62,.32,1) both;
     filter: none;
   }
   @keyframes dtMobileFlight {
@@ -650,7 +651,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <span className="dt-choice-count" aria-label={'Demo chip points '+(demo.round===round?demo.totals[side]:0)}><span><span className="dt-demo-count-label">DEMO</span>{(demo.round===round?demo.totals[side]:0).toLocaleString('en-IN')}</span></span><span className="dt-choice-middle"><span className="dt-choice-name">{side}</span><span className="dt-choice-sub" aria-label={'Reference ratio '+(side==='Tie'?'1:9':'1:2')}>{side==='Tie'?'1:9':'1:2'}</span></span><span className="dt-choice-foot" aria-hidden="true">{choice===side?1:0}</span>{choice===side&&<MarkerIcon value={marker} className="dt-marker"/>}<span className="dt-demo-pile" aria-hidden="true">{demo.round===round&&demo.landed[side].map(chip=><span className="dt-demo-pile-chip" key={chip.id} style={{left:chip.x+'%',top:chip.y+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</span></button>)}
  {roundBanner&&<img key={round+'-'+roundBanner} className="dt-round-banner" src={'/assets/dragon-tiger/'+roundBanner+'-betting.webp'} alt={roundBanner==='start'?'Start Betting':'Stop Betting'} draggable={false}/>}
  </div>
- <div className="dt-profiles" aria-label="Demo players">{players.slice(0,TABLE_AVATAR_COUNT).map(player=><button type="button" className={'dt-profile'+(arrivingPlayers.includes(player.id)?' dt-profile-enter':'')} key={player.id} aria-label={'Demo player '+player.id+' information'} onClick={()=>{setSelectedPlayer(player.id);openPanel('player');}}><Art name={'avatar-'+player.avatar}/><small>Player {player.id}</small>{profitBumps[player.id]&&<b className="dt-profit-bump">+₹{profitBumps[player.id].toLocaleString('en-IN')}</b>}</button>)}</div>
+ <div className="dt-profiles" aria-label="Demo players">{players.slice(0,TABLE_AVATAR_COUNT).map(player=><button type="button" className={'dt-profile'+(arrivingPlayers.includes(player.id)?' dt-profile-enter':'')} key={player.id} aria-label={'Demo player '+player.id+' information'} onClick={()=>{setSelectedPlayer(player.id);openPanel('player');}}><Art name={'avatar-'+player.avatar}/><small>Player {player.id}</small>{profitBumps[player.id]&&<b className="dt-profit-bump" aria-label={'Demo points gained '+profitBumps[player.id]}>+{profitBumps[player.id]}</b>}</button>)}</div>
  <div className={'dt-demo-flight-layer'+(info==='avatars'?' dt-demo-flight-front':'')} aria-hidden="true">{demo.round===round&&demo.flying.map(chip=><span className="dt-demo-flight" key={chip.id} style={{'--dt-sx':chip.sx+'%','--dt-sy':chip.sy+'%','--dt-dx':(chip.ex-chip.sx)+'cqw','--dt-dy':(chip.ey-chip.sy)+'cqh','--dt-fx':((chip.ex-chip.sx)*.5)+'cqw','--dt-fy':((chip.ey-chip.sy)*.5+5)+'cqh','--dt-ex':chip.ex+'%','--dt-ey':chip.ey+'%','--dt-mx':((chip.sx+chip.ex)/2)+'%','--dt-my':(Math.min(chip.sy,chip.ey)-5)+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</div>
  <div className="dt-period">Round <strong>{round}</strong> · {phase==='result'?(choice?choice===winner?'Correct prediction!':'Try another round.':'No prediction this round.'):choice?'Selected: '+choice:'Pick Dragon, Tiger or Tie.'}</div>
  <div className="dt-landscape-space"/>
