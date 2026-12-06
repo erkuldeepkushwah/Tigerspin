@@ -867,12 +867,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-personal-win small{font-size:.65em}
 @keyframes dtPersonalReward{0%{opacity:0;transform:translate(-50%,4px)}12%{opacity:1;transform:translate(-50%,-4px)}78%{opacity:1;transform:translate(-50%,-14px)}100%{opacity:0;transform:translate(-50%,-23px)}}
 @media(prefers-reduced-motion:reduce){.dt-personal-win{animation:none;transform:translate(-50%,-5px)}}
-.dt-own-chips{position:absolute;inset:18% 12% 20%;z-index:3;pointer-events:none}
-.dt-own-chip{position:absolute;width:27%;max-width:44px;aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 0 3px #ffe58c);animation:dtOwnChipLand .22s ease-out both}
-.dt-own-chip .dt-svg{width:100%;height:100%;object-fit:contain}
-.dt-panel-tie .dt-own-chip{width:13%}
-@keyframes dtOwnChipLand{from{opacity:0;transform:translate(-50%,-90%) scale(.7)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@media(prefers-reduced-motion:reduce){.dt-own-chip{animation:none}}
+.dt-pile-pair{display:contents}
 `}</style><div ref={boardRef} className={'dt-board'+(photoReady?' dt-photo':'')}>
  <img className="dt-reference-image" src="/assets/dragon-tiger-background-mobile.svg" alt="" aria-hidden="true" onLoad={()=>setPhotoReady(true)} onError={()=>setPhotoReady(false)} draggable={false}/>
  {!photoReady && <svg className="dt-art" viewBox="0 0 450 850" preserveAspectRatio="none" aria-hidden="true">
@@ -905,7 +900,14 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  <div className="dt-strip" aria-live="polite">{phase==='choose'?'Choose a side · '+seconds+'s':phase==='deal'?'Dealing cards…':phase==='reveal'?'Showdown…':winner+' wins!'}</div>
  <div className="dt-history" aria-label="Recent rounds">{history.length?history.slice(0,12).map((side,i)=><span className="dt-result-chip" key={i} data-side={side} title={side}><Art name={badges[side]}/></span>):<span className="dt-history-label">No rounds yet</span>}<button className="dt-svg-btn" onClick={()=>toggleInfo('history')} aria-label="View round history"><Art name="history"/></button></div>
  <div className="dt-choices">{(['Tie','Dragon','Tiger'] as const).map(side=><button key={side} type="button" className={'dt-choice dt-panel dt-panel-'+side.toLowerCase()} data-phase={phase} data-winner={phase==='result'&&winner===side} data-loser={phase==='result'&&winner!==side} disabled={phase!=='choose'} aria-pressed={ledger.bets[side]>0} onClick={()=>choose(side)}>
- <span className="dt-choice-count" aria-label={'Simulated chip credits '+(demo.round===round?demo.totals[side]:0)}><span>{(demo.round===round?demo.totals[side]:0).toLocaleString('en-IN')}</span></span><span className="dt-choice-middle"><span className="dt-choice-name">{side}</span><span className="dt-choice-sub" aria-label={'Reference ratio '+(side==='Tie'?'1:9':'1:2')}>{side==='Tie'?'1:9':'1:2'}</span></span><span className="dt-choice-foot" aria-label={side+' selected credits '+ledger.bets[side]}>{ledger.bets[side].toLocaleString('en-IN')}</span><span className="dt-own-chips" aria-hidden="true">{ledger.chips[side].map((value,i)=><span className="dt-own-chip" key={i+'-'+value} style={{left:(20+(i%4)*20)+'%',top:(26+Math.floor(i/4)*23)+'%'}}><MarkerIcon value={value}/></span>)}</span><span className="dt-demo-pile" aria-hidden="true">{demo.round===round&&demo.landed[side].map(chip=><span className="dt-demo-pile-chip" key={chip.id} style={{left:chip.x+'%',top:chip.y+'%','--dt-chip-rot':chip.rotation+'deg'} as CSSProperties}><Art name={'chip-'+chip.value}/></span>)}</span></button>)}
+ <span className="dt-choice-count" aria-label={'Simulated chip credits '+(demo.round===round?demo.totals[side]:0)}><span>{(demo.round===round?demo.totals[side]:0).toLocaleString('en-IN')}</span></span><span className="dt-choice-middle"><span className="dt-choice-name">{side}</span><span className="dt-choice-sub" aria-label={'Reference ratio '+(side==='Tie'?'1:9':'1:2')}>{side==='Tie'?'1:9':'1:2'}</span></span><span className="dt-choice-foot" aria-label={side+' selected credits '+ledger.bets[side]}>{ledger.bets[side].toLocaleString('en-IN')}</span><span className="dt-demo-pile" aria-hidden="true">{Array.from({length:Math.max(ledger.chips[side].length,demo.round===round?demo.landed[side].length:0)},(_,i)=>{
+ const other=demo.round===round?demo.landed[side][i]:undefined;
+ const value=ledger.chips[side][i];
+ const seed=(i+1)*37+(side==='Dragon'?11:side==='Tiger'?23:7);
+ const x=side==='Tie'?(i%2===0?20+seed%15:65+seed%15):31+seed%39;
+ const y=side==='Tie'?44+seed%15:32+seed%27;
+ return <span key={i} className="dt-pile-pair">{other&&<span className="dt-demo-pile-chip" key={other.id} style={{left:other.x+'%',top:other.y+'%','--dt-chip-rot':other.rotation+'deg'} as CSSProperties}><Art name={'chip-'+other.value}/></span>}{value!==undefined&&<span className="dt-demo-pile-chip" key={'own-'+round+'-'+i+'-'+value} style={{left:x+'%',top:y+'%','--dt-chip-rot':(seed%70-35)+'deg'} as CSSProperties}><MarkerIcon value={value}/></span>}</span>;
+ })}</span></button>)}
  {roundBanner&&<img key={round+'-'+roundBanner} className="dt-round-banner" src={'/assets/dragon-tiger/'+roundBanner+'-betting.webp'} alt={roundBanner==='start'?'Start Betting':'Stop Betting'} draggable={false}/>}
  </div>
  <WinningBeast side={phase==='result'&&(winner==='Dragon'||winner==='Tiger')?winner:null} motion={beastMotion}/>
