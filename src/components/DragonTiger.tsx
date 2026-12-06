@@ -72,7 +72,8 @@ async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boo
    offset=next;
  }
  if(!frames.length||animationOffset<0)throw new Error('Missing animated frames');
- if(reduced)view.setUint16(animationOffset+4,1,true);
+ // Explicit infinite looping when enabled; retain a still first pose when disabled.
+ view.setUint16(animationOffset+4,reduced?1:0,true);
  // Reference video: mostly still top characters, with a brief gesture on a two-second loop.
  frames.forEach((offset,index)=>{
    const duration=reduced?0xffffff:index===0?1200:Math.max(1,Math.round(index*800/Math.max(1,frames.length-1))-Math.round((index-1)*800/Math.max(1,frames.length-1)));
@@ -82,17 +83,19 @@ async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boo
 }
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
  const [beastUrls,setBeastUrls]=useState<Partial<Record<'Dragon'|'Tiger',string>>>({});
+ const [beastMotion,setBeastMotion]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  useEffect(()=>{
    const controller=new AbortController(),urls:string[]=[];
-   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const reduced=!beastMotion;
+   setBeastUrls({});
    for(const side of ['Dragon','Tiger'] as const){
      retimedBeast(side,controller.signal,reduced).then(url=>{
        if(controller.signal.aborted){URL.revokeObjectURL(url);return;}
        urls.push(url);setBeastUrls(old=>({...old,[side]:url}));
-     }).catch(()=>{if(!controller.signal.aborted)setBeastUrls(old=>({...old,[side]:'/assets/dragon-tiger/Top-'+side+'.webp'}));});
+     }).catch(()=>{if(!controller.signal.aborted)setBeastUrls(old=>({...old,[side]:reduced?'/assets/dragon-tiger/'+side.toLowerCase()+'.svg':'/assets/dragon-tiger/Top-'+side+'.webp'}));});
    }
    return ()=>{controller.abort();urls.forEach(url=>URL.revokeObjectURL(url));};
- },[]);
+ },[beastMotion]);
  const [photoReady,setPhotoReady]=useState(false);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
@@ -241,7 +244,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 
  const visible=phase==='reveal'||phase==='result';
  const sides=['Dragon','Tiger'] as const;
- const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} aria-hidden="true"><img src={beastUrls[side]} alt="" draggable={false} decoding="async"/></span>;
+ const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} data-motion={beastMotion?'on':'off'} aria-hidden="true"><img src={beastUrls[side]??(beastMotion?'/assets/dragon-tiger/Top-'+side+'.webp':'/assets/dragon-tiger/'+side.toLowerCase()+'.svg')} alt="" draggable={false} decoding="async"/></span>;
  return <main className="dt-screen"><style>{`
 @keyframes dtFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
 .dt-panel{position:relative;isolation:isolate;overflow:hidden;transition:border-color .4s,box-shadow .4s}
@@ -279,6 +282,12 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 
 /* The artwork contains its own retimed animation; avoid a second CSS movement. */
 .dt-combatant .dt-top-beast img{animation:none;transform:none}
+/* A small, visible body gesture also works if the WebP decoder displays a still frame. */
+.dt-combatant .dt-top-beast[data-motion=on]{animation:dtTopGesture 2s ease-in-out infinite;transform-origin:center 75%;--dt-gesture-x:5px;--dt-gesture-rotate:2deg}
+.dt-combatant .dt-top-tiger[data-motion=on]{--dt-gesture-x:-5px;--dt-gesture-rotate:-2deg}
+@keyframes dtTopGesture{0%,60%,100%{translate:0 0;rotate:0deg;scale:1}76%{translate:var(--dt-gesture-x) -5px;rotate:var(--dt-gesture-rotate);scale:1.04}90%{translate:0 -2px;rotate:0deg;scale:1.015}}
+.dt-motion-option{display:flex;justify-content:center;align-items:center;gap:7px;margin:8px 0;color:#fff4d1;cursor:pointer}
+.dt-motion-option input{accent-color:#d9a43f}
 @media(prefers-reduced-motion:reduce){.dt-combatant .dt-top-beast img{animation:none!important;transform:none}}
 
 .dt-combatant .dt-card{position:relative;z-index:5}
@@ -667,6 +676,6 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  {panel==='player'&&<><div className="dt-pop-profile"><Art name={'avatar-'+(players.find(p=>p.id===selectedPlayer)?.avatar??1)}/><div><b>Demo Player {selectedPlayer}</b><small>Practice avatar · simulated</small></div><span>{(profits[selectedPlayer]||0).toLocaleString('en-IN')} pts</span></div><h3>Send Magic</h3><div className="dt-pop-magic">{magicItems.map(([icon,label])=><button key={label} aria-label={'Preview '+label} onClick={()=>showReaction(icon+' · Player '+selectedPlayer)}><span>{icon}</span><small>Free</small></button>)}</div><small>Local visual effects; no real recipients.</small></>}
  {panel==='jackpot'&&<><div className="dt-pop-jack-head"><div><b>JACKPOT</b><strong>Practice</strong></div><div><b>ROUND</b><strong>{round}</strong></div></div><div className="dt-pop-card-area"><b>{phase==='choose'?'Next round · '+seconds+'s':phase==='result'?'Round result':'Showdown…'}</b><div>{(phase==='choose'||phase==='deal'?['◆','◆','◆']:['A♠','K♠','Q♠']).map((card,i)=><span key={i} data-back={card==='◆'}>{card}</span>)}</div></div><h3>Three-card hand examples</h3><div className="dt-pop-hands">{[['SET','7♠ 7♥ 7♦'],['PURE SEQ','Q♠ K♠ A♠'],['SEQ','4♣ 5♥ 6♠'],['COLOR','2♦ 6♦ J♦'],['PAIR','3♣ 3♥ K♦'],['HIGH CARD','2♣ 7♥ Q♦']].map(([name,example])=><div key={name}><b>{name}</b><span>{example}</span></div>)}</div><small>Illustrative cards only. No jackpot payout, betting or additional game outcome.</small></>}
  </div></section></div>}
- <details className="dt-rules"><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Predictions are free and award one score point when correct.</p></details>
+ <details className="dt-rules"><summary>Game rules</summary><label className="dt-motion-option"><input type="checkbox" checked={beastMotion} onChange={event=>setBeastMotion(event.target.checked)}/> Dragon &amp; Tiger movement</label><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Predictions are free and award one score point when correct.</p></details>
  </div></main>;
 }
