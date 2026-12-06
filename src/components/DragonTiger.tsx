@@ -72,31 +72,31 @@ async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boo
    offset=next;
  }
  if(!frames.length||animationOffset<0)throw new Error('Missing animated frames');
- // Keep the original gesture speed and give each character its own two-second turn.
- // Both assets have a full-canvas first frame, which is also the neutral pose.
+ // Use the artwork's continuous native frame cadence: no long neutral hold.
  view.setUint16(animationOffset+4,reduced?1:0,true);
- const setDuration=(v:DataView,offset:number,ms:number)=>{
-   v.setUint8(offset,ms&255);v.setUint8(offset+1,(ms>>8)&255);v.setUint8(offset+2,(ms>>16)&255);
- };
  if(reduced){
-   frames.forEach(offset=>setDuration(view,offset,0xffffff));
+   frames.forEach(offset=>{view.setUint8(offset,255);view.setUint8(offset+1,255);view.setUint8(offset+2,255);});
    return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
  }
- const firstHold=side==='Dragon'?100:2100;
- const gestureMs=825;
- setDuration(view,frames[0],firstHold);
- frames.slice(1).forEach((offset,index)=>setDuration(view,offset,Math.max(1,Math.round((index+1)*gestureMs/(frames.length-1))-Math.round(index*gestureMs/(frames.length-1)))));
- const firstChunk=frames[0]-20;
- const firstSize=view.getUint32(firstChunk+4,true);
- const neutral=buffer.slice(firstChunk,firstChunk+8+firstSize+(firstSize%2));
- const neutralView=new DataView(neutral);
- // Restore the first pose immediately after the gesture and hold it until the next turn.
- setDuration(neutralView,20,4000-firstHold-gestureMs);
- neutralView.setUint8(23,neutralView.getUint8(23)|2);
- const out=new Uint8Array(buffer.byteLength+neutral.byteLength);
- out.set(new Uint8Array(buffer));out.set(new Uint8Array(neutral),buffer.byteLength);
- new DataView(out.buffer).setUint32(4,out.byteLength-8,true);
- return URL.createObjectURL(new Blob([out.buffer],{type:'image/webp'}));
+ // Offset Tiger by half a cycle, starting only on an independent full-canvas frame.
+ // The supplied assets have sixteen 55 ms frames; the midpoint is a full replacement.
+ if(side==='Tiger'&&frames.length>1){
+   const pivot=Math.floor(frames.length/2);
+   const chunk=frames[pivot]-20, first=frames[0]-20;
+   const u24=(offset:number)=>view.getUint8(offset)+256*view.getUint8(offset+1)+65536*view.getUint8(offset+2);
+   const full=u24(chunk+8)===0&&u24(chunk+11)===0&&u24(chunk+14)===u24(first+14)&&u24(chunk+17)===u24(first+17)&&(view.getUint8(chunk+23)&2)!==0;
+   const last=frames[frames.length-1]-20;
+   const frameEnd=last+8+view.getUint32(last+4,true)+(view.getUint32(last+4,true)%2);
+   if(full){
+     const bytes=new Uint8Array(buffer),out=new Uint8Array(buffer.byteLength);
+     out.set(bytes.subarray(0,first),0);
+     out.set(bytes.subarray(chunk,frameEnd),first);
+     out.set(bytes.subarray(first,chunk),first+frameEnd-chunk);
+     out.set(bytes.subarray(frameEnd),frameEnd);
+     return URL.createObjectURL(new Blob([out.buffer],{type:'image/webp'}));
+   }
+ }
+ return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
 }
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
  const [beastUrls,setBeastUrls]=useState<Partial<Record<'Dragon'|'Tiger',string>>>({});
@@ -105,7 +105,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    const controller=new AbortController(),urls:string[]=[];
    const reduced=!beastMotion;
    setBeastUrls({});
-   // Start both images in one React update so the four-second loops share a start time.
+   // Start both continuous, phase-offset images together.
    Promise.all((['Dragon','Tiger'] as const).map(async side=>{
      try{
        const url=await retimedBeast(side,controller.signal,reduced);
@@ -303,9 +303,9 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 /* The artwork contains its own retimed animation; avoid a second CSS movement. */
 .dt-combatant .dt-top-beast img{animation:none;transform:none}
 /* A small, visible body gesture also works if the WebP decoder displays a still frame. */
-.dt-combatant .dt-top-beast[data-motion=on][data-fallback=true]{animation:dtTopGesture 4s ease-in-out infinite;transform-origin:center 75%;--dt-gesture-x:5px;--dt-gesture-rotate:2deg}
-.dt-combatant .dt-top-tiger[data-motion=on][data-fallback=true]{--dt-gesture-x:-5px;--dt-gesture-rotate:-2deg;animation-delay:-2s}
-@keyframes dtTopGesture{0%,2.5%,23.125%,100%{translate:0 0;rotate:0deg;scale:1}12.5%{translate:var(--dt-gesture-x) -5px;rotate:var(--dt-gesture-rotate);scale:1.04}}
+.dt-combatant .dt-top-beast[data-motion=on][data-fallback=true]{animation:dtTopGesture .88s ease-in-out infinite;transform-origin:center 75%;--dt-gesture-x:5px;--dt-gesture-rotate:2deg}
+.dt-combatant .dt-top-tiger[data-motion=on][data-fallback=true]{--dt-gesture-x:-5px;--dt-gesture-rotate:-2deg;animation-delay:-.44s}
+@keyframes dtTopGesture{0%,100%{translate:0 0;rotate:0deg;scale:1}50%{translate:var(--dt-gesture-x) -4px;rotate:var(--dt-gesture-rotate);scale:1.025}}
 .dt-motion-option{display:flex;justify-content:center;align-items:center;gap:7px;margin:8px 0;color:#fff4d1;cursor:pointer}
 .dt-motion-option input{accent-color:#d9a43f}
 @media(prefers-reduced-motion:reduce){.dt-combatant .dt-top-beast img{animation:none!important;transform:none}}
