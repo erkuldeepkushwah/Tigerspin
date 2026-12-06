@@ -73,9 +73,9 @@ async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boo
  }
  if(!frames.length||animationOffset<0)throw new Error('Missing animated frames');
  if(reduced)view.setUint16(animationOffset+4,1,true);
- // Reference video: mostly still top characters, with a brief gesture on a five-second loop.
+ // Reference video: mostly still top characters, with a brief gesture on a two-second loop.
  frames.forEach((offset,index)=>{
-   const duration=reduced?0xffffff:index===0?4200:Math.max(1,Math.round(index*800/Math.max(1,frames.length-1))-Math.round((index-1)*800/Math.max(1,frames.length-1)));
+   const duration=reduced?0xffffff:index===0?1200:Math.max(1,Math.round(index*800/Math.max(1,frames.length-1))-Math.round((index-1)*800/Math.max(1,frames.length-1)));
    view.setUint8(offset,duration&255);view.setUint8(offset+1,(duration>>8)&255);view.setUint8(offset+2,(duration>>16)&255);
  });
  return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
