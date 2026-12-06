@@ -609,8 +609,9 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @keyframes dtReaction{0%{opacity:0;transform:translate(-50%,-25%) scale(.8)}20%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%)}}
 @media(prefers-reduced-motion:reduce){.dt-local-reaction{animation:none}}
 /* Round transition artwork: transparent overlay, never intercepts prediction controls. */
-.dt-round-banner{position:absolute;left:50%;top:38%;width:94%;max-width:510px;height:auto;z-index:12;pointer-events:none;user-select:none;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px #0009);animation:dtRoundBannerIn .18s ease-out both}
-.dt-photo .dt-round-banner{top:53.6%}
+.dt-round-banner{position:absolute;left:50%;top:38%;width:62%;max-width:340px;height:auto;z-index:12;pointer-events:none;user-select:none;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px #0009);animation:dtRoundBannerIn .18s ease-out both}
+.dt-photo .dt-round-banner{top:53.6%;width:60%;max-width:330px}
+@media (max-width:600px){.dt-photo .dt-round-banner{width:58%;max-width:315px}}
 @keyframes dtRoundBannerIn{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.dt-round-banner{animation:none}}
 
