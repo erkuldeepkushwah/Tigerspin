@@ -229,7 +229,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
        const url=await retimedBeast(side,controller.signal,reduced);
        if(controller.signal.aborted){URL.revokeObjectURL(url);return [side,''] as const;}
        urls.push(url);return [side,url] as const;
-     }catch{return [side,'/assets/dragon-tiger/'+side.toLowerCase()+'.svg'] as const;}
+     }catch{return [side,''] as const;}
    })).then(entries=>{if(!controller.signal.aborted)setBeastUrls(Object.fromEntries(entries));});
    return ()=>{controller.abort();urls.forEach(url=>URL.revokeObjectURL(url));};
  },[beastMotion]);
@@ -382,7 +382,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 
  const visible=phase==='reveal'||phase==='result';
  const sides=['Dragon','Tiger'] as const;
- const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} data-motion={beastMotion&&beastUrls.Dragon&&beastUrls.Tiger?'on':'off'} data-fallback={!!beastUrls[side]?.endsWith('.svg')} aria-hidden="true"><SmoothBeast src={beastUrls[side]??'/assets/dragon-tiger/'+side.toLowerCase()+'.svg'} motion={beastMotion}/></span>;
+ const topBeast=(side:'Dragon'|'Tiger')=>{const src=beastUrls[side];return src&&!src.endsWith('.svg')?<span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} data-motion={beastMotion?'on':'off'} aria-hidden="true"><SmoothBeast src={src} motion={beastMotion}/></span>:null;};
  return <main className="dt-screen"><style>{`
 @keyframes dtFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
 .dt-panel{position:relative;isolation:isolate;overflow:hidden;transition:border-color .4s,box-shadow .4s}
