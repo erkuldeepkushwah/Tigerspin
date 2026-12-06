@@ -130,8 +130,8 @@ function SmoothBeast({src,motion}:{src:string;motion:boolean}){
        await decoder.tracks.ready;
        const count=decoder.tracks.selectedTrack?.frameCount??0;
        if(count<2||count>64)throw new Error('Unsupported frame count');
-       // Retain eight evenly spaced source poses and display them individually.
-       const poseCount=Math.min(count,8);
+       // Retain four evenly spaced source poses and display them individually.
+       const poseCount=Math.min(count,4);
        for(let i=0;i<poseCount;i++){
          if(controller.signal.aborted)return;
          const decoded=await decoder.decode({frameIndex:Math.floor(i*count/poseCount)});
