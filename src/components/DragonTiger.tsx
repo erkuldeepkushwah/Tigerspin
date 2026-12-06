@@ -55,119 +55,20 @@ function deal():[Card,Card] {
  const pick=(n:number)=>{const a=new Uint32Array(1);const limit=2**32-(2**32%n);do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n;};
  return [deck.splice(pick(52),1)[0],deck[pick(51)]];
 }
-// Retiming the WebP's own frames is necessary: CSS cannot slow an animated WebP.
-async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boolean):Promise<string>{
- const response=await fetch('/assets/dragon-tiger/Top-'+side+'.webp',{signal});
- if(!response.ok)throw new Error('Character artwork unavailable');
- const buffer=await response.arrayBuffer(),view=new DataView(buffer);
- const tag=(offset:number)=>String.fromCharCode(view.getUint8(offset),view.getUint8(offset+1),view.getUint8(offset+2),view.getUint8(offset+3));
- if(buffer.byteLength<12||tag(0)!=='RIFF'||tag(8)!=='WEBP')throw new Error('Invalid WebP');
- const frames:number[]=[];
- let animationOffset=-1;
- for(let offset=12;offset+8<=buffer.byteLength;){
-   const size=view.getUint32(offset+4,true),next=offset+8+size+(size%2);
-   if(next>buffer.byteLength)throw new Error('Truncated WebP');
-   if(tag(offset)==='ANMF'&&size>=16)frames.push(offset+20);
-   if(tag(offset)==='ANIM'&&size>=6)animationOffset=offset+8;
-   offset=next;
- }
- if(!frames.length||animationOffset<0)throw new Error('Missing animated frames');
- // Continuous slow motion: spread all frames evenly across one second, with no idle hold.
- view.setUint16(animationOffset+4,reduced?1:0,true);
- if(reduced){
-   frames.forEach(offset=>{view.setUint8(offset,255);view.setUint8(offset+1,255);view.setUint8(offset+2,255);});
-   return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
- }
- frames.forEach((offset,index)=>{
-   const duration=Math.round((index+1)*1000/frames.length)-Math.round(index*1000/frames.length);
-   view.setUint8(offset,duration&255);view.setUint8(offset+1,(duration>>8)&255);view.setUint8(offset+2,(duration>>16)&255);
- });
- // Offset Tiger by half a cycle, starting only on an independent full-canvas frame.
- // The supplied assets have sixteen frames, now at approximately 62.5 ms each; the midpoint is a full replacement.
- if(side==='Tiger'&&frames.length>1){
-   const pivot=Math.floor(frames.length/2);
-   const chunk=frames[pivot]-20, first=frames[0]-20;
-   const u24=(offset:number)=>view.getUint8(offset)+256*view.getUint8(offset+1)+65536*view.getUint8(offset+2);
-   const full=u24(chunk+8)===0&&u24(chunk+11)===0&&u24(chunk+14)===u24(first+14)&&u24(chunk+17)===u24(first+17)&&(view.getUint8(chunk+23)&2)!==0;
-   const last=frames[frames.length-1]-20;
-   const frameEnd=last+8+view.getUint32(last+4,true)+(view.getUint32(last+4,true)%2);
-   if(full){
-     const bytes=new Uint8Array(buffer),out=new Uint8Array(buffer.byteLength);
-     out.set(bytes.subarray(0,first),0);
-     out.set(bytes.subarray(chunk,frameEnd),first);
-     out.set(bytes.subarray(first,chunk),first+frameEnd-chunk);
-     out.set(bytes.subarray(frameEnd),frameEnd);
-     return URL.createObjectURL(new Blob([out.buffer],{type:'image/webp'}));
-   }
- }
- return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
-}
-// Display decoded poses sequentially, one frame at a time over the 1-second cycle.
-type BeastDecoder={
- tracks:{ready:Promise<unknown>;selectedTrack?:{frameCount:number}|null};
- decode(options:{frameIndex:number}):Promise<{image:VideoFrame}>;
- close():void;
-};
-function SmoothBeast({src,motion}:{src:string;motion:boolean}){
- const canvasRef=useRef<HTMLCanvasElement>(null);
- const [readySrc,setReadySrc]=useState('');
+// Top characters use the original 4x4 sprite sheets, not SVG/cartoon fallbacks.
+const TOP_SPRITE_CELLS=[0,5,10,15] as const;
+const TOP_SPRITE_FRAME_MS=250;
+function TopBeastSprite({side,motion}:{side:'Dragon'|'Tiger';motion:boolean}){
+ const offset=side==='Tiger'?2:0;
+ const [index,setIndex]=useState(offset);
  useEffect(()=>{
-   setReadySrc('');
-   if(!motion||!src.startsWith('blob:'))return;
-   const Decoder=(globalThis as unknown as {ImageDecoder?:new(options:{data:ArrayBuffer;type:string;preferAnimation:boolean})=>BeastDecoder}).ImageDecoder;
-   if(!Decoder)return;
-   const controller=new AbortController();
-   const frames:ImageBitmap[]=[];
-   let decoder:BeastDecoder|undefined,raf=0;
-   const dispose=()=>{frames.splice(0).forEach(frame=>frame.close());};
-   const run=async()=>{
-     try{
-       const response=await fetch(src,{signal:controller.signal});
-       if(!response.ok)throw new Error('Animation unavailable');
-       const data=await response.arrayBuffer();
-       if(controller.signal.aborted)return;
-       decoder=new Decoder({data,type:'image/webp',preferAnimation:true});
-       await decoder.tracks.ready;
-       const count=decoder.tracks.selectedTrack?.frameCount??0;
-       if(count<2||count>64)throw new Error('Unsupported frame count');
-       // Retain four evenly spaced source poses and display them individually.
-       const poseCount=Math.min(count,4);
-       for(let i=0;i<poseCount;i++){
-         if(controller.signal.aborted)return;
-         const decoded=await decoder.decode({frameIndex:Math.floor(i*count/poseCount)});
-         try{
-           const bitmap=await createImageBitmap(decoded.image);
-           if(controller.signal.aborted){bitmap.close();return;}
-           frames.push(bitmap);
-         }finally{decoded.image.close();}
-       }
-       const canvas=canvasRef.current,ctx=canvas?.getContext('2d');
-       if(controller.signal.aborted||!canvas||!ctx)return;
-       canvas.width=frames[0].width;canvas.height=frames[0].height;
-       // Render exactly one opaque source pose at a time, without crossfade or ghosting.
-       let lastIndex=-1;
-       const draw=(now:number)=>{
-         if(controller.signal.aborted||!frames.length)return;
-         const index=Math.floor(now/250)%frames.length;
-         if(index!==lastIndex){
-           ctx.globalAlpha=1;
-           ctx.globalCompositeOperation='source-over';
-           ctx.clearRect(0,0,canvas.width,canvas.height);
-           ctx.drawImage(frames[index],0,0,canvas.width,canvas.height);
-           lastIndex=index;
-         }
-         raf=requestAnimationFrame(draw);
-       };
-       draw(performance.now());
-       setReadySrc(src);
-     }catch{if(!controller.signal.aborted){dispose();setReadySrc('');}}
-     finally{if(decoder){try{decoder.close();}catch{}decoder=undefined;}}
-   };
-   void run();
-   return ()=>{controller.abort();cancelAnimationFrame(raf);if(decoder){try{decoder.close();}catch{}decoder=undefined;}dispose();};
- },[src,motion]);
- const smooth=motion&&readySrc===src;
- return <><img className={smooth?'dt-beast-native-hidden':''} src={src} alt="" draggable={false} decoding="async"/><canvas ref={canvasRef} className={'dt-beast-smooth'+(smooth?' dt-beast-smooth-active':'')} aria-hidden="true"/></>;
+   setIndex(motion?offset:0);
+   if(!motion)return;
+   const timer=window.setInterval(()=>setIndex(i=>(i+1)%TOP_SPRITE_CELLS.length),TOP_SPRITE_FRAME_MS);
+   return ()=>window.clearInterval(timer);
+ },[motion,offset]);
+ const cell=TOP_SPRITE_CELLS[motion?index:0];
+ return <span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} aria-hidden="true"><span className="dt-top-sprite" style={{backgroundImage:'url("/assets/dragon-tiger/'+side+'-Celebration-16.webp")',backgroundPosition:(cell%4)*100/3+'% '+Math.floor(cell/4)*100/3+'%'}}/></span>;
 }
 // Result-only sprite playback: 8 poses at 125 ms each, one second total.
 const WIN_SPRITE_FRAMES=[0,2,4,6,9,11,13,15] as const;
@@ -217,22 +118,7 @@ function WinningBeast({side,motion}:{side:WinBeastSide|null;motion:boolean}){
  return <canvas ref={canvasRef} className={'dt-win-sprite dt-'+(side??'Dragon').toLowerCase()+'-emerge'} hidden aria-hidden="true"/>;
 }
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
- const [beastUrls,setBeastUrls]=useState<Partial<Record<'Dragon'|'Tiger',string>>>({});
  const [beastMotion,setBeastMotion]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
- useEffect(()=>{
-   const controller=new AbortController(),urls:string[]=[];
-   const reduced=!beastMotion;
-   setBeastUrls({});
-   // Start both continuous, phase-offset images together.
-   Promise.all((['Dragon','Tiger'] as const).map(async side=>{
-     try{
-       const url=await retimedBeast(side,controller.signal,reduced);
-       if(controller.signal.aborted){URL.revokeObjectURL(url);return [side,''] as const;}
-       urls.push(url);return [side,url] as const;
-     }catch{return [side,'/assets/dragon-tiger/'+side.toLowerCase()+'.svg'] as const;}
-   })).then(entries=>{if(!controller.signal.aborted)setBeastUrls(Object.fromEntries(entries));});
-   return ()=>{controller.abort();urls.forEach(url=>URL.revokeObjectURL(url));};
- },[beastMotion]);
  const [photoReady,setPhotoReady]=useState(false);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
@@ -382,7 +268,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 
  const visible=phase==='reveal'||phase==='result';
  const sides=['Dragon','Tiger'] as const;
- const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} data-motion={beastMotion&&beastUrls.Dragon&&beastUrls.Tiger?'on':'off'} data-fallback={!!beastUrls[side]?.endsWith('.svg')} aria-hidden="true"><SmoothBeast src={beastUrls[side]??'/assets/dragon-tiger/'+side.toLowerCase()+'.svg'} motion={beastMotion}/></span>;
+ const topBeast=(side:'Dragon'|'Tiger')=><TopBeastSprite side={side} motion={beastMotion}/>;
  return <main className="dt-screen"><style>{`
 @keyframes dtFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
 .dt-panel{position:relative;isolation:isolate;overflow:hidden;transition:border-color .4s,box-shadow .4s}
@@ -413,25 +299,13 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-combatant .dt-actor{width:clamp(60px,19vw,102px);height:auto;align-self:center;flex-shrink:0}
 .dt-arena{position:relative;z-index:3}
 .dt-combatant{overflow:visible}
-.dt-combatant .dt-top-beast{display:block!important;visibility:visible!important;position:absolute;top:54%;width:clamp(145px,38vw,210px);height:auto;z-index:4;opacity:1;pointer-events:none;filter:drop-shadow(0 4px 8px #000b)}
-.dt-combatant .dt-top-beast img{display:block!important;visibility:visible!important;opacity:1;width:100%;height:auto;max-width:none;}
-.dt-combatant .dt-top-dragon{left:-22%}
-.dt-combatant .dt-top-tiger{right:-22%}
-
-/* The artwork contains its own retimed animation; avoid a second CSS movement. */
-.dt-combatant .dt-top-beast img{animation:none;transform:none}
-.dt-combatant .dt-top-beast .dt-beast-native-hidden{display:none!important}
-.dt-combatant .dt-top-beast .dt-beast-smooth{display:none;width:100%;height:auto;max-width:none;object-fit:contain}
-.dt-combatant .dt-top-beast .dt-beast-smooth-active{display:block}
-.dt-photo .dt-combatant .dt-top-beast .dt-beast-smooth{max-height:100%}
-
-/* A small, visible body gesture also works if the WebP decoder displays a still frame. */
-.dt-combatant .dt-top-beast[data-motion=on][data-fallback=true]{animation:dtTopGesture 1s ease-in-out infinite;transform-origin:center 75%;--dt-gesture-x:5px;--dt-gesture-rotate:2deg}
-.dt-combatant .dt-top-tiger[data-motion=on][data-fallback=true]{--dt-gesture-x:-5px;--dt-gesture-rotate:-2deg;animation-delay:-.5s}
-@keyframes dtTopGesture{0%,100%{translate:0 0;rotate:0deg;scale:1}50%{translate:var(--dt-gesture-x) -4px;rotate:var(--dt-gesture-rotate);scale:1.025}}
+.dt-combatant .dt-top-beast{display:grid!important;place-items:center;visibility:visible!important;position:absolute;top:54%;width:clamp(110px,34vw,190px);height:auto;aspect-ratio:1;z-index:4;opacity:1;pointer-events:none}
+.dt-combatant .dt-top-dragon{left:-8%}
+.dt-combatant .dt-top-tiger{right:-8%}
+.dt-top-sprite{display:block;width:100%;height:auto;aspect-ratio:1;background-size:400% 400%;background-repeat:no-repeat;pointer-events:none}
 .dt-motion-option{display:flex;justify-content:center;align-items:center;gap:7px;margin:8px 0;color:#fff4d1;cursor:pointer}
 .dt-motion-option input{accent-color:#d9a43f}
-@media(prefers-reduced-motion:reduce){.dt-combatant .dt-top-beast img{animation:none!important;transform:none}}
+
 
 .dt-combatant .dt-card{position:relative;z-index:5}
 .dt-combatant.dt-panel-tiger{flex-direction:row-reverse}
@@ -564,10 +438,10 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-combatant .dt-card{position:absolute;top:50%;translate:-50% -50%;margin:0}
 .dt-photo .dt-combatant.dt-panel-dragon .dt-card{left:71%}
 .dt-photo .dt-combatant.dt-panel-tiger .dt-card{left:29%}
-.dt-photo .dt-combatant .dt-top-beast{top:50%;transform:translateY(-50%);width:74%;max-width:none;height:135%;margin:0;display:grid!important;place-items:center}
-.dt-photo .dt-combatant .dt-top-beast img{width:100%;max-height:100%;object-fit:contain}
-.dt-photo .dt-combatant .dt-top-dragon{left:-21%}
-.dt-photo .dt-combatant .dt-top-tiger{right:-21%}
+.dt-photo .dt-combatant .dt-top-beast{top:50%;transform:translateY(-50%);width:65%;max-width:none;height:auto;aspect-ratio:1;margin:0;display:grid!important;place-items:center}
+.dt-photo .dt-combatant .dt-top-dragon{left:0}
+.dt-photo .dt-combatant .dt-top-tiger{right:0}
+@media(orientation:portrait) and (max-width:600px){.dt-photo .dt-combatant .dt-top-beast{width:min(65%,15.6cqh)}}
 .dt-photo .dt-card{width:min(15cqw,81px);max-height:95%;aspect-ratio:104/131}
 .dt-vs .dt-svg{width:100%;max-height:100%;object-fit:contain}
 .dt-photo .dt-vs{display:none!important;visibility:hidden!important}
@@ -677,8 +551,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 @media (pointer: coarse), (max-width: 600px) {
   .dt-demo-flight { animation-duration:.6s; }
   .dt-profit-bump { animation:dtProfitPop 2.4s ease-out both; will-change:transform,opacity; }
-  .dt-photo .dt-combatant .dt-top-beast,
-  .dt-photo .dt-combatant .dt-top-beast img { filter:none; }
+  .dt-photo .dt-combatant .dt-top-beast { filter:none; }
   .dt-photo .dt-panel[data-winner="true"] {
     animation: none;
     box-shadow: inset 0 0 0 2px var(--dt-aura);
