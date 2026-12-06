@@ -2,6 +2,37 @@ import {useEffect,useRef,useState} from 'react';
 import type {CSSProperties} from 'react';
 import {loadPersistedState} from '../game/engine';
 type Side='Dragon'|'Tiger'|'Tie';
+type RoundSound='chip'|'countdown'|'start'|'stop'|'card-reveal'|'dragon-win'|'tiger-win'|'result';
+const dtAudioPath=(name:string)=>'/assets/dragon-tiger/audio/'+name+'.mp3';
+function useRoundAudio(musicEnabled:boolean,soundEnabled:boolean){
+ const audioRef=useRef<HTMLAudioElement|null>(null);
+ const effects=useRef<Partial<Record<RoundSound,HTMLAudioElement>>>({});
+ const unlocked=useRef(false);
+ const enabled=useRef({musicEnabled,soundEnabled});
+ enabled.current={musicEnabled,soundEnabled};
+ const play=(name:RoundSound,volume=.5)=>{
+   if(!enabled.current.soundEnabled||!unlocked.current||document.hidden)return;
+   let audio=effects.current[name];
+   if(!audio){audio=new Audio(dtAudioPath(name));audio.preload='auto';effects.current[name]=audio;}
+   if(name==='chip'&&!audio.paused&&audio.currentTime<.12)return;
+   audio.volume=volume;audio.currentTime=0;void audio.play().catch(()=>{});
+ };
+ const syncMusic=()=>{
+   if(!unlocked.current)return;
+   if(!audioRef.current&&enabled.current.musicEnabled){const audio=new Audio(dtAudioPath('background'));audio.loop=true;audio.volume=.16;audioRef.current=audio;}
+   const bg=audioRef.current;if(!bg)return;
+   if(enabled.current.musicEnabled&&!document.hidden)void bg.play().catch(()=>{});else bg.pause();
+ };
+ useEffect(()=>{
+   const unlock=()=>{unlocked.current=true;syncMusic();};
+   window.addEventListener('pointerdown',unlock,{passive:true});
+   window.addEventListener('keydown',unlock);
+   document.addEventListener('visibilitychange',syncMusic);
+   return ()=>{window.removeEventListener('pointerdown',unlock);window.removeEventListener('keydown',unlock);document.removeEventListener('visibilitychange',syncMusic);audioRef.current?.pause();Object.values(effects.current).forEach(audio=>audio?.pause());audioRef.current=null;effects.current={};};
+ },[]);
+ useEffect(()=>{syncMusic();if(!soundEnabled)Object.values(effects.current).forEach(audio=>audio?.pause());},[musicEnabled,soundEnabled]);
+ return play;
+}
 type PracticeBets=Record<Side,number>;
 type PracticeChips=Record<Side,number[]>;
 const emptyBets=():PracticeBets=>({Dragon:0,Tiger:0,Tie:0});
@@ -241,6 +272,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    })).then(entries=>{if(!controller.signal.aborted)setBeastUrls(Object.fromEntries(entries));});
    return ()=>{controller.abort();urls.forEach(url=>URL.revokeObjectURL(url));};
  },[beastMotion]);
+ const [soundEnabled,setSoundEnabled]=useState(true);
+ const playRoundSound=useRoundAudio(musicEnabled,soundEnabled);
  const [photoReady,setPhotoReady]=useState(false);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
@@ -278,6 +311,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    if(old.settled||!Number.isFinite(marker)||marker<=0)return;
    if(old.balance<marker){setBetNotice('Not enough virtual credits');return;}
    setBetNotice('');
+   playRoundSound('chip',.65);
    updateLedger({...old,balance:Math.round((old.balance-marker)*100)/100,bets:{...old.bets,[side]:old.bets[side]+marker},chips:{...old.chips,[side]:[...old.chips[side].slice(-11),marker]}});
  };
  const repeatBets=()=>{
@@ -286,6 +320,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    if(old.settled||!amount)return;
    if(old.balance<amount){setBetNotice('Not enough virtual credits');return;}
    setBetNotice('');
+   playRoundSound('chip',.65);
    const bets=emptyBets(),chips=emptyChips();
    for(const side of demoSides){bets[side]=old.bets[side]+old.previous[side];chips[side]=[...old.chips[side],...old.previousChips[side]].slice(-12);}
    updateLedger({...old,balance:Math.round((old.balance-amount)*100)/100,bets,chips});
@@ -394,6 +429,16 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  return ()=>{window.clearInterval(id);observer.disconnect();};
  },[round,phase,photoReady,info,playerTab]);
  const winner:Side|null=cards?(cards[0].rank===cards[1].rank?'Tie':cards[0].rank>cards[1].rank?'Dragon':'Tiger'):null;
+ useEffect(()=>{
+   if(phase==='choose'){playRoundSound('start',.55);return;}
+   if(phase==='deal'){playRoundSound('stop',.55);return;}
+   if(phase==='reveal'){playRoundSound('card-reveal',.5);return;}
+   if(phase==='result'&&winner){playRoundSound(winner==='Dragon'?'dragon-win':winner==='Tiger'?'tiger-win':'result',.6);}
+ },[phase,round,winner]);
+ useEffect(()=>{if(phase==='choose'&&seconds<=5&&seconds>0)playRoundSound('countdown',.45);},[phase,seconds]);
+ const landedSum=demo.totals.Dragon+demo.totals.Tiger+demo.totals.Tie;
+ const previousLanded=useRef(0);
+ useEffect(()=>{if(phase==='choose'&&landedSum>previousLanded.current)playRoundSound('chip',.18);previousLanded.current=landedSum;},[phase,landedSum]);
  useEffect(()=>{
    if(phase!=='result'||!winner)return;
    const winners=players.filter((_,index)=>demoPlayerSide(index,round)===winner);
@@ -930,7 +975,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  {panel&&<div className="dt-pop-shade" onClick={()=>setPanel(null)}><section className={'dt-pop dt-pop-'+panel} role="dialog" aria-modal="true" aria-label={panel} onClick={event=>event.stopPropagation()}>
  <header>{panel==='settings'?'SETTINGS':panel==='chips'?'Select chips':panel==='emote'?'EMOTE':panel==='player'?'PLAYER INFO':'JACKPOT · CARD EXAMPLES'}<button type="button" aria-label="Close panel" onClick={()=>setPanel(null)}>×</button></header>
  <div className="dt-pop-content">
- {panel==='settings'&&<div className="dt-settings-options"><label className="dt-settings-row"><span>Music</span><input type="checkbox" checked={musicEnabled} onChange={onToggleMusic}/></label><label className="dt-settings-row"><span>Dragon &amp; Tiger animation</span><input type="checkbox" checked={beastMotion} onChange={event=>setBeastMotion(event.target.checked)}/></label><div className="dt-settings-row"><span>Score</span><b>{score}</b></div><details className="dt-settings-rules"><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Use virtual credits only. Each tap adds the selected chip to that side. Dragon and Tiger return twice the selected credits when correct; Tie returns nine times. Other selected credits are not returned.</p></details><small>Balance changes are session-only virtual credits, never money or withdrawable funds. The original Tiger Spin balance is not changed.</small></div>}
+ {panel==='settings'&&<div className="dt-settings-options"><label className="dt-settings-row"><span>Music</span><input type="checkbox" checked={musicEnabled} onChange={onToggleMusic}/></label><label className="dt-settings-row"><span>Sound effects</span><input type="checkbox" checked={soundEnabled} onChange={event=>setSoundEnabled(event.target.checked)}/></label><label className="dt-settings-row"><span>Dragon &amp; Tiger animation</span><input type="checkbox" checked={beastMotion} onChange={event=>setBeastMotion(event.target.checked)}/></label><div className="dt-settings-row"><span>Score</span><b>{score}</b></div><details className="dt-settings-rules"><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Use virtual credits only. Each tap adds the selected chip to that side. Dragon and Tiger return twice the selected credits when correct; Tie returns nine times. Other selected credits are not returned.</p></details><small>Balance changes are session-only virtual credits, never money or withdrawable funds. The original Tiger Spin balance is not changed.</small></div>}
  {panel==='chips'&&<><p>Please select <strong>4</strong> chips ({draftMarkers.length}/4)</p><div className="dt-pop-chips">{markerOptions.map(value=><button key={value} type="button" aria-label={'Chip '+value} aria-pressed={draftMarkers.includes(value)} onClick={()=>setDraftMarkers(old=>old.includes(value)?old.filter(v=>v!==value):old.length<4?[...old,value]:old)}><MarkerIcon value={value}/></button>)}</div><button className="dt-pop-confirm" disabled={draftMarkers.length!==4} onClick={()=>{const values=[...draftMarkers].sort((a,b)=>a-b);setMarkerSet(values);if(!values.includes(marker))setMarker(values[0]);setPanel(null);}}>Confirm</button><small>Virtual chips only. No cash value.</small></>}
  {panel==='emote'&&<><div className="dt-pop-emotes">{(emoteTab==='emoji'?emotes:['Hello!','Nice round!','Good luck!','Well played!','Thanks!','Bye!']).map(value=><button key={value} className={emoteTab==='text'?'dt-pop-phrase':''} onClick={()=>showReaction(value)}>{value}</button>)}</div><div className="dt-pop-tabs"><button aria-pressed={emoteTab==='emoji'} onClick={()=>setEmoteTab('emoji')}>☺ Emoji</button><button aria-pressed={emoteTab==='text'} onClick={()=>setEmoteTab('text')}>T Text</button></div><small>Local reactions only.</small></>}
  {panel==='player'&&<><div className="dt-pop-profile"><Art name={'avatar-'+(players.find(p=>p.id===selectedPlayer)?.avatar??1)}/><div><b>Simulated Player {players.find(p=>p.id===selectedPlayer)?.displayId??selectedPlayer}</b><small>Simulated avatar</small></div><span>{(profits[selectedPlayer]||0).toLocaleString('en-IN')} pts</span></div><h3>Send Magic</h3><div className="dt-pop-magic">{magicItems.map(([icon,label])=><button key={label} aria-label={'Preview '+label} onClick={()=>showReaction(icon+' · Player '+(players.find(p=>p.id===selectedPlayer)?.displayId??selectedPlayer))}><span>{icon}</span><small>Free</small></button>)}</div><small>Local visual effects; no real recipients.</small></>}
