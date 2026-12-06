@@ -2,65 +2,6 @@ import {useEffect,useRef,useState} from 'react';
 import type {CSSProperties} from 'react';
 import {loadPersistedState} from '../game/engine';
 type Side='Dragon'|'Tiger'|'Tie';
-type RoundSound='chip'|'countdown'|'start'|'stop'|'card-reveal'|'dragon-win'|'tiger-win'|'result';
-const dtAudioPath=(name:string)=>'/assets/dragon-tiger/audio/'+name+'.mp3';
-function useRoundAudio(soundEnabled:boolean){
- const context=useRef<AudioContext|null>(null);
- const buffers=useRef<Partial<Record<RoundSound,AudioBuffer>>>({});
- const pending=useRef<Partial<Record<RoundSound,ArrayBuffer>>>({});
- const enabled=useRef(soundEnabled);
- enabled.current=soundEnabled;
- const lastChip=useRef(0);
- const active=useRef(new Set<AudioScheduledSourceNode>());
- const track=(source:AudioScheduledSourceNode)=>{active.current.add(source);source.onended=()=>active.current.delete(source);};
- const play=(name:RoundSound,volume=.5)=>{
-   const ctx=context.current;
-   if(!enabled.current||!ctx||ctx.state!=='running'||document.hidden)return;
-   const now=ctx.currentTime;
-   if(name==='chip'&&now-lastChip.current<.09)return;
-   if(name==='chip')lastChip.current=now;
-   const buffer=buffers.current[name];
-   if(buffer){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=volume;source.connect(gain).connect(ctx.destination);track(source);source.start();return;}
-   // Local generated cues keep the free virtual-credit game audible even if optional audio files are absent.
-   const tone=(hz:number,delay:number,duration:number,level:number,type:OscillatorType='sine',endHz=hz)=>{
-     const o=ctx.createOscillator(),g=ctx.createGain(),t=now+delay;
-     o.type=type;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(endHz,t+duration);
-     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume*level),t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-     o.connect(g).connect(ctx.destination);track(o);o.start(t);o.stop(t+duration+.015);
-   };
-   if(name==='chip'){
-     tone(1850,0,.065,.24,'triangle',1250);tone(2670,.025,.09,.17,'sine',1840);tone(3400,.052,.06,.08,'sine',2200);
-   }else if(name==='countdown'){tone(880,0,.12,.34,'sine');}
-   else if(name==='start'){tone(520,0,.15,.22,'triangle');tone(780,.14,.25,.22,'triangle');}
-   else if(name==='stop'){tone(660,0,.15,.22,'triangle');tone(330,.14,.26,.22,'triangle');}
-   else if(name==='card-reveal'){tone(970,0,.09,.16,'triangle',350);tone(490,.065,.12,.12,'triangle',190);}
-   else {const notes=name==='dragon-win'?[392,494,587,784]:name==='tiger-win'?[440,554,659,880]:[440,660,440];notes.forEach((hz,i)=>tone(hz,i*.13,.24,.22,'triangle'));}
- };
- useEffect(()=>{
-   let disposed=false;
-   const names:RoundSound[]=['chip','countdown','start','stop','card-reveal','dragon-win','tiger-win','result'];
-   const decode=(name:RoundSound,bytes:ArrayBuffer)=>{
-     const ctx=context.current;if(!ctx||disposed)return;
-     void ctx.decodeAudioData(bytes.slice(0)).then(buffer=>{if(!disposed)buffers.current[name]=buffer;}).catch(()=>{});
-   };
-   names.forEach(name=>{void fetch(dtAudioPath(name)).then(res=>{if(!res.ok||res.headers.get('content-type')?.includes('text/html'))throw Error('Audio unavailable');return res.arrayBuffer();}).then(bytes=>{if(disposed)return;pending.current[name]=bytes;decode(name,bytes);}).catch(()=>{});});
-   const unlock=()=>{
-     if(!context.current){
-       const AudioCtor=window.AudioContext||(window as Window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
-       if(!AudioCtor)return;
-       try{context.current=new AudioCtor();}catch{return;}
-       names.forEach(name=>{const bytes=pending.current[name];if(bytes)decode(name,bytes);});
-     }
-     if(context.current.state!=='running')void context.current.resume().catch(()=>{});
-   };
-   window.addEventListener('pointerdown',unlock,{passive:true,capture:true});
-   window.addEventListener('click',unlock,true);
-   window.addEventListener('keydown',unlock,true);
-   return ()=>{disposed=true;window.removeEventListener('pointerdown',unlock,true);window.removeEventListener('click',unlock,true);window.removeEventListener('keydown',unlock,true);active.current.forEach(source=>{try{source.stop();}catch{}});active.current.clear();void context.current?.close().catch(()=>{});context.current=null;buffers.current={};pending.current={};};
- },[]);
- useEffect(()=>{if(!soundEnabled){active.current.forEach(source=>{try{source.stop();}catch{}});active.current.clear();}},[soundEnabled]);
- return play;
-}
 type PracticeBets=Record<Side,number>;
 type PracticeChips=Record<Side,number[]>;
 const emptyBets=():PracticeBets=>({Dragon:0,Tiger:0,Tie:0});
@@ -300,8 +241,6 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    })).then(entries=>{if(!controller.signal.aborted)setBeastUrls(Object.fromEntries(entries));});
    return ()=>{controller.abort();urls.forEach(url=>URL.revokeObjectURL(url));};
  },[beastMotion]);
- const [soundEnabled,setSoundEnabled]=useState(true);
- const playRoundSound=useRoundAudio(soundEnabled);
  const [photoReady,setPhotoReady]=useState(false);
  const [seconds,setSeconds]=useState(15);
  const [cards,setCards]=useState<[Card,Card]|null>(null);
@@ -339,7 +278,6 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    if(old.settled||!Number.isFinite(marker)||marker<=0)return;
    if(old.balance<marker){setBetNotice('Not enough virtual credits');return;}
    setBetNotice('');
-   playRoundSound('chip',.65);
    updateLedger({...old,balance:Math.round((old.balance-marker)*100)/100,bets:{...old.bets,[side]:old.bets[side]+marker},chips:{...old.chips,[side]:[...old.chips[side].slice(-11),marker]}});
  };
  const repeatBets=()=>{
@@ -348,7 +286,6 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    if(old.settled||!amount)return;
    if(old.balance<amount){setBetNotice('Not enough virtual credits');return;}
    setBetNotice('');
-   playRoundSound('chip',.65);
    const bets=emptyBets(),chips=emptyChips();
    for(const side of demoSides){bets[side]=old.bets[side]+old.previous[side];chips[side]=[...old.chips[side],...old.previousChips[side]].slice(-12);}
    updateLedger({...old,balance:Math.round((old.balance-amount)*100)/100,bets,chips});
@@ -457,16 +394,6 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  return ()=>{window.clearInterval(id);observer.disconnect();};
  },[round,phase,photoReady,info,playerTab]);
  const winner:Side|null=cards?(cards[0].rank===cards[1].rank?'Tie':cards[0].rank>cards[1].rank?'Dragon':'Tiger'):null;
- useEffect(()=>{
-   if(phase==='choose'){playRoundSound('start',.55);return;}
-   if(phase==='deal'){playRoundSound('stop',.55);return;}
-   if(phase==='reveal'){playRoundSound('card-reveal',.5);return;}
-   if(phase==='result'&&winner){playRoundSound(winner==='Dragon'?'dragon-win':winner==='Tiger'?'tiger-win':'result',.6);}
- },[phase,round,winner]);
- useEffect(()=>{if(phase==='choose'&&seconds<=5&&seconds>0)playRoundSound('countdown',.45);},[phase,seconds]);
- const landedSum=demo.totals.Dragon+demo.totals.Tiger+demo.totals.Tie;
- const previousLanded=useRef(0);
- useEffect(()=>{if(phase==='choose'&&landedSum>previousLanded.current)playRoundSound('chip',.18);previousLanded.current=landedSum;},[phase,landedSum]);
  useEffect(()=>{
    if(phase!=='result'||!winner)return;
    const winners=players.filter((_,index)=>demoPlayerSide(index,round)===winner);
@@ -1003,7 +930,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  {panel&&<div className="dt-pop-shade" onClick={()=>setPanel(null)}><section className={'dt-pop dt-pop-'+panel} role="dialog" aria-modal="true" aria-label={panel} onClick={event=>event.stopPropagation()}>
  <header>{panel==='settings'?'SETTINGS':panel==='chips'?'Select chips':panel==='emote'?'EMOTE':panel==='player'?'PLAYER INFO':'JACKPOT · CARD EXAMPLES'}<button type="button" aria-label="Close panel" onClick={()=>setPanel(null)}>×</button></header>
  <div className="dt-pop-content">
- {panel==='settings'&&<div className="dt-settings-options"><label className="dt-settings-row"><span>Music</span><input type="checkbox" checked={musicEnabled} onChange={onToggleMusic}/></label><label className="dt-settings-row"><span>Sound effects</span><input type="checkbox" checked={soundEnabled} onChange={event=>setSoundEnabled(event.target.checked)}/></label><label className="dt-settings-row"><span>Dragon &amp; Tiger animation</span><input type="checkbox" checked={beastMotion} onChange={event=>setBeastMotion(event.target.checked)}/></label><div className="dt-settings-row"><span>Score</span><b>{score}</b></div><details className="dt-settings-rules"><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Use virtual credits only. Each tap adds the selected chip to that side. Dragon and Tiger return twice the selected credits when correct; Tie returns nine times. Other selected credits are not returned.</p></details><small>Balance changes are session-only virtual credits, never money or withdrawable funds. The original Tiger Spin balance is not changed.</small></div>}
+ {panel==='settings'&&<div className="dt-settings-options"><label className="dt-settings-row"><span>Music</span><input type="checkbox" checked={musicEnabled} onChange={onToggleMusic}/></label><label className="dt-settings-row"><span>Dragon &amp; Tiger animation</span><input type="checkbox" checked={beastMotion} onChange={event=>setBeastMotion(event.target.checked)}/></label><div className="dt-settings-row"><span>Score</span><b>{score}</b></div><details className="dt-settings-rules"><summary>Game rules</summary><p>Two different cards are drawn uniformly from a fresh 52-card deck each round. Ace is low, King is high. Higher rank wins; equal ranks tie. Suits do not matter. Use virtual credits only. Each tap adds the selected chip to that side. Dragon and Tiger return twice the selected credits when correct; Tie returns nine times. Other selected credits are not returned.</p></details><small>Balance changes are session-only virtual credits, never money or withdrawable funds. The original Tiger Spin balance is not changed.</small></div>}
  {panel==='chips'&&<><p>Please select <strong>4</strong> chips ({draftMarkers.length}/4)</p><div className="dt-pop-chips">{markerOptions.map(value=><button key={value} type="button" aria-label={'Chip '+value} aria-pressed={draftMarkers.includes(value)} onClick={()=>setDraftMarkers(old=>old.includes(value)?old.filter(v=>v!==value):old.length<4?[...old,value]:old)}><MarkerIcon value={value}/></button>)}</div><button className="dt-pop-confirm" disabled={draftMarkers.length!==4} onClick={()=>{const values=[...draftMarkers].sort((a,b)=>a-b);setMarkerSet(values);if(!values.includes(marker))setMarker(values[0]);setPanel(null);}}>Confirm</button><small>Virtual chips only. No cash value.</small></>}
  {panel==='emote'&&<><div className="dt-pop-emotes">{(emoteTab==='emoji'?emotes:['Hello!','Nice round!','Good luck!','Well played!','Thanks!','Bye!']).map(value=><button key={value} className={emoteTab==='text'?'dt-pop-phrase':''} onClick={()=>showReaction(value)}>{value}</button>)}</div><div className="dt-pop-tabs"><button aria-pressed={emoteTab==='emoji'} onClick={()=>setEmoteTab('emoji')}>☺ Emoji</button><button aria-pressed={emoteTab==='text'} onClick={()=>setEmoteTab('text')}>T Text</button></div><small>Local reactions only.</small></>}
  {panel==='player'&&<><div className="dt-pop-profile"><Art name={'avatar-'+(players.find(p=>p.id===selectedPlayer)?.avatar??1)}/><div><b>Simulated Player {players.find(p=>p.id===selectedPlayer)?.displayId??selectedPlayer}</b><small>Simulated avatar</small></div><span>{(profits[selectedPlayer]||0).toLocaleString('en-IN')} pts</span></div><h3>Send Magic</h3><div className="dt-pop-magic">{magicItems.map(([icon,label])=><button key={label} aria-label={'Preview '+label} onClick={()=>showReaction(icon+' · Player '+(players.find(p=>p.id===selectedPlayer)?.displayId??selectedPlayer))}><span>{icon}</span><small>Free</small></button>)}</div><small>Local visual effects; no real recipients.</small></>}
