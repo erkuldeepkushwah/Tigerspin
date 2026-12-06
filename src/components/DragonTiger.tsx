@@ -72,18 +72,18 @@ async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boo
    offset=next;
  }
  if(!frames.length||animationOffset<0)throw new Error('Missing animated frames');
- // Continuous slow motion: spread all frames evenly across two seconds, with no idle hold.
+ // Continuous slow motion: spread all frames evenly across one second, with no idle hold.
  view.setUint16(animationOffset+4,reduced?1:0,true);
  if(reduced){
    frames.forEach(offset=>{view.setUint8(offset,255);view.setUint8(offset+1,255);view.setUint8(offset+2,255);});
    return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
  }
  frames.forEach((offset,index)=>{
-   const duration=Math.round((index+1)*2000/frames.length)-Math.round(index*2000/frames.length);
+   const duration=Math.round((index+1)*1000/frames.length)-Math.round(index*1000/frames.length);
    view.setUint8(offset,duration&255);view.setUint8(offset+1,(duration>>8)&255);view.setUint8(offset+2,(duration>>16)&255);
  });
  // Offset Tiger by half a cycle, starting only on an independent full-canvas frame.
- // The supplied assets have sixteen frames, now at 125 ms each; the midpoint is a full replacement.
+ // The supplied assets have sixteen frames, now at approximately 62.5 ms each; the midpoint is a full replacement.
  if(side==='Tiger'&&frames.length>1){
    const pivot=Math.floor(frames.length/2);
    const chunk=frames[pivot]-20, first=frames[0]-20;
@@ -102,7 +102,7 @@ async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boo
  }
  return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
 }
-// Display decoded poses sequentially, one frame at a time over the 2-second cycle.
+// Display decoded poses sequentially, one frame at a time over the 1-second cycle.
 type BeastDecoder={
  tracks:{ready:Promise<unknown>;selectedTrack?:{frameCount:number}|null};
  decode(options:{frameIndex:number}):Promise<{image:VideoFrame}>;
@@ -148,7 +148,7 @@ function SmoothBeast({src,motion}:{src:string;motion:boolean}){
        let lastIndex=-1;
        const draw=(now:number)=>{
          if(controller.signal.aborted||!frames.length)return;
-         const index=Math.floor((now%2000)/2000*frames.length);
+         const index=Math.floor(now/250)%frames.length;
          if(index!==lastIndex){
            ctx.globalAlpha=1;
            ctx.globalCompositeOperation='source-over';
@@ -379,8 +379,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-photo .dt-combatant .dt-top-beast .dt-beast-smooth{max-height:100%}
 
 /* A small, visible body gesture also works if the WebP decoder displays a still frame. */
-.dt-combatant .dt-top-beast[data-motion=on][data-fallback=true]{animation:dtTopGesture 2s ease-in-out infinite;transform-origin:center 75%;--dt-gesture-x:5px;--dt-gesture-rotate:2deg}
-.dt-combatant .dt-top-tiger[data-motion=on][data-fallback=true]{--dt-gesture-x:-5px;--dt-gesture-rotate:-2deg;animation-delay:-1s}
+.dt-combatant .dt-top-beast[data-motion=on][data-fallback=true]{animation:dtTopGesture 1s ease-in-out infinite;transform-origin:center 75%;--dt-gesture-x:5px;--dt-gesture-rotate:2deg}
+.dt-combatant .dt-top-tiger[data-motion=on][data-fallback=true]{--dt-gesture-x:-5px;--dt-gesture-rotate:-2deg;animation-delay:-.5s}
 @keyframes dtTopGesture{0%,100%{translate:0 0;rotate:0deg;scale:1}50%{translate:var(--dt-gesture-x) -4px;rotate:var(--dt-gesture-rotate);scale:1.025}}
 .dt-motion-option{display:flex;justify-content:center;align-items:center;gap:7px;margin:8px 0;color:#fff4d1;cursor:pointer}
 .dt-motion-option input{accent-color:#d9a43f}
