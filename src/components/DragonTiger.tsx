@@ -102,6 +102,71 @@ async function retimedBeast(side:'Dragon'|'Tiger',signal:AbortSignal,reduced:boo
  }
  return URL.createObjectURL(new Blob([buffer],{type:'image/webp'}));
 }
+// Blend neighboring decoded poses on display refreshes while keeping the 2-second cycle.
+type BeastDecoder={
+ tracks:{ready:Promise<unknown>;selectedTrack?:{frameCount:number}|null};
+ decode(options:{frameIndex:number}):Promise<{image:VideoFrame}>;
+ close():void;
+};
+function SmoothBeast({src,motion}:{src:string;motion:boolean}){
+ const canvasRef=useRef<HTMLCanvasElement>(null);
+ const [readySrc,setReadySrc]=useState('');
+ useEffect(()=>{
+   setReadySrc('');
+   if(!motion||!src.startsWith('blob:'))return;
+   const Decoder=(globalThis as unknown as {ImageDecoder?:new(options:{data:ArrayBuffer;type:string;preferAnimation:boolean})=>BeastDecoder}).ImageDecoder;
+   if(!Decoder)return;
+   const controller=new AbortController();
+   const frames:ImageBitmap[]=[];
+   let decoder:BeastDecoder|undefined,raf=0;
+   const dispose=()=>{frames.splice(0).forEach(frame=>frame.close());};
+   const run=async()=>{
+     try{
+       const response=await fetch(src,{signal:controller.signal});
+       if(!response.ok)throw new Error('Animation unavailable');
+       const data=await response.arrayBuffer();
+       if(controller.signal.aborted)return;
+       decoder=new Decoder({data,type:'image/webp',preferAnimation:true});
+       await decoder.tracks.ready;
+       const count=decoder.tracks.selectedTrack?.frameCount??0;
+       if(count<2||count>64)throw new Error('Unsupported frame count');
+       for(let i=0;i<count;i++){
+         if(controller.signal.aborted)return;
+         const decoded=await decoder.decode({frameIndex:i});
+         try{
+           const bitmap=await createImageBitmap(decoded.image);
+           if(controller.signal.aborted){bitmap.close();return;}
+           frames.push(bitmap);
+         }finally{decoded.image.close();}
+       }
+       const canvas=canvasRef.current,ctx=canvas?.getContext('2d');
+       if(controller.signal.aborted||!canvas||!ctx)return;
+       canvas.width=frames[0].width;canvas.height=frames[0].height;
+       const draw=(now:number)=>{
+         if(controller.signal.aborted||!frames.length)return;
+         const position=(now%2000)/2000*frames.length;
+         const index=Math.floor(position),mix=position-index;
+         ctx.clearRect(0,0,canvas.width,canvas.height);
+         ctx.globalCompositeOperation='source-over';
+         ctx.globalAlpha=1-mix;
+         ctx.drawImage(frames[index],0,0,canvas.width,canvas.height);
+         ctx.globalCompositeOperation='lighter';
+         ctx.globalAlpha=mix;
+         ctx.drawImage(frames[(index+1)%frames.length],0,0,canvas.width,canvas.height);
+         ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+         raf=requestAnimationFrame(draw);
+       };
+       draw(performance.now());
+       setReadySrc(src);
+     }catch{if(!controller.signal.aborted){dispose();setReadySrc('');}}
+     finally{if(decoder){try{decoder.close();}catch{}decoder=undefined;}}
+   };
+   void run();
+   return ()=>{controller.abort();cancelAnimationFrame(raf);if(decoder){try{decoder.close();}catch{}decoder=undefined;}dispose();};
+ },[src,motion]);
+ const smooth=motion&&readySrc===src;
+ return <><img className={smooth?'dt-beast-native-hidden':''} src={src} alt="" draggable={false} decoding="async"/><canvas ref={canvasRef} className={'dt-beast-smooth'+(smooth?' dt-beast-smooth-active':'')} aria-hidden="true"/></>;
+}
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
  const [beastUrls,setBeastUrls]=useState<Partial<Record<'Dragon'|'Tiger',string>>>({});
  const [beastMotion,setBeastMotion]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -268,7 +333,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 
  const visible=phase==='reveal'||phase==='result';
  const sides=['Dragon','Tiger'] as const;
- const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} data-motion={beastMotion&&beastUrls.Dragon&&beastUrls.Tiger?'on':'off'} data-fallback={!!beastUrls[side]?.endsWith('.svg')} aria-hidden="true"><img src={beastUrls[side]??'/assets/dragon-tiger/'+side.toLowerCase()+'.svg'} alt="" draggable={false} decoding="async"/></span>;
+ const topBeast=(side:'Dragon'|'Tiger')=><span className={'dt-actor dt-top-beast dt-top-'+side.toLowerCase()} data-motion={beastMotion&&beastUrls.Dragon&&beastUrls.Tiger?'on':'off'} data-fallback={!!beastUrls[side]?.endsWith('.svg')} aria-hidden="true"><SmoothBeast src={beastUrls[side]??'/assets/dragon-tiger/'+side.toLowerCase()+'.svg'} motion={beastMotion}/></span>;
  return <main className="dt-screen"><style>{`
 @keyframes dtFlip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
 .dt-panel{position:relative;isolation:isolate;overflow:hidden;transition:border-color .4s,box-shadow .4s}
@@ -306,6 +371,11 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 
 /* The artwork contains its own retimed animation; avoid a second CSS movement. */
 .dt-combatant .dt-top-beast img{animation:none;transform:none}
+.dt-combatant .dt-top-beast .dt-beast-native-hidden{display:none!important}
+.dt-combatant .dt-top-beast .dt-beast-smooth{display:none;width:100%;height:auto;max-width:none;object-fit:contain}
+.dt-combatant .dt-top-beast .dt-beast-smooth-active{display:block}
+.dt-photo .dt-combatant .dt-top-beast .dt-beast-smooth{max-height:100%}
+
 /* A small, visible body gesture also works if the WebP decoder displays a still frame. */
 .dt-combatant .dt-top-beast[data-motion=on][data-fallback=true]{animation:dtTopGesture 2s ease-in-out infinite;transform-origin:center 75%;--dt-gesture-x:5px;--dt-gesture-rotate:2deg}
 .dt-combatant .dt-top-tiger[data-motion=on][data-fallback=true]{--dt-gesture-x:-5px;--dt-gesture-rotate:-2deg;animation-delay:-1s}
