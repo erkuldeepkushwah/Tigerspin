@@ -169,9 +169,9 @@ function SmoothBeast({src,motion}:{src:string;motion:boolean}){
  const smooth=motion&&readySrc===src;
  return <><img className={smooth?'dt-beast-native-hidden':''} src={src} alt="" draggable={false} decoding="async"/><canvas ref={canvasRef} className={'dt-beast-smooth'+(smooth?' dt-beast-smooth-active':'')} aria-hidden="true"/></>;
 }
-// Result-only sprite playback: 8 poses at 125 ms each, one second total.
-const WIN_SPRITE_FRAMES=[0,2,4,6,9,11,13,15] as const;
-const WIN_SPRITE_FRAME_MS=125;
+// Result-only sprite playback: 9 poses at 150 ms each, 1.35 seconds total.
+const WIN_SPRITE_FRAMES=[0,2,4,6,8,10,12,14,15] as const;
+const WIN_SPRITE_FRAME_MS=150;
 type WinBeastSide='Dragon'|'Tiger';
 function WinningBeast({side,motion}:{side:WinBeastSide|null;motion:boolean}){
  const canvasRef=useRef<HTMLCanvasElement>(null);
