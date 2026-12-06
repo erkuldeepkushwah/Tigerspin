@@ -169,52 +169,51 @@ function SmoothBeast({src,motion}:{src:string;motion:boolean}){
  const smooth=motion&&readySrc===src;
  return <><img className={smooth?'dt-beast-native-hidden':''} src={src} alt="" draggable={false} decoding="async"/><canvas ref={canvasRef} className={'dt-beast-smooth'+(smooth?' dt-beast-smooth-active':'')} aria-hidden="true"/></>;
 }
-// Result-only sprite playback: 9 poses at 150 ms each, 1.35 seconds total.
+// Result-only sprite playback: 9 poses at 250 ms each, 2.25 seconds total.
 const WIN_SPRITE_FRAMES=[0,2,4,6,8,10,12,14,15] as const;
-const WIN_SPRITE_FRAME_MS=150;
+const WIN_SPRITE_FRAME_MS=250;
 type WinBeastSide='Dragon'|'Tiger';
+const winSheet=(side:WinBeastSide)=>'/assets/dragon-tiger/'+side+'-Celebration-16.webp';
 function WinningBeast({side,motion}:{side:WinBeastSide|null;motion:boolean}){
- const canvasRef=useRef<HTMLCanvasElement>(null);
- const [sheets,setSheets]=useState<Partial<Record<WinBeastSide,HTMLImageElement>>>({});
+ const [loaded,setLoaded]=useState<Partial<Record<WinBeastSide,boolean>>>({});
+ const [display,setDisplay]=useState<{side:WinBeastSide;cell:number}|null>(null);
  useEffect(()=>{
    let active=true;
    const images=(['Dragon','Tiger'] as const).map(name=>{
      const img=new Image();
-     img.onload=()=>{if(active)setSheets(old=>({...old,[name]:img}));};
-     img.src='/assets/dragon-tiger/'+name+'-Celebration-16.webp';
+     const ready=()=>{if(active&&img.naturalWidth>0)setLoaded(old=>old[name]?old:({...old,[name]:true}));};
+     img.onload=ready;
+     img.src=winSheet(name);
+     if(img.complete)ready();
      return img;
    });
    return ()=>{active=false;images.forEach(img=>{img.onload=null;});};
  },[]);
- const sheet=side?sheets[side]:undefined;
+ const ready=side?!!loaded[side]:false;
  useEffect(()=>{
-   const canvas=canvasRef.current;
-   const ctx=canvas?.getContext('2d');
-   if(!canvas||!ctx||!side||!sheet)return;
-   const w=sheet.naturalWidth/4,h=sheet.naturalHeight/4;
-   if(!Number.isInteger(w)||!Number.isInteger(h)||!w||!h)return;
-   canvas.width=w;canvas.height=h;
-   let timer:number|undefined;
+   if(!side||!ready){setDisplay(null);return;}
    let index=0;
-   const draw=(cell:number)=>{
-     ctx.clearRect(0,0,w,h);
-     ctx.drawImage(sheet,(cell%4)*w,Math.floor(cell/4)*h,w,h,0,0,w,h);
-   };
-   draw(motion?WIN_SPRITE_FRAMES[0]:WIN_SPRITE_FRAMES[WIN_SPRITE_FRAMES.length-1]);
-   canvas.hidden=false;
+   let timer:number|undefined;
+   // Each background position displays exactly one sprite cell.
+   const show=()=>setDisplay({side,cell:WIN_SPRITE_FRAMES[index]});
    if(motion){
-     // Each pose replaces the previous one, without crossfade or looping.
-     timer=window.setInterval(()=>{
+     show();
+     const advance=()=>{
        index++;
-       if(index>=WIN_SPRITE_FRAMES.length){canvas.hidden=true;window.clearInterval(timer);return;}
-       draw(WIN_SPRITE_FRAMES[index]);
-     },WIN_SPRITE_FRAME_MS);
+       if(index>=WIN_SPRITE_FRAMES.length){setDisplay(null);return;}
+       show();
+       timer=window.setTimeout(advance,WIN_SPRITE_FRAME_MS);
+     };
+     timer=window.setTimeout(advance,WIN_SPRITE_FRAME_MS);
    }else{
-     timer=window.setTimeout(()=>{canvas.hidden=true;},WIN_SPRITE_FRAMES.length*WIN_SPRITE_FRAME_MS);
+     setDisplay({side,cell:WIN_SPRITE_FRAMES[WIN_SPRITE_FRAMES.length-1]});
+     timer=window.setTimeout(()=>setDisplay(null),WIN_SPRITE_FRAMES.length*WIN_SPRITE_FRAME_MS);
    }
-   return ()=>{window.clearInterval(timer);window.clearTimeout(timer);canvas.hidden=true;ctx.clearRect(0,0,w,h);};
- },[side,sheet,motion]);
- return <canvas ref={canvasRef} className={'dt-win-sprite dt-'+(side??'Dragon').toLowerCase()+'-emerge'} hidden aria-hidden="true"/>;
+   return ()=>{window.clearTimeout(timer);};
+ },[side,ready,motion]);
+ if(!side||!display||display.side!==side)return null;
+ const x=(display.cell%4)*100/3,y=Math.floor(display.cell/4)*100/3;
+ return <div className="dt-win-sprite" data-side={side} aria-hidden="true" style={{backgroundImage:'url("'+winSheet(side)+'")',backgroundPosition:x+'% '+y+'%'}}/>;
 }
 export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
  const [beastUrls,setBeastUrls]=useState<Partial<Record<'Dragon'|'Tiger',string>>>({});
@@ -535,11 +534,15 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 /* Tiger emerges from the right panel into the center foreground. */
 .dt-tiger-emerge{width:88%;z-index:30;overflow:visible}
 .dt-photo .dt-tiger-emerge{left:72.35%;top:65%}
-/* One transparent result canvas on both board layouts. */
-.dt-win-sprite{display:block;width:68%;height:auto;max-width:390px;z-index:30;pointer-events:none}
-.dt-win-sprite[hidden]{display:none}
-.dt-win-sprite.dt-dragon-emerge{left:35%}
-.dt-win-sprite.dt-tiger-emerge{left:65%}
+/* Board-level sprite layer: explicit square dimensions and stacking on mobile. */
+.dt-board > .dt-win-sprite{position:absolute;display:block;top:64%;left:50%;width:68%;max-width:390px;aspect-ratio:1/1;height:auto;transform:translate(-50%,-50%);z-index:40;pointer-events:none;user-select:none;background-size:400% 400%;background-repeat:no-repeat;opacity:1;visibility:visible}
+.dt-board > .dt-win-sprite[data-side=Dragon]{left:35%}
+.dt-board > .dt-win-sprite[data-side=Tiger]{left:65%}
+@media(max-width:600px){
+ .dt-board > .dt-win-sprite{width:76%;top:63%;max-width:360px}
+ .dt-board > .dt-win-sprite[data-side=Dragon]{left:39%}
+ .dt-board > .dt-win-sprite[data-side=Tiger]{left:61%}
+}
 
 
 .dt-choice-sub{font-size:clamp(20px,5.5vw,32px);font-weight:900;line-height:1.1;color:#fff; text-shadow:0 2px 3px #000,1px 0 #fff}
