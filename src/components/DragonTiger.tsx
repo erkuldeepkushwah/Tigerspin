@@ -229,17 +229,11 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
 .dt-combatant .dt-top-dragon{left:-22%}
 .dt-combatant .dt-top-tiger{right:-22%}
 
-/* Subtle idle motion on both character images; preserve the positioned wrappers. */
-.dt-combatant .dt-top-beast img{transform-origin:50% 78%;animation:dtBeastIdle 3s ease-in-out infinite}
-.dt-combatant .dt-top-dragon img{animation-delay:-.6s}
-.dt-combatant .dt-top-tiger img{animation-duration:3s;animation-delay:-1.5s}
-@media (pointer: coarse), (max-width: 600px){
- .dt-combatant .dt-top-beast img{animation-duration:8s}
- .dt-combatant .dt-top-tiger img{animation-delay:-4s}
-}
+/* One gentle idle gesture every five seconds on mobile and desktop. */
+.dt-combatant .dt-top-beast img{transform-origin:50% 78%;animation:dtBeastIdle 5s ease-in-out infinite}
 @keyframes dtBeastIdle{
-  0%,100%{transform:translate3d(0,0,0) rotate(-.7deg) scale(1)}
-  50%{transform:translate3d(0,-4px,0) rotate(.7deg) scale(1.025)}
+  0%,70%,100%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+  85%{transform:translate3d(0,-3px,0) rotate(.7deg) scale(1.018)}
 }
 @media(prefers-reduced-motion:reduce){.dt-combatant .dt-top-beast img{animation:none!important;transform:none}}
 
