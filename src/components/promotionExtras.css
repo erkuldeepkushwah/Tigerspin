@@ -3,3 +3,8 @@
 @media(max-width:390px){.db-frame:has(.px-detail) .db-heading h1{font-size:16px;white-space:normal;text-align:center}.db-frame:has(.px-detail) .db-laurel{display:none}}
 
 .px-custom-art{display:block;max-width:75%;width:180px;height:130px;object-fit:contain;margin:8px auto;border-radius:12px}.px-promo-pot .px-panel,.px-promo-pack .px-panel{background:linear-gradient(145deg,#971e37,#490c20);border:2px solid #e9b54e;color:#fff5d3}.px-promo-scratch .px-panel{background:linear-gradient(145deg,#0c8452,#04452d);border:2px solid #ebc45a;color:#fff}.px-promo-spin .px-panel{background:linear-gradient(145deg,#4f167d,#101e54);border:2px solid #c387ff;color:#fff}.px-promo-pot .px-action,.px-promo-pack .px-action,.px-promo-scratch .px-reveal,.px-promo-spin .px-action{background:linear-gradient(#7ce842,#087c3f);color:#fff;border:1px solid #a9ec81;font-weight:800}.px-detail .px-action:disabled,.px-detail .px-reveal:disabled{background:#555;color:#ddd;border-color:#888}.px-promo-spin .px-wheel{border-color:#e5a4ff;box-shadow:0 0 0 5px #7325ab,0 0 18px #b14ff8}
+
+/* Eight-frame sprite animation shown only while the wheel is spinning. */
+.px-wheel-sprite{width:224px;height:224px;border-radius:50%;background-image:url('/assets/PNG/reward-icons/wheel-spin-sprite.webp');background-repeat:no-repeat;background-size:800% 100%;animation:px-wheel-sprite-spin .72s steps(7,end) infinite;will-change:background-position}
+@keyframes px-wheel-sprite-spin{from{background-position:0 0}to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){.px-wheel-sprite{animation-duration:1.4s}}
