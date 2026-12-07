@@ -51,7 +51,9 @@ export function PromotionExtra({id,onBack,claims,points,date,claim,wallet,scratc
     const cruiseSeconds=10;
     const brakeSeconds=3;
     const duration=(cruiseSeconds+brakeSeconds)*1000;
-    const preferredSpeed=reducedMotion?36:4800+Math.random()*1200;
+    const mobile=window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 767px)').matches;
+    const multiplier=mobile?20:5;
+    const preferredSpeed=reducedMotion?36:multiplier*(960+Math.random()*240);
     const offset=(targetAngle-wheelAngle%360+360)%360;
     const effectiveSeconds=cruiseSeconds+brakeSeconds/2;
     const turns=Math.round((preferredSpeed*effectiveSeconds-offset)/360);
