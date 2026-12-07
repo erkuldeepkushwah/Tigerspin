@@ -53,8 +53,8 @@ export function DailyBonusCardDialog({ claims, points, date, claim, onClose }: P
           const status = isCurrent ? 'Active' : 'Not active';
           return <article className={'dbc-card dbc-' + theme + (isCurrent ? ' dbc-active' : '')} key={name}>
             <div className="dbc-card-heading">
-              <div className="dbc-card-emblem"><img src={'/assets/PNG/reward-icons/'+art+'.webp'} alt=""/></div>
-              <div><h3>{name.toUpperCase()} CARD</h3><span className="dbc-tag">{Math.round(exampleDaily * 700 / exampleBase)}%</span></div>
+              <div className="dbc-card-emblem"><img src={'/assets/PNG/reward-icons/'+art+'.webp'} alt=""/><span className="dbc-discount" aria-label={Math.round(exampleDaily * 700 / exampleBase)+' percent bonus'}>{Math.round(exampleDaily * 700 / exampleBase)}%</span></div>
+              <div><h3>{name.toUpperCase()} CARD</h3></div>
               <span className="dbc-state">{isCurrent && <BadgeCheck aria-hidden="true"/>}<span>{status}<br/>(Time Remaining: {isCurrent ? remaining + ' days' : 0})</span></span>
             </div>
             <ul aria-label="Illustrative card benefits" style={{margin:0,paddingInlineStart:20,lineHeight:1.55,fontSize:13,color:'#fff'}}>

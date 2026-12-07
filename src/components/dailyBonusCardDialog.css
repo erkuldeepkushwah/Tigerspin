@@ -23,3 +23,7 @@
 .dbc-card-heading h3{overflow-wrap:normal;font-size:clamp(14px,4vw,21px)}
 .dbc-state{min-width:0;max-width:none;margin-left:0;justify-content:flex-end}
 @media(max-width:350px){.dbc-card-heading{grid-template-columns:80px minmax(0,1fr) 70px;gap:6px}.dbc-card-emblem{width:80px}.dbc-card-heading h3{font-size:14px}.dbc-state{font-size:9px}}
+
+/* Keep the bonus percentage legible on the red seal, independent of artwork scaling. */
+.dbc-card-emblem{position:relative}
+.dbc-discount{position:absolute;z-index:1;right:0;top:0;display:grid;place-items:center;width:43%;aspect-ratio:1;border-radius:50%;border:2px solid #ff997e;background:radial-gradient(circle at 30% 18%,#ff7852 0%,#f21b28 32%,#b50012 90%);box-shadow:0 2px 3px #4300009e,inset 0 1px 2px #ffae9c;color:#fff;font-size:clamp(11px,3.5vw,17px);font-weight:950;line-height:1;white-space:nowrap;text-shadow:0 1px 2px #720009;letter-spacing:-.4px}
