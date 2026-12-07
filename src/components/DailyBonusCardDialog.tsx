@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { BadgeCheck, Coins, Crown, Diamond, ShieldCheck, X, LockKeyhole, CalendarDays } from 'lucide-react';
+import { BadgeCheck, LockKeyhole, CalendarDays } from 'lucide-react';
 import { activeCard, cardTier, dayIndex, getClaim, has, tiers, type Action, type Claim, type CardTier } from '../game/promotion';
 import './dailyBonusCardDialog.css';
 
@@ -11,9 +11,9 @@ type Props = {
   onClose: () => void;
 };
 const cards = [
-  { name: 'Silver', icon: ShieldCheck, theme: 'silver', tag: 'STARTER' },
-  { name: 'Gold', icon: Crown, theme: 'gold', tag: 'PREMIUM' },
-  { name: 'Diamond', icon: Diamond, theme: 'diamond', tag: 'ELITE' },
+  { name: 'Silver', art: 'silver-card', theme: 'silver', tag: 'STARTER' },
+  { name: 'Gold', art: 'gold-card', theme: 'gold', tag: 'PREMIUM' },
+  { name: 'Diamond', art: 'diamond-card', theme: 'diamond', tag: 'ELITE' },
 ] as const;
 
 export function DailyBonusCardDialog({ claims, points, date, claim, onClose }: Props) {
@@ -42,18 +42,18 @@ export function DailyBonusCardDialog({ claims, points, date, claim, onClose }: P
     <div className="dbc-shell">
       <header className="dbc-header">
         <div><span className="dbc-kicker">TIGER SPIN REWARDS</span><h2 id="dbc-title">Daily Bonus Card</h2></div>
-        <button type="button" className="dbc-close" aria-label="Close daily bonus cards" onClick={onClose}><X aria-hidden="true"/></button>
+        <button type="button" className="dbc-close" aria-label="Close daily bonus cards" onClick={onClose}><img src="/assets/PNG/reward-icons/close.webp" alt=""/></button>
       </header>
-      <div className="dbc-balance"><Coins aria-hidden="true"/><span>Virtual points balance</span><strong>{format(points)}</strong></div>
+      <div className="dbc-balance"><img src="/assets/PNG/reward-icons/gold-coin.webp" alt=""/><span>Virtual points balance</span><strong>{format(points)}</strong></div>
       <p className="dbc-intro">Choose one 7-day card. A new card can be activated after the current one expires.</p>
       <div className="dbc-cards">
-        {cards.map(({name, icon: Icon, theme, tag}) => {
+        {cards.map(({name, art, theme, tag}) => {
           const config = tiers[name as CardTier];
           const isCurrent = active && tier === name;
           const eligible = !!getClaim(claims, points, 'activate', date, name);
           const status = isCurrent ? 'Active' : active ? 'Another card is active' : points < config.threshold ? 'Locked' : 'Ready to activate';
           return <article className={'dbc-card dbc-' + theme + (isCurrent ? ' dbc-active' : '')} key={name}>
-            <div className="dbc-card-heading"><div className="dbc-card-emblem"><Icon aria-hidden="true"/></div><div><span className="dbc-tag">{tag}</span><h3>{name} Card</h3></div><span className="dbc-state">{isCurrent && <BadgeCheck aria-hidden="true"/>}{status}</span></div>
+            <div className="dbc-card-heading"><div className="dbc-card-emblem"><img src={'/assets/PNG/reward-icons/'+art+'.webp'} alt=""/></div><div><span className="dbc-tag">{tag}</span><h3>{name} Card</h3></div><span className="dbc-state">{isCurrent && <BadgeCheck aria-hidden="true"/>}{status}</span></div>
             <div className="dbc-rewards">
               <div><small>Daily reward</small><strong>{format(config.daily)} <span>pts</span></strong></div>
               <div><small>7-day total</small><strong>{format(config.daily * 7)} <span>pts</span></strong></div>

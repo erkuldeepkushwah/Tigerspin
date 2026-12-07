@@ -17,10 +17,11 @@ export const extras = [
   { id:'card', title:'Daily Bonus Card', subtitle:'Silver, Gold and Diamond', icon:CalendarDays },
 ] as const;
 export type ExtraId = typeof extras[number]['id'];
+const extraArt: Record<ExtraId,string> = { gift:'gift-box', ranking:'weekly-reward', free:'gift-box', spin:'bonus-pot', king:'vip-crown', pot:'gold-coin', pack:'gift-box', vip:'vip-crown', scratch:'scratch-card', card:'silver-card' };
 type Props = { id: ExtraId; onBack: () => void; claims: Claim[]; points: number; date: string; claim: (action:Action,value?:string,roll?:number)=>void };
 export function ExtraTiles({ onOpen }: { onOpen:(id:ExtraId)=>void }) {
   return <section className="px-section" aria-label="More promotions"><h2>Reward Center</h2><div className="px-grid">
-    {extras.map(({id,title,subtitle,icon:Icon})=><button className="px-tile" key={id} onClick={()=>onOpen(id)} type="button"><span className="px-icon"><Icon aria-hidden="true"/></span><strong>{title}</strong><small>{subtitle}</small><ChevronRight className="px-chevron" aria-hidden="true"/></button>)}
+    {extras.map(({id,title,subtitle,icon:Icon})=><button className="px-tile" key={id} onClick={()=>onOpen(id)} type="button"><span className="px-icon"><img src={'/assets/PNG/reward-icons/'+extraArt[id]+'.webp'} alt=""/></span><strong>{title}</strong><small>{subtitle}</small><ChevronRight className="px-chevron" aria-hidden="true"/></button>)}
   </div></section>;
 }
 function Meter({value,max}:{value:number;max:number}) {
@@ -28,7 +29,6 @@ function Meter({value,max}:{value:number;max:number}) {
 }
 export function PromotionExtra({id,onBack,claims,points,date,claim}:Props) {
   const item=extras.find(x=>x.id===id)!;
-  const Icon=item.icon;
   const [code,setCode]=useState('');
   const [spinRotation,setSpinRotation]=useState(0);
   const [tab,setTab]=useState<'spin'|'challenge'|'convert'|'record'>('spin');
@@ -51,7 +51,7 @@ export function PromotionExtra({id,onBack,claims,points,date,claim}:Props) {
   const rankings=Object.entries(claims.reduce<Record<string,number>>((a,c)=>{if(c.amount>0)a[c.label]=(a[c.label]||0)+c.amount;return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
   return <RewardPage title={item.title} onBack={onBack}>
     <div className="px-detail">
-      <div className="px-hero"><Icon aria-hidden="true"/><div><small>REWARD CENTER</small><h2>{item.title}</h2><p>{points.toLocaleString('en-IN')} virtual points</p></div></div>
+      <div className="px-hero"><img src={'/assets/PNG/reward-icons/'+extraArt[id]+'.webp'} alt=""/><div><small>REWARD CENTER</small><h2>{item.title}</h2><p>{points.toLocaleString('en-IN')} virtual points</p></div></div>
       <p className="px-note">Virtual rewards only. No purchase, cash value or withdrawal.</p>
       {id==='gift'&&<section className="px-panel"><h3>Redeem gift code</h3><p>Welcome code: <b>TIGERWELCOME</b> · 50 points · one time.</p><form onSubmit={e=>{e.preventDefault();perform('gift',code);}}><label htmlFor="px-code">Enter gift code</label><input id="px-code" value={code} onChange={e=>setCode(e.target.value)} placeholder="Gift code" autoComplete="off"/><button className="px-action" disabled={!code.trim()||has(claims,'gift')}>{has(claims,'gift')?'Redeemed':'Confirm'}</button></form></section>}
       {id==='ranking'&&<section className="px-panel"><h3>Top 10 reward activities</h3><p>Your personal ranking by points earned. Global standings are unavailable.</p><div className="px-list">{rankings.length?rankings.map(([label,total],i)=><div className="px-row" key={label}><span><b>#{i+1}</b> {label}</span><b>{total} pts</b></div>):<p>Collect a reward to see your ranking.</p>}</div></section>}
