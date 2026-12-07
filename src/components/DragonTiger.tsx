@@ -224,7 +224,7 @@ function WinningBeast({side,motion}:{side:WinBeastSide|null;motion:boolean}){
  },[side,sheet,motion]);
  return <canvas ref={canvasRef} className={'dt-win-sprite dt-'+(side??'Dragon').toLowerCase()+'-emerge'} hidden aria-hidden="true"/>;
 }
-export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
+export default function DragonTiger({onLobby,musicEnabled,onToggleMusic,lowerMusic}:{lowerMusic:(lower:boolean)=>void;onLobby:()=>void;musicEnabled:boolean;onToggleMusic:()=>void}){
  const [beastUrls,setBeastUrls]=useState<Partial<Record<'Dragon'|'Tiger',string>>>({});
  const [beastMotion,setBeastMotion]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  useEffect(()=>{
@@ -273,11 +273,16 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const [profitBumps,setProfitBumps]=useState<Record<number,number>>({});
  const otherRoundGain=Object.entries(profitBumps).reduce((sum,[id,points])=>Number(id)>TABLE_AVATAR_COUNT?sum+points:sum,0);
  const audioRef=useRef<AudioContext|null>(null);
+ const otherEffects=useRef<GainNode|null>(null);
+ const restoreMusicTimer=useRef(0);
  const buffers=useRef(new Map<string,AudioBuffer>());
  useEffect(()=>{
    if(!window.AudioContext)return;
    const ctx=new AudioContext();
    audioRef.current=ctx;
+   const bed=ctx.createGain();
+   bed.connect(ctx.destination);
+   otherEffects.current=bed;
    const abort=new AbortController();
    const unlock=()=>{if(ctx.state==='suspended')void ctx.resume().catch(()=>{});};
    window.addEventListener('pointerdown',unlock);
@@ -291,9 +296,10 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    }
    return ()=>{
      abort.abort();window.removeEventListener('pointerdown',unlock);window.removeEventListener('keydown',unlock);
+     window.clearTimeout(restoreMusicTimer.current);lowerMusic(false);otherEffects.current=null;
      buffers.current.clear();audioRef.current=null;void ctx.close().catch(()=>{});
    };
- },[]);
+ },[lowerMusic]);
  const chipVoice=useRef<AudioBufferSourceNode|null>(null);
  const nextTableClink=useRef(0);
  const playEffect=(name:string,volume=1.4)=>{
@@ -301,7 +307,25 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    if(!ctx||ctx.state!=='running'||!buffer)return;
    const source=ctx.createBufferSource(),gain=ctx.createGain();
    source.buffer=buffer;gain.gain.value=volume;
-   source.connect(gain);gain.connect(ctx.destination);
+   const priority=name==='tick'||name==='timer-end'||name==='single-coin';
+   const bed=otherEffects.current;
+   if(priority&&bed){
+     const now=ctx.currentTime;
+     const hold=name==='tick'?1.04:buffer.duration+0.12;
+     bed.gain.cancelScheduledValues(now);
+     bed.gain.setValueAtTime(0.22,now);
+     bed.gain.setTargetAtTime(1,now+hold,0.075);
+     lowerMusic(true);
+     window.clearTimeout(restoreMusicTimer.current);
+     restoreMusicTimer.current=window.setTimeout(()=>lowerMusic(false),hold*1000);
+     let peak=0;
+     for(let channel=0;channel<buffer.numberOfChannels;channel++){
+       const samples=buffer.getChannelData(channel);
+       for(const sample of samples)peak=Math.max(peak,Math.abs(sample));
+     }
+     if(peak>0)gain.gain.value=Math.min(8,0.93/peak);
+   }
+   source.connect(gain);gain.connect(priority?ctx.destination:(bed??ctx.destination));
    source.onended=()=>{source.disconnect();gain.disconnect();};
    source.start();
    return source;

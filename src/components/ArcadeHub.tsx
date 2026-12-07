@@ -141,6 +141,9 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
  const [faqOpen,setFaqOpen]=useState<number|null>(null);
  const availableBalance=Math.max(0, Math.round((balance-data.withdrawals.reduce((sum,request)=>sum+request.amount,0))*100)/100);
  const musicRef = useRef<HTMLAudioElement | null>(null);
+ const lowerDragonMusic=useCallback((lower:boolean)=>{
+   if(musicRef.current)musicRef.current.volume=lower?0.045:0.2;
+ },[]);
  const [musicEnabled, setMusicEnabled] = useState(() => {
    try { return localStorage.getItem('tiger-background-music') !== 'off'; }
    catch { return true; }
@@ -233,7 +236,7 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
  const copy=async(copiedMessage = 'APK download link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Download Tiger Spin for Android',url:link});}else await copy();}catch{/* cancelled */}};
  if(launch && page !== 'game')return <GameOpening key={launch.slug} game={launch} mobile={launch.mobileLoading}/>;
- if(page==='game' && launch?.slug==='dragon-tiger')return <DragonTiger onLobby={exitGame} musicEnabled={musicEnabled} onToggleMusic={toggleMusic}/>;
+ if(page==='game' && launch?.slug==='dragon-tiger')return <DragonTiger lowerMusic={lowerDragonMusic} onLobby={exitGame} musicEnabled={musicEnabled} onToggleMusic={toggleMusic}/>;
  if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} musicEnabled={musicEnabled} onToggleMusic={toggleMusic} onPracticeComplete={onPracticeComplete}/>;
  if (page === 'daily') return (
   <DailyBonus
