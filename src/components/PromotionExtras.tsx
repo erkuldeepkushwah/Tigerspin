@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CalendarDays, Medal, QrCode, Sparkles, Ticket, ChevronRight } from 'lucide-react';
-import { activeCard, cardTier, count, countFreeSpins, dayIndex, getClaim, has, spinPrizes, tiers, vipLevel, type Action, type Claim } from '../game/promotion';
+import { activeCard, cardTier, countFreeSpins, dayIndex, getClaim, has, spinPrizes, tiers, vipLevel, type Action, type Claim } from '../game/promotion';
 import { ScratchCard } from './ScratchCard';
 import type { ScratchTicket } from '../game/engine';
 import { RewardPage } from './RewardPage';
@@ -60,7 +60,7 @@ export function PromotionExtra({id,onBack,claims,points,date,claim,wallet,scratc
       {id==='gift'&&<section className="px-panel"><h3>Redeem gift code</h3><p>Welcome code: <b>TIGERWELCOME</b> · ₹50 · one time.</p><form onSubmit={e=>{e.preventDefault();perform('gift',code);}}><label htmlFor="px-code">Enter gift code</label><input id="px-code" value={code} onChange={e=>setCode(e.target.value)} placeholder="Gift code" autoComplete="off"/><button className="px-action" disabled={!code.trim()||has(claims,'gift')}>{has(claims,'gift')?'Redeemed':'Confirm'}</button></form></section>}
       {id==='spin'&&<section className="px-panel"><div className="px-tabs">{(['spin','challenge','convert','record'] as const).map(t=><button type="button" key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</div>
        {tab==='spin'&&<><div className="px-wheel-wrap"><div className="px-pointer"/>{wheelSpinning?<div className="px-wheel-sprite" role="img" aria-label="Prize wheel spinning"/>:<div className="px-wheel" style={{transform:'rotate('+spinRotation+'deg)'}}>{spinPrizes.map((n,i)=><span key={n} style={{transform:'rotate('+(i*45+22.5)+'deg) translateY(-39cqw) rotate(-'+(i*45+22.5)+'deg)'}}>₹{n}</span>)}<span className="px-wheel-center">★</span></div>}</div><Meter value={countFreeSpins(claims)} max={7}/><p>Up to 7 free spins, with one available each day. Additional spins cost ₹5 virtual points each.</p><div className="px-spin-actions"><button className="px-action px-spin-free" type="button" disabled={wheelSpinning||!getClaim(claims,points,'spin',date)} onClick={()=>startSpin(false)}>Free spin</button><button className="px-action px-spin-paid" type="button" disabled={wheelSpinning||!getClaim(claims,points,'spin',date,'paid')} onClick={()=>startSpin(true)}>Spin · ₹5</button></div></>}
-       {tab==='challenge'&&<><h3>Seven free spins</h3><Meter value={count(claims,'spin:')} max={7}/></>}
+       {tab==='challenge'&&<><h3>Seven free spins</h3><Meter value={countFreeSpins(claims)} max={7}/></>}
        {tab==='convert'&&<p>Spin rewards automatically enter your game balance. Cash conversion is unavailable.</p>}
        {tab==='record'&&history('spin:')}
       </section>}
