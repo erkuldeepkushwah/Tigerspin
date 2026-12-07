@@ -26,3 +26,11 @@
 @keyframes cr-place{from{transform:translateY(24vh) scale(1.4)}to{transform:none}}
 .cr-table[data-motion=false] .cr-pile i{animation:none}@media(prefers-reduced-motion:reduce){.cr-pile i{animation:none}}
 .cr-table footer,.cr-table nav{flex:none}.cr-table footer>b{color:gold;border:2px solid #344254}.cr-table footer>button:last-child{font-size:1.35em;color:#83e898}.cr-table nav{background:linear-gradient(#223549,#101726);border-top:2px solid #47546a;padding:4px 0}.cr-table nav button{max-width:19%}.cr-table nav img{max-width:100%;object-fit:contain}
+.cr-board{container-type:inline-size}
+.cr-table-throws{position:absolute;inset:0;pointer-events:none}
+.cr-table-throws i{position:absolute;width:5.4%;animation:cr-table-flight .42s ease-out both}
+.cr-table-throws img{width:100%;display:block}
+@keyframes cr-table-flight{from{transform:translate(var(--flight-x),var(--flight-y)) scale(.75)}to{transform:none}}
+.cr-table[data-motion=false] .cr-table-throws i{animation:none}
+@media(prefers-reduced-motion:reduce){.cr-table-throws i{animation:none}}
+.cr-gain{color:#aaff72;background:#092709e8;padding:1px 5px;border-radius:7px;font-weight:bold;font-style:normal}
