@@ -294,6 +294,8 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
      buffers.current.clear();audioRef.current=null;void ctx.close().catch(()=>{});
    };
  },[]);
+ const chipVoice=useRef<AudioBufferSourceNode|null>(null);
+ const nextTableClink=useRef(0);
  const playEffect=(name:string,volume=1.4)=>{
    const ctx=audioRef.current,buffer=buffers.current.get(name);
    if(!ctx||ctx.state!=='running'||!buffer)return;
@@ -302,13 +304,23 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    source.connect(gain);gain.connect(ctx.destination);
    source.onended=()=>{source.disconnect();gain.disconnect();};
    source.start();
+   return source;
+ };
+ const playChipThrow=(table=false)=>{
+   const now=performance.now();
+   if(table&&now<nextTableClink.current)return;
+   const voice=playEffect('coin-bag',table?0.24:1.4);
+   if(!voice)return;
+   chipVoice.current?.stop();
+   chipVoice.current=voice;
+   nextTableClink.current=now+voice.buffer!.duration*1000+200+Math.random()*250;
  };
  const choose=(side:Side)=>{
    if(phase!=='choose')return;
    const old=ledgerRef.current;
    if(old.settled||!Number.isFinite(marker)||marker<=0)return;
    if(old.balance<marker){setBetNotice('Not enough virtual credits');return;}
-   playEffect('coin-bag');
+   playChipThrow();
    setBetNotice('');
    updateLedger({...old,balance:Math.round((old.balance-marker)*100)/100,bets:{...old.bets,[side]:old.bets[side]+marker},chips:{...old.chips,[side]:[...old.chips[side].slice(-11),marker]}});
  };
@@ -318,7 +330,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    if(old.settled||!amount)return;
    if(old.balance<amount){setBetNotice('Not enough virtual credits');return;}
    setBetNotice('');
-   playEffect('coin-bag');
+   playChipThrow();
    const bets=emptyBets(),chips=emptyChips();
    for(const side of demoSides){bets[side]=old.bets[side]+old.previous[side];chips[side]=[...old.chips[side],...old.previousChips[side]].slice(-12);}
    updateLedger({...old,balance:Math.round((old.balance-amount)*100)/100,bets,chips});
@@ -427,7 +439,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  return ()=>{window.clearInterval(id);observer.disconnect();};
  },[round,phase,photoReady,info,playerTab]);
  const latestThrow=demo.flying.find(chip=>chip.age===0)?.id;
- useEffect(()=>{if(latestThrow)playEffect('coin-bag',0.24);},[latestThrow]);
+ useEffect(()=>{if(latestThrow)playChipThrow(true);},[latestThrow]);
  useEffect(()=>{
    if(phase==='choose'&&seconds<=5)playEffect('tick');
    if(phase==='deal')playEffect('timer-end');
