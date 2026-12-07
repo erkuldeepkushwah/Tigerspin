@@ -282,7 +282,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
    const unlock=()=>{if(ctx.state==='suspended')void ctx.resume().catch(()=>{});};
    window.addEventListener('pointerdown',unlock);
    window.addEventListener('keydown',unlock);
-   for(const name of ['coin-bag','card-flip','single-coin','tick','timer-end']){
+   for(const name of ['coin-bag','card-flip','single-coin','tick','timer-end','dragon-roar','tiger-roar']){
      void fetch('/assets/dragon-tiger/audio/'+name+'.mp3',{signal:abort.signal})
        .then(response=>{if(!response.ok)throw Error('Missing game audio');return response.arrayBuffer();})
        .then(bytes=>ctx.decodeAudioData(bytes))
@@ -436,6 +436,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  const winner:Side|null=cards?(cards[0].rank===cards[1].rank?'Tie':cards[0].rank>cards[1].rank?'Dragon':'Tiger'):null;
  useEffect(()=>{
    if(phase!=='result'||!winner)return;
+   if(winner==='Dragon'||winner==='Tiger')playEffect(winner==='Dragon'?'dragon-roar':'tiger-roar',0.9);
    const winners=players.filter((_,index)=>demoPlayerSide(index,round)===winner);
    const earned:Record<number,number>={};
    winners.forEach((player,index)=>{earned[player.id]=500+((round*317+index*809)%4500);});
