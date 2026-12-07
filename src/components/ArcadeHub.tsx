@@ -32,7 +32,7 @@ const gameGroups = [
  {provider:'PG', games:[['Fortune Tiger','fortune-tiger',true],['Fortune Ox','fortune-ox',true],['Fortune Rabbit','fortune-rabbit',true],['Lucky Piggy','lucky-piggy',true],['Fortune Mouse','fortune-mouse',true],['Ganesha Fortune','ganesha-fortune',false],['Hip HopPanda','hip-hoppanda',false]]},
  {provider:'PP', games:[['Spaceman','spaceman',false]]},
  {provider:'JDB', games:[['Olympian Temple','olympian-temple',false]]},
- {provider:'', games:[['Shanp','shanp',false],['Sheru','sheru',false],['Kala Billa','kala-billa',false],['Dragon Tiger','dragon-tiger',false]]},
+ {provider:'', games:[['Shanp','shanp',false],['Sheru','sheru',false],['Kala Billa','kala-billa',false],['Dragon Tiger','dragon-tiger',true]]},
 ] as const;
 type GameLaunch = {name:string;slug:string};
 type Cabinet = (typeof import('../App'))['default'];
@@ -49,7 +49,7 @@ const avatar = '/arcade-art/avatar.webp';
 const initialSymbols = new Set(INITIAL_GRID.flat().map(symbol => SYMBOLS[symbol].image));
 
 function gameIcon(slug: string) {
- return slug === 'dragon-tiger' ? '/arcade-art/dragon-tiger.svg' : `/arcade-art/${slug}.webp`;
+ return `/arcade-art/${slug}.webp`;
 }
 
 function preloadImage(src: string, priority: 'high' | 'low' = 'high') {
