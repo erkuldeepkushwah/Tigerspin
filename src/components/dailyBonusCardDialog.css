@@ -15,3 +15,11 @@
 .dbc-action{border:1px solid #9cf7a1;border-radius:8px;background:linear-gradient(#36d96c,#087c35);color:white;box-shadow:inset 0 2px 0 #ffffff55,0 2px 3px #0006;text-shadow:0 1px 2px #0009}
 .dbc-action:disabled{background:#211b3ca6;color:#e1dbe8;border-color:#ffffff35;box-shadow:none}.dbc-footer{color:#e6d3ed}
 @media(max-width:350px){.dbc-shell{padding:9px}.dbc-card-emblem{width:48px;height:45px}.dbc-card-emblem img{width:54px;height:48px}.dbc-card-heading h3{font-size:17px}.dbc-state{max-width:85px;padding:4px}.dbc-rewards strong{font-size:17px}}
+
+/* Rectangular coupon art: preserve complete discount seals at every width. */
+.dbc-card-heading{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(68px,90px);gap:8px;align-items:center}
+.dbc-card-emblem{width:clamp(84px,24vw,128px);height:auto;aspect-ratio:4/3;border-radius:7px;background:#0002;overflow:visible;box-shadow:none}
+.dbc-card-emblem img{display:block;width:100%;height:100%;object-fit:contain;border-radius:5px;filter:none}
+.dbc-card-heading h3{overflow-wrap:normal;font-size:clamp(14px,4vw,21px)}
+.dbc-state{min-width:0;max-width:none;margin-left:0;justify-content:flex-end}
+@media(max-width:350px){.dbc-card-heading{grid-template-columns:80px minmax(0,1fr) 70px;gap:6px}.dbc-card-emblem{width:80px}.dbc-card-heading h3{font-size:14px}.dbc-state{font-size:9px}}
