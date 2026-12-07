@@ -154,7 +154,9 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
    try { localStorage.setItem('tiger-background-music', enabled ? 'on' : 'off'); }
    catch { /* Browser storage unavailable. */ }
  };
- const musicTrack = launch?.slug === 'sheru' ? '/assets/sheru-theme.mp3' : '/assets/tiger-background.ogg';
+ const musicTrack = page === 'game' && launch?.slug === 'dragon-tiger'
+   ? '/assets/dragon-tiger/audio/background.m4a'
+   : launch?.slug === 'sheru' ? '/assets/sheru-theme.mp3' : '/assets/tiger-background.ogg';
  const musicAllowed = musicEnabled;
  useEffect(() => {
    const music = new Audio();
