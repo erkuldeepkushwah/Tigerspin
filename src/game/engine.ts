@@ -35,7 +35,7 @@ export interface SpinEvaluation {
   celebrationTier: 'super' | 'mega' | 'big' | null;
 }
 
-export type ScratchTicket = { id: string; prize: number; revealed: boolean; credited: number };
+export type ScratchTicket = { id: string; prize: number; revealed: boolean; credited: number; remaining?: {id:string;prize:number}[]; batchSize?: number; position?: number; spent?: number; returned?: number };
 
 export interface PersistedState {
   scratchTicket?: ScratchTicket;
@@ -223,26 +223,50 @@ export function savePersistedState(state: PersistedState): void {
 }
 
 export const SCRATCH_PRICE = 5;
-export const walletScratchPrizes = [1, 2, 5, 10, 20, 30] as const;
+export const SCRATCH_MAX_CARDS = 5;
+export const SCRATCH_RETURN_CAP = 1.25;
+export const walletScratchPrizes = [0,1] as const;
 
 function validScratchTicket(ticket: unknown): ScratchTicket | undefined {
   if (!ticket || typeof ticket !== 'object') return undefined;
   const t = ticket as ScratchTicket;
-  return typeof t.id === 'string' && walletScratchPrizes.some(p => p === t.prize) &&
-    typeof t.revealed === 'boolean' && Number.isFinite(t.credited) && t.credited >= 0 && t.credited <= t.prize
-    ? t : undefined;
+  // Preserve purchases made before the new ₹0/₹1 reward rules.
+  if (typeof t.id !== 'string' || ![0,1,2,5,10,20,30].includes(t.prize) ||
+      typeof t.revealed !== 'boolean' || !Number.isFinite(t.credited) || t.credited < 0 || t.credited > t.prize) return undefined;
+  const remaining = Array.isArray(t.remaining) ? t.remaining.filter(x=>x && typeof x.id==='string' && [0,1].includes(x.prize)).slice(0,4) : [];
+  return {...t,remaining};
 }
 
-export function purchaseScratchCard(state: PersistedState, id: string, roll: number, reserved = 0): PersistedState | null {
-  if ((state.scratchTicket && !state.scratchTicket.revealed) || state.balance - reserved < SCRATCH_PRICE || !Number.isFinite(roll)) return null;
-  const index = Math.max(0, Math.min(walletScratchPrizes.length - 1, Math.floor(roll * walletScratchPrizes.length)));
-  return { ...state, balance: Math.round((state.balance - SCRATCH_PRICE) * 100) / 100,
-    scratchTicket: { id, prize: walletScratchPrizes[index], revealed: false, credited: 0 } };
+export function purchaseScratchCard(state: PersistedState, id: string, roll: number | number[], reserved = 0, quantity = 1): PersistedState | null {
+  const old=state.scratchTicket;
+  if (!Number.isInteger(quantity) || quantity<1 || quantity>SCRATCH_MAX_CARDS ||
+      (old && (!old.revealed || old.remaining?.length)) || state.balance-reserved<SCRATCH_PRICE*quantity) return null;
+  const rolls=Array.isArray(roll)?roll:[roll];
+  if(rolls.length!==quantity || rolls.some(r=>!Number.isFinite(r)))return null;
+  const spent=(old?.spent??0)+SCRATCH_PRICE*quantity;
+  const returned=old?.returned??0;
+  let allowance=Math.max(0,Math.floor(spent*SCRATCH_RETURN_CAP-returned));
+  const cards=rolls.map((r,i)=>{
+    const prize=r>=.5&&allowance>0?1:0;
+    allowance-=prize;
+    return {id:i===0?id:id+'-'+(i+1),prize};
+  });
+  const [first,...remaining]=cards;
+  return {...state,balance:Math.round((state.balance-SCRATCH_PRICE*quantity)*100)/100,
+    scratchTicket:{...first,revealed:false,credited:0,remaining,batchSize:quantity,position:1,spent,returned}};
 }
 
 export function revealScratchCard(state: PersistedState, id: string): PersistedState | null {
-  const ticket = state.scratchTicket;
-  if (!ticket || ticket.id !== id || ticket.revealed) return null;
-  const balance = Math.min(PRACTICE_BALANCE_CAP, Math.round((state.balance + ticket.prize) * 100) / 100);
-  return { ...state, balance, scratchTicket: { ...ticket, revealed: true, credited: Math.round((balance - state.balance) * 100) / 100 } };
+  const ticket=state.scratchTicket;
+  if(!ticket||ticket.id!==id||ticket.revealed)return null;
+  const balance=Math.min(PRACTICE_BALANCE_CAP,Math.round((state.balance+ticket.prize)*100)/100);
+  const credited=Math.round((balance-state.balance)*100)/100;
+  return {...state,balance,scratchTicket:{...ticket,revealed:true,credited,returned:ticket.spent===undefined?undefined:(ticket.returned??0)+credited}};
+}
+
+export function nextScratchCard(state: PersistedState): PersistedState | null {
+  const ticket=state.scratchTicket;
+  if(!ticket?.revealed||!ticket.remaining?.length)return null;
+  const [next,...remaining]=ticket.remaining;
+  return {...state,scratchTicket:{...ticket,...next,revealed:false,credited:0,remaining,position:(ticket.position??1)+1}};
 }

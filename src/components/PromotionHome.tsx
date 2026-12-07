@@ -20,7 +20,7 @@ interface PromotionHomeProps {
   points: number;
   wallet: number;
   scratchTicket?: ScratchTicket;
-  onScratch: (action:'buy'|'reveal',id?:string)=>void;
+  onScratch: (action:'buy'|'reveal'|'next',id?:string,quantity?:number)=>void;
   date: string;
   claim: (action:Action,value?:string,roll?:number)=>void;
 }

@@ -4,14 +4,15 @@ import './dailyBonus.css';
 
 interface RewardPageProps {
   title: string;
+  theme?: 'scratch';
   onBack?: () => void;
   footer?: ReactNode;
   children: ReactNode;
 }
 
-export function RewardPage({ title, onBack, footer, children }: RewardPageProps) {
+export function RewardPage({ title, onBack, footer, children, theme }: RewardPageProps) {
   return (
-    <div className={footer ? 'db-frame db-frame-with-footer' : 'db-frame'}>
+    <div className={(footer ? 'db-frame db-frame-with-footer' : 'db-frame')+(theme==='scratch'?' sc-frame':'')}>
       <main className="db-page" aria-labelledby="reward-page-title">
         <header className="db-header">
           {onBack && <button type="button" className="db-back" aria-label="Back" onClick={onBack}>

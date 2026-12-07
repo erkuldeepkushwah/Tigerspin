@@ -8,7 +8,7 @@ import { getClaim, type Claim, type Action } from '../game/promotion';
 import { InviteFriends, NoviceTask } from './PromotionRewards';
 import { characterPose, characterPreview } from '../game/characters';
 import { ASSETS, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
-import { loadPersistedState, savePersistedState, purchaseScratchCard, revealScratchCard, type ScratchTicket } from '../game/engine';
+import { loadPersistedState, savePersistedState, purchaseScratchCard, revealScratchCard, nextScratchCard, SCRATCH_PRICE, type ScratchTicket } from '../game/engine';
 import './arcadeHub.css';
 import DragonTiger from './DragonTiger';
 
@@ -189,12 +189,13 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
    };
  }, [musicAllowed, musicTrack]);
  const update=useCallback((fn:(d:Data)=>Data)=>setData(old=>{const next=fn(old);save(next);return next;}),[]);
- const playScratch=(action:'buy'|'reveal',id?:string)=>{
+ const playScratch=(action:'buy'|'reveal'|'next',id?:string,quantity=1)=>{
   const state=loadPersistedState();
-  const next=action==='buy'?purchaseScratchCard(state,Date.now()+'-'+Math.random().toString(36).slice(2),Math.random(),data.withdrawals.reduce((sum,request)=>sum+request.amount,0)):revealScratchCard(state,id||'');
+  const next=action==='buy'?purchaseScratchCard(state,Date.now()+'-'+Math.random().toString(36).slice(2),Array.from({length:Math.min(5,Math.max(0,quantity))},()=>Math.random()),data.withdrawals.reduce((sum,request)=>sum+request.amount,0),quantity):action==='next'?nextScratchCard(state):revealScratchCard(state,id||'');
   if(!next)return;
   savePersistedState(next);setBalance(next.balance);setScratchTicket(next.scratchTicket);
-  const amount=action==='buy'?-5:next.scratchTicket!.credited;
+  if(action==='next')return;
+  const amount=action==='buy'?-SCRATCH_PRICE*quantity:next.scratchTicket!.credited;
   update(d=>({...d,history:[{date:today(),label:action==='buy'?'Scratch Card purchase':'Scratch Card reward',amount},...d.history]}));
  };
  const onPracticeComplete=useCallback(()=>update(d=>({...d,practice:d.practice+1})),[update]);

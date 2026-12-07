@@ -20,7 +20,7 @@ export const extras = [
 ] as const;
 export type ExtraId = typeof extras[number]['id'];
 const extraArt: Record<ExtraId,string> = { gift:'gift-box', ranking:'weekly-reward', free:'gift-box', spin:'promo-spin', king:'vip-crown', pot:'promo-pot', pack:'promo-pack', vip:'vip-crown', scratch:'promo-scratch', card:'silver-card' };
-type Props = { wallet: number; scratchTicket?: ScratchTicket; onScratch: (action:'buy'|'reveal',id?:string)=>void; id: ExtraId; onBack: () => void; claims: Claim[]; points: number; date: string; claim: (action:Action,value?:string,roll?:number)=>void };
+type Props = { wallet: number; scratchTicket?: ScratchTicket; onScratch: (action:'buy'|'reveal'|'next',id?:string,quantity?:number)=>void; id: ExtraId; onBack: () => void; claims: Claim[]; points: number; date: string; claim: (action:Action,value?:string,roll?:number)=>void };
 export function ExtraTiles({ onOpen }: { onOpen:(id:ExtraId)=>void }) {
   return <section className="px-section" aria-label="More promotions"><h2>Reward Center</h2><div className="px-grid">
     {extras.map(({id,title,subtitle,icon:Icon})=><button className="px-tile" key={id} onClick={()=>onOpen(id)} type="button"><span className="px-icon"><img src={'/assets/PNG/reward-icons/'+extraArt[id]+'.webp'} alt=""/></span><strong>{title}</strong><small>{subtitle}</small><ChevronRight className="px-chevron" aria-hidden="true"/></button>)}
@@ -51,7 +51,7 @@ export function PromotionExtra({id,onBack,claims,points,date,claim,wallet,scratc
   const earned=claims.reduce((sum,c)=>sum+c.amount,0);
   const activities=new Set(claims.filter(c=>c.amount>0).map(c=>c.key.split(':')[0])).size;
   const rankings=Object.entries(claims.reduce<Record<string,number>>((a,c)=>{if(c.amount>0)a[c.label]=(a[c.label]||0)+c.amount;return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  if(id==='scratch') return <RewardPage title={item.title} onBack={onBack}><ScratchCard wallet={wallet} ticket={scratchTicket} onBuy={()=>onScratch('buy')} onReveal={id=>onScratch('reveal',id)}/></RewardPage>;
+  if(id==='scratch') return <RewardPage title={item.title} onBack={onBack} theme="scratch"><ScratchCard wallet={wallet} ticket={scratchTicket} onBuy={quantity=>onScratch('buy',undefined,quantity)} onReveal={id=>onScratch('reveal',id)} onNext={()=>onScratch('next')}/></RewardPage>;
   return <RewardPage title={item.title} onBack={onBack}>
     <div className={"px-detail px-promo-"+id}>
       <div className="px-hero"><img src={'/assets/PNG/reward-icons/'+extraArt[id]+'.webp'} alt=""/><div><small>REWARD CENTER</small><h2>{item.title}</h2><p>₹{points.toLocaleString('en-IN')}</p></div></div>
