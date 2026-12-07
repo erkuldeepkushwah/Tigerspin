@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronRight, CircleHelp, Globe, Headphones, Info, Share2, H
 import { ArcadeNavigation } from './ArcadeNavigation';
 import { DailyBonus } from './DailyBonus';
 import { PromotionHome } from './PromotionHome';
+import { getClaim, type Claim, type Action } from '../game/promotion';
 import { InviteFriends, NoviceTask } from './PromotionRewards';
 import { characterPose, characterPreview } from '../game/characters';
 import { ASSETS, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
@@ -14,11 +15,11 @@ import DragonTiger from './DragonTiger';
 type Page = 'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
 type Entry = { date:string; label:string; amount:number };
 type WithdrawalDraft = { date:string; amount:number; method:string; destination:string };
-type Data = { withdrawals:WithdrawalDraft[]; days:string[]; practice:number; points:number; watchedVideos:string[]; history:Entry[]; language:string; name:string };
+type Data = { promotionClaims:Claim[]; withdrawals:WithdrawalDraft[]; days:string[]; practice:number; points:number; watchedVideos:string[]; history:Entry[]; language:string; name:string };
 const KEY='tiger-hub-v1';
 const daily=[10,30,20,20,20,20,50];
 
-const initial:Data={withdrawals:[],days:[],practice:0,points:0,watchedVideos:[],history:[],language:'English',name:'Tiger Player'};
+const initial:Data={promotionClaims:[],withdrawals:[],days:[],practice:0,points:0,watchedVideos:[],history:[],language:'English',name:'Tiger Player'};
 function load():Data {try {const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?{...initial,...raw}:initial;}catch{return initial;}}
 function save(data:Data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{/* private browsing */}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -252,7 +253,11 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
  );
  if (page === 'novice') return <NoviceTask onBack={back} points={data.points} watchedVideos={data.watchedVideos||[]} onReward={rewardVideo} />;
  const navigation = <ArcadeNavigation current={page} onTab={tab} />;
- if (page === 'promotion') return <PromotionHome onOpen={navigate} navigation={navigation} />;
+ if (page === 'promotion') return <PromotionHome onOpen={navigate} navigation={navigation} claims={data.promotionClaims||[]} points={data.points} date={today()} claim={(action:Action,value='',roll=0)=>update(d=>{
+  const date=today(); const reward=getClaim(d.promotionClaims||[],d.points,action,date,value,roll);
+  if(!reward)return d;
+  return {...d,promotionClaims:[reward,...(d.promotionClaims||[])],points:d.points+reward.amount,history: reward.amount?[{date,label:reward.label,amount:reward.amount},...d.history]:d.history};
+ })} />;
  return <div className="ah-frame">
  <div className="ah-shell">
  {page==='home'?<header className="ah-profiletop">

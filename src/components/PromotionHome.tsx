@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { ExtraTiles, PromotionExtra, type ExtraId } from './PromotionExtras';
+import type { Claim, Action } from '../game/promotion';
 import { ChevronRight } from 'lucide-react';
 import { RewardPage } from './RewardPage';
 import './promotionHome.css';
@@ -12,9 +14,15 @@ const offers = [
 interface PromotionHomeProps {
   onOpen: (page: (typeof offers)[number]['page']) => void;
   navigation: ReactNode;
+  claims: Claim[];
+  points: number;
+  date: string;
+  claim: (action:Action,value?:string,roll?:number)=>void;
 }
 
-export function PromotionHome({ onOpen, navigation }: PromotionHomeProps) {
+export function PromotionHome({ onOpen, navigation, claims, points, date, claim }: PromotionHomeProps) {
+  const [selected,setSelected]=useState<ExtraId|null>(null);
+  if(selected) return <PromotionExtra key={selected} id={selected} onBack={()=>setSelected(null)} claims={claims} points={points} date={date} claim={claim} />;
   return (
     <RewardPage title="Promotion" footer={navigation}>
       <div className="ph-offers">
@@ -37,6 +45,7 @@ export function PromotionHome({ onOpen, navigation }: PromotionHomeProps) {
           </button>
         ))}
       </div>
+      <ExtraTiles onOpen={setSelected} />
     </RewardPage>
   );
 }
