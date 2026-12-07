@@ -4,18 +4,20 @@
 
 .px-custom-art{display:block;max-width:75%;width:180px;height:130px;object-fit:contain;margin:8px auto;border-radius:12px}.px-promo-pot .px-panel,.px-promo-pack .px-panel{background:linear-gradient(145deg,#971e37,#490c20);border:2px solid #e9b54e;color:#fff5d3}.px-promo-scratch .px-panel{background:linear-gradient(145deg,#0c8452,#04452d);border:2px solid #ebc45a;color:#fff}.px-promo-spin .px-panel{background:linear-gradient(145deg,#4f167d,#101e54);border:2px solid #c387ff;color:#fff}.px-promo-pot .px-action,.px-promo-pack .px-action,.px-promo-scratch .px-reveal,.px-promo-spin .px-action{background:linear-gradient(#7ce842,#087c3f);color:#fff;border:1px solid #a9ec81;font-weight:800}.px-detail .px-action:disabled,.px-detail .px-reveal:disabled{background:#555;color:#ddd;border-color:#888}.px-promo-spin .px-wheel{border-color:#e5a4ff;box-shadow:0 0 0 5px #7325ab,0 0 18px #b14ff8}
 
-/* Eight-frame sprite animation shown only while the wheel is spinning. */
-.px-wheel-sprite{width:224px;height:224px;border-radius:50%;background-image:url('/assets/PNG/reward-icons/wheel-spin-sprite.webp');background-repeat:no-repeat;background-size:800% 100%;animation:px-wheel-sprite-spin .72s steps(7,end) infinite;will-change:background-position}
-@keyframes px-wheel-sprite-spin{from{background-position:0 0}to{background-position:100% 0}}
-@media(prefers-reduced-motion:reduce){.px-wheel-sprite{animation-duration:1.4s}}
 
 /* Larger prize wheel and paired free/paid spin controls. */
 .px-wheel-wrap{width:min(360px,100%);height:auto;aspect-ratio:1;margin:14px auto}
-.px-wheel,.px-wheel-sprite{width:calc(100% - 20px);height:auto;aspect-ratio:1}
+.px-wheel{width:calc(100% - 20px);height:auto;aspect-ratio:1}
 .px-wheel{container-type:inline-size;background-image:repeating-conic-gradient(from 0deg,transparent 0deg 44deg,rgba(255,218,82,.96) 44deg 45deg),conic-gradient(#145fe9 0deg 45deg,#17b9ad 45deg 90deg,#2854d5 90deg 135deg,#13a9bd 135deg 180deg,#145fe9 180deg 225deg,#17b9ad 225deg 270deg,#2854d5 270deg 315deg,#13a9bd 315deg 360deg)}
 .px-wheel>span:not(.px-wheel-center){top:50%;left:50%;margin:-10px 0 0 -13px}
-.px-wheel-sprite{background-size:800% 100%}
 .px-spin-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .px-promo-spin .px-spin-free{background:linear-gradient(#ffd954,#ed9e1c);color:#4b2209;border:1px solid #ffe78a}
 .px-promo-spin .px-spin-paid{background:linear-gradient(#4ca6ff,#2159d8);color:#fff;border:1px solid #9acbff}
 .px-spin-actions .px-action{margin-top:2px}
+
+.px-wheel{transition:transform 3.4s cubic-bezier(.14,.72,.1,1)}
+.px-wheel-spinning .px-wheel-center{animation:px-wheel-core .45s ease-in-out infinite alternate}
+.px-wheel-spinning~.px-pointer{animation:px-wheel-pointer .18s ease-in-out infinite alternate}
+@keyframes px-wheel-core{from{transform:scale(.92)}to{transform:scale(1.08)}}
+@keyframes px-wheel-pointer{from{transform:translateY(0)}to{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.px-wheel{transition-duration:.55s}.px-wheel-spinning .px-wheel-center,.px-wheel-spinning~.px-pointer{animation:none}}
