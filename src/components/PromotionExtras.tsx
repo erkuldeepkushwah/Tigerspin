@@ -48,18 +48,24 @@ export function PromotionExtra({id,onBack,claims,points,date,claim,wallet,scratc
     const targetSector=cashSectors[Math.floor(roll*cashSectors.length)].sector;
     const targetAngle=(360-targetSector*45)%360;
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration=10000;
-    const speed=reducedMotion?36:240+Math.random()*180; // degrees per second
-    const cruise=speed*9;
-    const landing=(targetAngle-(wheelAngle+cruise)%360+360)%360||360;
+    const cruiseSeconds=10;
+    const brakeSeconds=3;
+    const duration=(cruiseSeconds+brakeSeconds)*1000;
+    const preferredSpeed=reducedMotion?36:960+Math.random()*240;
+    const offset=(targetAngle-wheelAngle%360+360)%360;
+    const effectiveSeconds=cruiseSeconds+brakeSeconds/2;
+    const turns=Math.round((preferredSpeed*effectiveSeconds-offset)/360);
+    const speed=(turns*360+offset)/effectiveSeconds;
     setSeconds(10);
     setMessage('');
     const startedAt=performance.now();
     setWheelSpinning(true);
     const animate=(now:number)=>{
       const elapsed=Math.min(duration,now-startedAt);
-      setSeconds(Math.ceil((duration-elapsed)/1000));
-      const angle=elapsed<9000 ? speed*elapsed/1000 : cruise+landing*(elapsed-9000)/1000;
+      const t=elapsed/1000;
+      setSeconds(Math.max(0,Math.ceil(cruiseSeconds-t)));
+      const braking=Math.max(0,t-cruiseSeconds);
+      const angle=speed*(t-braking*braking/(2*brakeSeconds));
       setWheelAngle(wheelAngle+angle);
       if(elapsed<duration) frame.current=window.requestAnimationFrame(animate);
       else {
@@ -83,7 +89,7 @@ export function PromotionExtra({id,onBack,claims,points,date,claim,wallet,scratc
       <div className="px-hero"><img src={'/assets/PNG/reward-icons/'+extraArt[id]+'.webp'} alt=""/><div><small>REWARD CENTER</small><h2>{item.title}</h2><p>₹{points.toLocaleString('en-IN')}</p></div></div>
       {id==='gift'&&<section className="px-panel"><h3>Redeem gift code</h3><p>Welcome code: <b>TIGERWELCOME</b> · ₹50 · one time.</p><form onSubmit={e=>{e.preventDefault();perform('gift',code);}}><label htmlFor="px-code">Enter gift code</label><input id="px-code" value={code} onChange={e=>setCode(e.target.value)} placeholder="Gift code" autoComplete="off"/><button className="px-action" disabled={!code.trim()||has(claims,'gift')}>{has(claims,'gift')?'Redeemed':'Confirm'}</button></form></section>}
       {id==='spin'&&<section className="px-panel"><div className="px-tabs">{(['spin','challenge','convert','record'] as const).map(t=><button type="button" key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</div>
-       {tab==='spin'&&<><div className="px-spin-timer" role="timer" style={{textAlign:'center',fontWeight:700,fontVariantNumeric:'tabular-nums'}}>{wheelSpinning?'Spin result in '+seconds+'s':'Spin time · 10s'}</div><div className="px-wheel-wrap"><div className="px-pointer"/><div className="px-prize-wheel" role="group" aria-label={wheelSpinning?'Prize wheel spinning':'Prize wheel'}><span className="px-prize-disc" style={{transform:'rotate('+wheelAngle+'deg)'}}/><span className="px-prize-hub"/><button type="button" aria-label={usePaidSpin?'Spin for ₹5':'Free spin'} disabled={wheelSpinning||!getClaim(claims,points,'spin',date,usePaidSpin?'paid':'')} onClick={()=>startSpin(usePaidSpin)} style={{position:'absolute',inset:'35.3%',border:0,borderRadius:'50%',background:'transparent',color:'white',fontWeight:700,padding:'16% 0 0',cursor:'pointer'}}>{usePaidSpin?'₹5':''}</button></div></div><Meter value={countFreeSpins(claims)} max={7}/><p>Only the six cash sectors can win. Up to 7 free spins, with one available each day. Additional spins cost ₹5 virtual points each.</p><div className="px-spin-actions"><button className="px-action px-spin-free" type="button" disabled={wheelSpinning||!getClaim(claims,points,'spin',date)} onClick={()=>startSpin(false)}>Free spin</button><button className="px-action px-spin-paid" type="button" disabled={wheelSpinning||!getClaim(claims,points,'spin',date,'paid')} onClick={()=>startSpin(true)}>Spin · ₹5</button></div></>}
+       {tab==='spin'&&<><div className="px-spin-timer" role="timer" style={{textAlign:'center',fontWeight:700,fontVariantNumeric:'tabular-nums'}}>{wheelSpinning?(seconds?'High speed · '+seconds+'s':'Slowing down…'):'Spin time · 10s + slowdown'}</div><div className="px-wheel-wrap"><div className="px-pointer"/><div className="px-prize-wheel" role="group" aria-label={wheelSpinning?'Prize wheel spinning':'Prize wheel'}><span className="px-prize-disc" style={{transform:'rotate('+wheelAngle+'deg)'}}/><span className="px-prize-hub"/><button type="button" aria-label={usePaidSpin?'Spin for ₹5':'Free spin'} disabled={wheelSpinning||!getClaim(claims,points,'spin',date,usePaidSpin?'paid':'')} onClick={()=>startSpin(usePaidSpin)} style={{position:'absolute',inset:'35.3%',border:0,borderRadius:'50%',background:'transparent',color:'white',fontWeight:700,padding:'16% 0 0',cursor:'pointer'}}>{usePaidSpin?'₹5':''}</button></div></div><Meter value={countFreeSpins(claims)} max={7}/><p>Only the six cash sectors can win. Up to 7 free spins, with one available each day. Additional spins cost ₹5 virtual points each.</p><div className="px-spin-actions"><button className="px-action px-spin-free" type="button" disabled={wheelSpinning||!getClaim(claims,points,'spin',date)} onClick={()=>startSpin(false)}>Free spin</button><button className="px-action px-spin-paid" type="button" disabled={wheelSpinning||!getClaim(claims,points,'spin',date,'paid')} onClick={()=>startSpin(true)}>Spin · ₹5</button></div></>}
        {tab==='challenge'&&<><h3>Seven free spins</h3><Meter value={countFreeSpins(claims)} max={7}/></>}
        {tab==='convert'&&<p>Spin rewards automatically enter your game balance. Cash conversion is unavailable.</p>}
        {tab==='record'&&history('spin:')}
