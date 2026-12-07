@@ -22,9 +22,9 @@
 @keyframes px-wheel-pointer{from{transform:translateY(0)}to{transform:translateY(3px)}}
 @media(prefers-reduced-motion:reduce){.px-wheel{transition-duration:.55s}.px-wheel-spinning .px-wheel-center,.px-wheel-wrap:has(.px-wheel-spinning) .px-pointer{animation:none}}
 
-/* Display the provided 16-frame prize wheel sprite as the only wheel art. */
-.px-wheel-sprite{display:block;width:calc(100% - 20px);height:auto;aspect-ratio:1;background-image:url('/assets/PNG/reward-icons/wheel-spin-sprite-16.webp');background-repeat:no-repeat;background-size:1600% 100%;background-position:0 0;will-change:background-position}
-.px-wheel-sprite.is-spinning{animation:px-wheel-sprite-16 .78s steps(15,end) infinite}
-@keyframes px-wheel-sprite-16{from{background-position:0 0}to{background-position:100% 0}}
+/* Show one exact wheel frame at a time from the supplied eight-frame strip. */
+.px-wheel-sprite{display:block;width:calc(100% - 20px);height:auto;aspect-ratio:1;background-image:url('/assets/PNG/reward-icons/wheel-spin-sprite-8.webp');background-repeat:no-repeat;background-size:800% 100%;background-position:0 0;will-change:background-position}
+.px-wheel-sprite.is-spinning{animation:px-wheel-sprite-8 .45s steps(7,end) infinite}
+@keyframes px-wheel-sprite-8{from{background-position:0 0}to{background-position:100% 0}}
 .px-wheel-wrap:has(.px-wheel-sprite.is-spinning) .px-pointer{animation:px-wheel-pointer .18s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.px-wheel-sprite.is-spinning{animation-duration:.55s}.px-wheel-wrap:has(.px-wheel-sprite.is-spinning) .px-pointer{animation:none}}
