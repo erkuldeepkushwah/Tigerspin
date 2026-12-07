@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { BadgeCheck, LockKeyhole, CalendarDays } from 'lucide-react';
+import { BadgeCheck, LockKeyhole } from 'lucide-react';
 import { activeCard, cardTier, dayIndex, getClaim, has, tiers, type Action, type Claim, type CardTier } from '../game/promotion';
 import './dailyBonusCardDialog.css';
 
@@ -44,8 +44,7 @@ export function DailyBonusCardDialog({ claims, points, date, claim, onClose }: P
         <h2 id="dbc-title">Daily Bonus Card</h2>
         <button type="button" className="dbc-close" aria-label="Close daily bonus cards" onClick={onClose}><img src="/assets/PNG/reward-icons/close.webp" alt=""/></button>
       </header>
-      <p className="dbc-intro">Choose 1 Daily Bonus Card to purchase each time.<br/>You can select other card after expiration.</p>
-      <p className="dbc-intro" role="note">Illustrative offer details only. No actual purchase, cash payout or frames are provided; working rewards use virtual points.</p>
+      <p className="dbc-intro" role="note">Sample offers · No cash redemption</p>
       <div className="dbc-cards">
         {cards.map(({name, art, theme, exampleBase, exampleDaily}) => {
           const config = tiers[name as CardTier];
@@ -76,7 +75,6 @@ export function DailyBonusCardDialog({ claims, points, date, claim, onClose }: P
           </article>;
         })}
       </div>
-      <footer className="dbc-footer"><CalendarDays aria-hidden="true"/><span>Virtual points only. No purchase, cash value or withdrawal.</span></footer>
     </div>
   </dialog>;
 }
