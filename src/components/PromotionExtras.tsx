@@ -51,7 +51,7 @@ export function PromotionExtra({id,onBack,claims,points,date,claim,wallet,scratc
     const cruiseSeconds=10;
     const brakeSeconds=3;
     const duration=(cruiseSeconds+brakeSeconds)*1000;
-    const preferredSpeed=reducedMotion?36:1920+Math.random()*480;
+    const preferredSpeed=reducedMotion?36:4800+Math.random()*1200;
     const offset=(targetAngle-wheelAngle%360+360)%360;
     const effectiveSeconds=cruiseSeconds+brakeSeconds/2;
     const turns=Math.round((preferredSpeed*effectiveSeconds-offset)/360);
