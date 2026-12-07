@@ -17,7 +17,7 @@
 
 .px-wheel{transition:transform 3.4s cubic-bezier(.14,.72,.1,1)}
 .px-wheel-spinning .px-wheel-center{animation:px-wheel-core .45s ease-in-out infinite alternate}
-.px-wheel-spinning~.px-pointer{animation:px-wheel-pointer .18s ease-in-out infinite alternate}
+.px-wheel-wrap:has(.px-wheel-spinning) .px-pointer{animation:px-wheel-pointer .18s ease-in-out infinite alternate}
 @keyframes px-wheel-core{from{transform:scale(.92)}to{transform:scale(1.08)}}
 @keyframes px-wheel-pointer{from{transform:translateY(0)}to{transform:translateY(3px)}}
-@media(prefers-reduced-motion:reduce){.px-wheel{transition-duration:.55s}.px-wheel-spinning .px-wheel-center,.px-wheel-spinning~.px-pointer{animation:none}}
+@media(prefers-reduced-motion:reduce){.px-wheel{transition-duration:.55s}.px-wheel-spinning .px-wheel-center,.px-wheel-wrap:has(.px-wheel-spinning) .px-pointer{animation:none}}
