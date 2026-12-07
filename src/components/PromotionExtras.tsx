@@ -47,7 +47,7 @@ export function PromotionExtra({id,onBack,claims,points,date,claim,wallet,scratc
     const delta=(targetAngle-wheelAngle%360+360)%360;
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const travel=(reducedMotion?0:20)*360+delta;
-    const duration=reducedMotion?900:18000;
+    const duration=reducedMotion?900:10000;
     const startedAt=performance.now();
     setWheelSpinning(true);
     const animate=(now:number)=>{
