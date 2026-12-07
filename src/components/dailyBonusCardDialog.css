@@ -27,3 +27,22 @@
 /* Keep the bonus percentage legible on the red seal, independent of artwork scaling. */
 .dbc-card-emblem{position:relative}
 .dbc-discount{position:absolute;z-index:1;right:0;top:0;display:grid;place-items:center;width:43%;aspect-ratio:1;border-radius:50%;border:2px solid #ff997e;background:radial-gradient(circle at 30% 18%,#ff7852 0%,#f21b28 32%,#b50012 90%);box-shadow:0 2px 3px #4300009e,inset 0 1px 2px #ffae9c;color:#fff;font-size:clamp(11px,3.5vw,17px);font-weight:950;line-height:1;white-space:nowrap;text-shadow:0 1px 2px #720009;letter-spacing:-.4px}
+
+/* Wide horizontal reward coupons, with compact live controls beneath. */
+.dbc-dialog{width:min(calc(100vw - 16px),540px);max-width:calc(100vw - 16px)}
+.dbc-card{min-width:0;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:10px;row-gap:6px;border-radius:9px;padding:9px}
+.dbc-card-heading{min-width:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"title title" "art status";gap:4px;align-content:center}
+.dbc-card-heading>div:nth-child(2){grid-area:title}
+.dbc-card-heading h3{font-size:clamp(13px,3.6vw,20px);margin:0 0 3px}
+.dbc-card-emblem{grid-area:art;width:100%;height:auto;aspect-ratio:4/3;max-width:136px}
+.dbc-card-emblem img{width:100%;height:100%;object-fit:contain}
+.dbc-discount{width:43%;font-size:clamp(10px,3vw,15px);border-width:1px}
+.dbc-state{grid-area:status;min-width:0;max-width:none;width:100%;margin:0;padding:3px;font-size:clamp(8px,2.1vw,11px);line-height:1.24;text-align:center;justify-content:center;overflow-wrap:anywhere}
+.dbc-card>ul{align-self:center;min-width:0;padding-inline-start:13px!important;font-size:clamp(11px,2.8vw,14px)!important;line-height:1.35!important}
+.dbc-rewards,.dbc-calendar,.dbc-card-bottom{grid-column:1/-1;min-width:0}
+.dbc-rewards{padding:4px 2px}
+.dbc-rewards strong{font-size:clamp(16px,4.4vw,23px)}
+.dbc-card-bottom{gap:6px}
+.dbc-card-bottom>span{min-width:0;max-width:none;flex:1;line-height:1.25}
+.dbc-action{min-height:32px;padding:5px 9px;font-size:11px}
+@media(max-width:350px){.dbc-shell{padding:8px;gap:7px}.dbc-card{padding:7px;column-gap:5px}.dbc-card-heading{gap:3px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.dbc-card-emblem{width:100%}.dbc-card-heading h3{font-size:12px}.dbc-state{font-size:8px}.dbc-discount{font-size:9px}.dbc-card>ul{font-size:10px!important}.dbc-card-bottom>span{font-size:9px}}
