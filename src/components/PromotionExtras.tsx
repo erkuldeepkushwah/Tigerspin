@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { CalendarDays, Coins, Crown, Gift, Medal, PackageOpen, QrCode, Sparkles, Ticket, Trophy, ChevronRight } from 'lucide-react';
 import { activeCard, cardTier, count, dayIndex, getClaim, has, spinPrizes, tiers, vipLevel, type Action, type Claim } from '../game/promotion';
+import { ScratchCard } from './ScratchCard';
+import type { ScratchTicket } from '../game/engine';
 import { RewardPage } from './RewardPage';
 import './promotionExtras.css';
 
@@ -13,12 +15,12 @@ export const extras = [
   { id:'pot', title:'Bonus Pot', subtitle:'Collect 10 daily rewards', icon:Coins },
   { id:'pack', title:'Free Gift Pack', subtitle:'Unlock milestone gifts', icon:PackageOpen },
   { id:'vip', title:'VIP', subtitle:'Levels and daily rewards', icon:Medal },
-  { id:'scratch', title:'Scratch Card', subtitle:'30 free daily cards', icon:Ticket },
+  { id:'scratch', title:'Scratch Card', subtitle:'₹5 per card', icon:Ticket },
   { id:'card', title:'Daily Bonus Card', subtitle:'Silver, Gold and Diamond', icon:CalendarDays },
 ] as const;
 export type ExtraId = typeof extras[number]['id'];
 const extraArt: Record<ExtraId,string> = { gift:'gift-box', ranking:'weekly-reward', free:'gift-box', spin:'promo-spin', king:'vip-crown', pot:'promo-pot', pack:'promo-pack', vip:'vip-crown', scratch:'promo-scratch', card:'silver-card' };
-type Props = { id: ExtraId; onBack: () => void; claims: Claim[]; points: number; date: string; claim: (action:Action,value?:string,roll?:number)=>void };
+type Props = { wallet: number; scratchTicket?: ScratchTicket; onScratch: (action:'buy'|'reveal',id?:string)=>void; id: ExtraId; onBack: () => void; claims: Claim[]; points: number; date: string; claim: (action:Action,value?:string,roll?:number)=>void };
 export function ExtraTiles({ onOpen }: { onOpen:(id:ExtraId)=>void }) {
   return <section className="px-section" aria-label="More promotions"><h2>Reward Center</h2><div className="px-grid">
     {extras.map(({id,title,subtitle,icon:Icon})=><button className="px-tile" key={id} onClick={()=>onOpen(id)} type="button"><span className="px-icon"><img src={'/assets/PNG/reward-icons/'+extraArt[id]+'.webp'} alt=""/></span><strong>{title}</strong><small>{subtitle}</small><ChevronRight className="px-chevron" aria-hidden="true"/></button>)}
@@ -27,7 +29,7 @@ export function ExtraTiles({ onOpen }: { onOpen:(id:ExtraId)=>void }) {
 function Meter({value,max}:{value:number;max:number}) {
   return <div className="px-meter"><progress value={Math.min(max,value)} max={max}/><span>{Math.min(max,value)} / {max}</span></div>;
 }
-export function PromotionExtra({id,onBack,claims,points,date,claim}:Props) {
+export function PromotionExtra({id,onBack,claims,points,date,claim,wallet,scratchTicket,onScratch}:Props) {
   const item=extras.find(x=>x.id===id)!;
   const [code,setCode]=useState('');
   const [spinRotation,setSpinRotation]=useState(0);
@@ -49,6 +51,7 @@ export function PromotionExtra({id,onBack,claims,points,date,claim}:Props) {
   const earned=claims.reduce((sum,c)=>sum+c.amount,0);
   const activities=new Set(claims.filter(c=>c.amount>0).map(c=>c.key.split(':')[0])).size;
   const rankings=Object.entries(claims.reduce<Record<string,number>>((a,c)=>{if(c.amount>0)a[c.label]=(a[c.label]||0)+c.amount;return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  if(id==='scratch') return <RewardPage title={item.title} onBack={onBack}><ScratchCard wallet={wallet} ticket={scratchTicket} onBuy={()=>onScratch('buy')} onReveal={id=>onScratch('reveal',id)}/></RewardPage>;
   return <RewardPage title={item.title} onBack={onBack}>
     <div className={"px-detail px-promo-"+id}>
       <div className="px-hero"><img src={'/assets/PNG/reward-icons/'+extraArt[id]+'.webp'} alt=""/><div><small>REWARD CENTER</small><h2>{item.title}</h2><p>₹{points.toLocaleString('en-IN')}</p></div></div>
@@ -65,11 +68,9 @@ export function PromotionExtra({id,onBack,claims,points,date,claim}:Props) {
       {id==='pot'&&<section className="px-panel px-center"><img className="px-custom-art" src="/assets/PNG/reward-icons/promo-pot.webp" alt="Golden bonus pot"/><h3>Bonus Pot</h3><Meter value={count(claims,'pot:')} max={10}/><p>Already collected: ₹{count(claims,'pot:')} · Total welcome bonus: ₹10.</p><details><summary>Rules & details</summary><p>Collect ₹1 per day for up to 10 days.</p>{history('pot:')}</details>{button('pot','Collect daily bonus')}</section>}
       {id==='pack'&&<section className="px-panel"><img className="px-custom-art" src="/assets/PNG/reward-icons/promo-pack.webp" alt="Golden gift pack"/><h3>Milestone gift packs</h3><p>Unlock free gifts using your earned reward total. Balance is not spent.</p>{[100,250,500,1000,2000].map(n=><div className="px-row" key={n}><span>₹{n} milestone<small>Gift: ₹{n/10}</small></span>{button('pack',has(claims,'pack:'+n)?'Collected':'Claim',String(n))}</div>)}</section>}
       {id==='vip'&&<section className="px-panel"><h3>VIP {vipLevel(points)}</h3><Meter value={vipLevel(points)===8?100:points%100} max={100}/><p>Earn ₹100 per level. VIP 8 is the highest level.</p>{button('vip','Collect VIP daily reward')}<div className="px-levels">{Array.from({length:8},(_,i)=><span className={vipLevel(points)>=i+1?'px-unlocked':''} key={i}>VIP {i+1}</span>)}</div></section>}
-      {id==='scratch'&&<section className="px-panel px-center"><img className="px-custom-art" src="/assets/PNG/reward-icons/promo-scratch.webp" alt="Lucky scratch tickets"/><h3>Daily scratch card</h3><Meter value={count(claims,'scratch:')} max={30}/><p>Reveal a free card each day for up to 30 days. Equal chance of ₹1, ₹2, ₹5, ₹10, ₹20 or ₹30.</p><button className="px-reveal" type="button" disabled={!getClaim(claims,points,'scratch',date)} onClick={()=>perform('scratch','',Math.random())}>{has(claims,'scratch:'+date)?'Revealed today':'Tap to reveal'}</button></section>}
       {id==='card'&&<section className="px-panel"><h3>Choose one seven-day bonus card</h3><p>Free activation with earned rewards. No purchase or deduction.</p>{Object.entries(tiers).map(([name,t])=><div className={'px-tier px-'+name.toLowerCase()} key={name}><h3>{name} Card</h3><p>₹{t.daily} per day · ₹{t.threshold} to unlock</p>{button('activate',cardActive&&tier===name?'Active':'Activate',name)}</div>)}{cardActive&&card&&<><Meter value={dayIndex(card.date,date)+1} max={7}/>{button('card','Collect today’s bonus')}</>}</section>}
-      {(['scratch','pack','pot','spin'] as string[]).includes(id)&&<section className="px-panel" aria-label="Reference promotion text">
+      {(['pack','pot','spin'] as string[]).includes(id)&&<section className="px-panel" aria-label="Reference promotion text">
         <h3>Promotion reference</h3><p>Illustrative text only — cash, recharge offers, paid spins and physical prizes are not available in TigerSpin. Actual rewards and progress are shown above.</p>
-        {id==='scratch'&&<><h3>SCRATCH CARD</h3><p>Logging in every day can get rewards......</p><p>30 Cards · Reload to activate 30 cards · 0/100 · ADD · REWARD RULES</p><h3>Rewards</h3>{[['CASH','1–10'],['BONUS','1–10'],['CASH','20–50'],['BONUS','20–50'],['CASH','100–200'],['BONUS','100–200'],['CASH','10000']].map(([label,amount],i)=><div className="px-row" key={i}><span>{label}</span><b>{amount}</b></div>)}</>}
         {id==='pack'&&<><h3>FREE GIFT PACK</h3><p>If you successfully invite friends to recharge, you will get ₹50. Successfully invite the second friend to recharge and you will get ₹100. If you successfully invite three friends, you will receive ₹150.</p><p>₹50 · SHARE (0/1)</p><p>Share the highest reward of ₹300</p><h3>Recharge Reward Progress</h3><p>1 — 2 — 3 — 4 — ₹2399</p><p>After all 5 gift packages are recharged, the reward will be ₹2399.</p><h3>Gift Packages</h3>{[['₹199','+₹209','+215'],['₹999','+₹1059','+1099'],['₹3999','+₹4319','+4599'],['₹9999','Not fully visible','Not fully visible']].map(([price,cash,vip])=><div className="px-row" key={price}><span>{price}<small>Extra Cash: {cash} · VIP Bonus: {vip}</small></span><b>{price}</b></div>)}</>}
         {id==='pot'&&<><h3>BONUS POT</h3><p>Rules · Details</p><p>₹0.25</p><p>Progress: 0/10</p><p>Already Collected: ₹0</p><p>Total Welcome Bonus: ₹10</p><p>Collect</p></>}
         {id==='spin'&&<><h3>LUCKY SPIN</h3><p>Spin · Challenge · Convert · Record</p><p>New users can get one free spin every day for 7 consecutive days.</p><h3>Spin Wheel Rewards</h3>{['₹50 Cash','₹30 Cash','₹1 Cash','iPhone 15 Pro Max','₹200 Cash','₹1 Phone','₹2 Cash','₹10 Cash'].map(label=><div className="px-row" key={label}>{label}</div>)}<p>Spin Options: Free · ₹100 · ₹300</p><p>Tickets: 0 · Phone Coupons: 0 · Phone Rewards: 0</p></>}

@@ -35,7 +35,10 @@ export interface SpinEvaluation {
   celebrationTier: 'super' | 'mega' | 'big' | null;
 }
 
+export type ScratchTicket = { id: string; prize: number; revealed: boolean; credited: number };
+
 export interface PersistedState {
+  scratchTicket?: ScratchTicket;
   limitedWins: boolean;
   lossStreak: number;
   lastWin: number;
@@ -159,6 +162,7 @@ export function loadPersistedState(): PersistedState {
       snd: boolean;
       turbo: boolean;
       haptics: boolean;
+      scratchTicket: ScratchTicket;
     }>;
 
     const balance =
@@ -177,6 +181,7 @@ export function loadPersistedState(): PersistedState {
     const nonnegative = (n: number | undefined) => typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : 0;
     const limitedWins = usesLimitedWins(balance, parsed.limitedWins === true);
     return {
+      scratchTicket: validScratchTicket(parsed.scratchTicket),
       limitedWins,
       lossStreak: Math.min(3, Math.floor(nonnegative(parsed.lossStreak))),
       lastWin: nonnegative(parsed.lastWin), lastSuccessfulWin: nonnegative(parsed.lastSuccessfulWin),
@@ -195,9 +200,12 @@ export function loadPersistedState(): PersistedState {
 
 export function savePersistedState(state: PersistedState): void {
   try {
+    let previous: { scratchTicket?: unknown } = {};
+    try { previous = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch { /* Replace invalid stored data. */ }
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
+        scratchTicket: state.scratchTicket ?? validScratchTicket(previous?.scratchTicket),
         bal: Math.min(PRACTICE_BALANCE_CAP, Math.round(state.balance * 100) / 100),
         limitedWins: state.limitedWins,
         lossStreak: state.lossStreak,
@@ -212,4 +220,29 @@ export function savePersistedState(state: PersistedState): void {
   } catch {
     // Ignore storage quota or private browsing errors
   }
+}
+
+export const SCRATCH_PRICE = 5;
+export const walletScratchPrizes = [1, 2, 5, 10, 20, 30] as const;
+
+function validScratchTicket(ticket: unknown): ScratchTicket | undefined {
+  if (!ticket || typeof ticket !== 'object') return undefined;
+  const t = ticket as ScratchTicket;
+  return typeof t.id === 'string' && walletScratchPrizes.some(p => p === t.prize) &&
+    typeof t.revealed === 'boolean' && Number.isFinite(t.credited) && t.credited >= 0 && t.credited <= t.prize
+    ? t : undefined;
+}
+
+export function purchaseScratchCard(state: PersistedState, id: string, roll: number, reserved = 0): PersistedState | null {
+  if ((state.scratchTicket && !state.scratchTicket.revealed) || state.balance - reserved < SCRATCH_PRICE || !Number.isFinite(roll)) return null;
+  const index = Math.max(0, Math.min(walletScratchPrizes.length - 1, Math.floor(roll * walletScratchPrizes.length)));
+  return { ...state, balance: Math.round((state.balance - SCRATCH_PRICE) * 100) / 100,
+    scratchTicket: { id, prize: walletScratchPrizes[index], revealed: false, credited: 0 } };
+}
+
+export function revealScratchCard(state: PersistedState, id: string): PersistedState | null {
+  const ticket = state.scratchTicket;
+  if (!ticket || ticket.id !== id || ticket.revealed) return null;
+  const balance = Math.min(PRACTICE_BALANCE_CAP, Math.round((state.balance + ticket.prize) * 100) / 100);
+  return { ...state, balance, scratchTicket: { ...ticket, revealed: true, credited: Math.round((balance - state.balance) * 100) / 100 } };
 }

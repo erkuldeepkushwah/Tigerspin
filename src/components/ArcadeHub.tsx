@@ -8,7 +8,7 @@ import { getClaim, type Claim, type Action } from '../game/promotion';
 import { InviteFriends, NoviceTask } from './PromotionRewards';
 import { characterPose, characterPreview } from '../game/characters';
 import { ASSETS, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
-import { loadPersistedState } from '../game/engine';
+import { loadPersistedState, savePersistedState, purchaseScratchCard, revealScratchCard, type ScratchTicket } from '../game/engine';
 import './arcadeHub.css';
 import DragonTiger from './DragonTiger';
 
@@ -135,6 +135,7 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
  const [Game,setGame]=useState<Cabinet|null>(null);
  const [trail,setTrail]=useState<Page[]>([]);
  const [balance,setBalance]=useState(()=>loadPersistedState().balance);
+ const [scratchTicket,setScratchTicket]=useState<ScratchTicket|undefined>(()=>loadPersistedState().scratchTicket);
  const [method,setMethod]=useState('Bank transfer');
  const [data,setData]=useState(load);
  useEffect(() => { if (user.displayName) update(d => ({...d, name: user.displayName || d.name})); }, [user.uid, user.displayName]);
@@ -188,6 +189,14 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
    };
  }, [musicAllowed, musicTrack]);
  const update=useCallback((fn:(d:Data)=>Data)=>setData(old=>{const next=fn(old);save(next);return next;}),[]);
+ const playScratch=(action:'buy'|'reveal',id?:string)=>{
+  const state=loadPersistedState();
+  const next=action==='buy'?purchaseScratchCard(state,Date.now()+'-'+Math.random().toString(36).slice(2),Math.random(),data.withdrawals.reduce((sum,request)=>sum+request.amount,0)):revealScratchCard(state,id||'');
+  if(!next)return;
+  savePersistedState(next);setBalance(next.balance);setScratchTicket(next.scratchTicket);
+  const amount=action==='buy'?-5:next.scratchTicket!.credited;
+  update(d=>({...d,history:[{date:today(),label:action==='buy'?'Scratch Card purchase':'Scratch Card reward',amount},...d.history]}));
+ };
  const onPracticeComplete=useCallback(()=>update(d=>({...d,practice:d.practice+1})),[update]);
  const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
  const startLaunch = async (game: GameLaunch) => {
@@ -253,7 +262,7 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
  );
  if (page === 'novice') return <NoviceTask onBack={back} points={data.points} watchedVideos={data.watchedVideos||[]} onReward={rewardVideo} />;
  const navigation = <ArcadeNavigation current={page} onTab={tab} />;
- if (page === 'promotion') return <PromotionHome onOpen={navigate} navigation={navigation} claims={data.promotionClaims||[]} points={data.points} date={today()} claim={(action:Action,value='',roll=0)=>update(d=>{
+ if (page === 'promotion') return <PromotionHome wallet={availableBalance} scratchTicket={scratchTicket} onScratch={playScratch} onOpen={navigate} navigation={navigation} claims={data.promotionClaims||[]} points={data.points} date={today()} claim={(action:Action,value='',roll=0)=>update(d=>{
   const date=today(); const reward=getClaim(d.promotionClaims||[],d.points,action,date,value,roll);
   if(!reward)return d;
   return {...d,promotionClaims:[reward,...(d.promotionClaims||[])],points:d.points+reward.amount,history: reward.amount?[{date,label:reward.label,amount:reward.amount},...d.history]:d.history};
@@ -310,7 +319,7 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
    </form>
    {data.withdrawals.length>0&&<section><h3>Saved requests</h3>{data.withdrawals.map((item,i)=><div className="ah-row ah-log" key={i}><span>{item.method}<small>{item.date} · {item.destination}</small><small>Waiting · 5–7 days (simulation)</small></span><b>₹{item.amount.toLocaleString('en-IN')}</b></div>)}</section>}
  </section>}
- {page==='history'&&<section className="ah-panel"><h3>Local activity</h3>{data.history.length?data.history.map((e,i)=><div className="ah-row ah-log" key={i}><span>{e.label.replace(/\b(?:daily virtual points|welcome points)\b/gi,match=>match.toLowerCase().startsWith('daily')?'Daily bonus':'Welcome bonus').replace(/\bdemo\b/gi,'virtual')}<small>{e.date}</small></span><b>+₹{e.amount}</b></div>):<p>No activity yet.</p>}</section>}
+ {page==='history'&&<section className="ah-panel"><h3>Local activity</h3>{data.history.length?data.history.map((e,i)=><div className="ah-row ah-log" key={i}><span>{e.label.replace(/\b(?:daily virtual points|welcome points)\b/gi,match=>match.toLowerCase().startsWith('daily')?'Daily bonus':'Welcome bonus').replace(/\bdemo\b/gi,'virtual')}<small>{e.date}</small></span><b>{e.amount<0?'−':'+'}₹{Math.abs(e.amount).toLocaleString('en-IN')}</b></div>):<p>No activity yet.</p>}</section>}
  {page==='support'&&<>
    <div className="ah-banner"><strong>CUSTOMER SERVICE</strong><i aria-hidden="true"><Headphones/></i></div>
    <h2>Common problems</h2>{faq.map(([q,a],i)=><section key={q} className="ah-panel ah-faq"><button aria-expanded={faqOpen===i} onClick={()=>setFaqOpen(faqOpen===i?null:i)}>{q}<ChevronRight/></button>{faqOpen===i&&<p>{a}</p>}</section>)}

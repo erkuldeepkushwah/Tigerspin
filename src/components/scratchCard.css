@@ -1,0 +1,19 @@
+.sc-panel{display:grid;gap:12px;max-width:560px;width:100%;margin:0 auto;padding:14px;color:#fff;text-align:center;box-sizing:border-box}
+.sc-wallet{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;border:1px solid #b78b40;border-radius:12px;background:linear-gradient(135deg,#381435,#160a27)}
+.sc-wallet strong{font-size:clamp(18px,5vw,24px);color:#ffde76;font-variant-numeric:tabular-nums}
+.sc-card{position:relative;width:100%;aspect-ratio:1671/941;isolation:isolate}
+.sc-card>img{display:block;width:100%;height:100%;object-fit:contain;user-select:none}
+.sc-window{position:absolute;left:8.1%;top:45.1%;width:83.7%;height:42.9%;border-radius:6%/18%;overflow:hidden}
+.sc-window canvas,.sc-prize{position:absolute;inset:0;width:100%;height:100%}
+.sc-window canvas{touch-action:none;cursor:crosshair}
+.sc-prize{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(ellipse,#fff6bf,#ffcb52);color:#89310b;user-select:none}
+.sc-prize small{font-size:clamp(10px,3vw,16px);font-weight:900;letter-spacing:.1em}
+.sc-prize strong{font-size:clamp(28px,10vw,64px);line-height:1;font-weight:1000;text-shadow:0 1px #fff}
+.sc-button{border:1px solid #b6f67d;border-radius:12px;background:linear-gradient(#36c843,#057b24);color:#fff;font-size:18px;font-weight:800;padding:12px;cursor:pointer;box-shadow:0 3px 0 #004c18}
+.sc-button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.sc-secondary{font-size:14px;background:#452c60;border-color:#9f75d1;box-shadow:none}
+.sc-panel p{margin:0;font-size:14px;line-height:1.5}
+.sc-panel progress{width:100%;accent-color:#fdd75b}
+.sc-panel details{padding:12px;text-align:left;background:#2b173a;border:1px solid #684b80;border-radius:9px}
+.sc-panel summary{cursor:pointer;font-weight:700}.sc-panel details p{margin-top:8px}
+.sc-win{color:#ffdf75;font-weight:800}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DailyBonusCardDialog } from './DailyBonusCardDialog';
 import { ExtraTiles, PromotionExtra, type ExtraId } from './PromotionExtras';
+import type { ScratchTicket } from '../game/engine';
 import type { Claim, Action } from '../game/promotion';
 import { ChevronRight } from 'lucide-react';
 import { RewardPage } from './RewardPage';
@@ -17,11 +18,14 @@ interface PromotionHomeProps {
   navigation: ReactNode;
   claims: Claim[];
   points: number;
+  wallet: number;
+  scratchTicket?: ScratchTicket;
+  onScratch: (action:'buy'|'reveal',id?:string)=>void;
   date: string;
   claim: (action:Action,value?:string,roll?:number)=>void;
 }
 
-export function PromotionHome({ onOpen, navigation, claims, points, date, claim }: PromotionHomeProps) {
+export function PromotionHome({ onOpen, navigation, claims, points, date, claim, wallet, scratchTicket, onScratch }: PromotionHomeProps) {
   const [selected,setSelected]=useState<ExtraId|null>(null);
   const [showNotice, setShowNotice] = useState(true);
   const notice = useRef<HTMLDialogElement>(null);
@@ -30,7 +34,7 @@ export function PromotionHome({ onOpen, navigation, claims, points, date, claim 
     if (showNotice && element && !element.open) element.showModal();
     return () => { if (element?.open) element.close(); };
   }, [showNotice]);
-  if(selected && selected !== 'card') return <PromotionExtra key={selected} id={selected} onBack={()=>setSelected(null)} claims={claims} points={points} date={date} claim={claim} />;
+  if(selected && selected !== 'card') return <PromotionExtra key={selected} id={selected} wallet={wallet} scratchTicket={scratchTicket} onScratch={onScratch} onBack={()=>setSelected(null)} claims={claims} points={points} date={date} claim={claim} />;
   return (
     <RewardPage title="Promotion" footer={navigation}>
       {showNotice && <dialog ref={notice} className="ph-virtual-notice" aria-labelledby="ph-notice-title" onCancel={event=>{event.preventDefault();setShowNotice(false);}} onClick={event=>{if(event.target===notice.current)setShowNotice(false);}} style={{maxWidth:'min(360px, 90vw)',width:'90%',border:'2px solid #f4c86c',borderRadius:16,padding:0,background:'#27123f',color:'#fff',boxShadow:'0 8px 32px #0009'}}>
