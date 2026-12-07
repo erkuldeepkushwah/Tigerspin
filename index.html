@@ -5,10 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#650b17" />
     <title>Tiger Spin | Arcade</title>
-    <link rel="preload" as="image" href="/arcade-art/fortune-tiger.webp" type="image/webp" fetchpriority="high" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><main id="startup" style="min-height:100dvh;display:grid;align-content:center;justify-items:center;background:#190c10;color:#fff;font:16px system-ui"><p role="status">Loading Tiger Spin…</p><button hidden onclick="location.reload()">Retry</button></main></div>
+    <script>
+      function offerRetry() {
+        const screen = document.getElementById('startup');
+        if (screen) {
+          screen.querySelector('p').textContent = 'Tiger Spin is taking longer to open.';
+          screen.querySelector('button').hidden = false;
+        }
+      }
+      window.setTimeout(offerRetry, 12000);
+      window.addEventListener('error', event => {
+        if (event.target instanceof HTMLScriptElement || event instanceof ErrorEvent) offerRetry();
+      }, true);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
