@@ -14,3 +14,15 @@
 .cr-bet{width:23%;height:13%}.cr-bet b{position:absolute;right:4%;top:2%;background:#6b2400;border-radius:10px;padding:0 5px}
 .cr-table output{text-align:center;font-weight:bold;color:#ffe687}.cr-table button:disabled{cursor:default}.cr-table nav button:disabled{opacity:.55}
 .cr-modal{position:absolute;inset:14% 10%;z-index:2;overflow:auto;background:#131d31;border:1px solid gold;border-radius:12px;padding:18px;text-align:center}.cr-modal>button{margin:5px;padding:5px}.cr-modal>img{width:80px}
+.cr-table{background:radial-gradient(ellipse at 50% 48%,#18293e,#0c1425 78%);padding-inline:0}
+.cr-table header{padding:3px 3%;background:#18202d;min-height:4%}.cr-table header strong{margin-right:auto;margin-left:8px}.cr-table header button:last-child{color:#ffdb78;font-weight:bold}
+.cr-space{margin-top:2em;overflow:visible}.cr-board{width:min(100cqw,75.651cqh)}
+.cr-period{position:absolute;bottom:100%;width:100%;text-align:center;color:#c1c9d8}.cr-period b,.cr-seat small,.cr-table footer>b{background:#060b15dc;border-radius:12px;padding:2px 9px}
+.cr-seat{position:absolute;z-index:2;width:17%;display:grid;justify-items:center}.cr-seat.left{left:0}.cr-seat.right{right:0}.cr-seat img{width:84%;aspect-ratio:1;object-fit:contain}.cr-seat small{font-size:clamp(9px,1.8vh,14px);color:#ffe092;line-height:1.2}
+.cr-board output{position:absolute;left:28%;right:28%;top:29%;padding:.12em;background:#162f45ed;color:#ffe16c;border-radius:10px;font-size:clamp(10px,2vh,16px)}
+.cr-history{position:absolute;bottom:43%;left:21%;right:21%;display:flex;gap:3%;justify-content:center}.cr-history b{background:#14283b;color:gold;border-radius:4px;padding:1px 4px;font-size:clamp(8px,1.3vh,12px)}
+.cr-board .cr-bet>b{inset:0 0 auto;background:#805511aa;color:#ffdf65;font-size:clamp(10px,1.8vh,15px)}
+.cr-pile{position:absolute;inset:0;pointer-events:none}.cr-pile i{position:absolute;width:29%;animation:cr-place .35s ease-out}.cr-pile img{display:block;width:100%}
+@keyframes cr-place{from{transform:translateY(24vh) scale(1.4)}to{transform:none}}
+.cr-table[data-motion=false] .cr-pile i{animation:none}@media(prefers-reduced-motion:reduce){.cr-pile i{animation:none}}
+.cr-table footer,.cr-table nav{flex:none}.cr-table footer>b{color:gold;border:2px solid #344254}.cr-table footer>button:last-child{font-size:1.35em;color:#83e898}.cr-table nav{background:linear-gradient(#223549,#101726);border-top:2px solid #47546a;padding:4px 0}.cr-table nav button{max-width:19%}.cr-table nav img{max-width:100%;object-fit:contain}
