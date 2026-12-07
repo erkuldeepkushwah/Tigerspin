@@ -11,9 +11,9 @@ type Props = {
   onClose: () => void;
 };
 const cards = [
-  { name: 'Silver', art: 'silver-card', theme: 'silver', tag: 'STARTER' },
-  { name: 'Gold', art: 'gold-card', theme: 'gold', tag: 'PREMIUM' },
-  { name: 'Diamond', art: 'diamond-card', theme: 'diamond', tag: 'ELITE' },
+  { name: 'Silver', art: 'generated-silver', theme: 'silver', tag: 'STARTER' },
+  { name: 'Gold', art: 'generated-gold', theme: 'gold', tag: 'PREMIUM' },
+  { name: 'Diamond', art: 'generated-diamond', theme: 'diamond', tag: 'ELITE' },
 ] as const;
 
 export function DailyBonusCardDialog({ claims, points, date, claim, onClose }: Props) {
