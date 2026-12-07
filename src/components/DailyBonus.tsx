@@ -16,7 +16,7 @@ export function DailyBonus({ rewards, claimedCount, claimedToday, onBack, onClai
         <span className="db-art db-hero-art" aria-hidden="true" />
         <div className="db-hero-copy">
           <strong aria-hidden="true">Daily <em>Bonus</em></strong>
-          <p>Optional daily check-in for virtual rewards</p>
+          <p>Daily check-in rewards</p>
         </div>
       </section>
 

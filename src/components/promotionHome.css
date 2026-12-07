@@ -108,3 +108,7 @@
 
 .ph-offer:active { filter: brightness(1.16); }
 .ph-offer:focus-visible { outline-offset: -4px !important; }
+
+.ph-virtual-notice { position: fixed; inset: 0; margin: auto; max-height: 90dvh; overflow-y: auto; }
+.ph-virtual-notice::backdrop { background: rgba(0,0,0,.72); }
+.ph-virtual-notice button:focus-visible { outline: 2px solid #ffe19b; outline-offset: 3px; }

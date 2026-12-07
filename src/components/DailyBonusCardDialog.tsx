@@ -44,7 +44,7 @@ export function DailyBonusCardDialog({ claims, points, date, claim, onClose }: P
         <h2 id="dbc-title">Daily Bonus Card</h2>
         <button type="button" className="dbc-close" aria-label="Close daily bonus cards" onClick={onClose}><img src="/assets/PNG/reward-icons/close.webp" alt=""/></button>
       </header>
-      <p className="dbc-intro" role="note">Sample offers · No cash redemption</p>
+      <p className="dbc-intro" role="note">Sample offers</p>
       <div className="dbc-cards">
         {cards.map(({name, art, theme, exampleBase, exampleDaily}) => {
           const config = tiers[name as CardTier];
@@ -59,17 +59,17 @@ export function DailyBonusCardDialog({ claims, points, date, claim, onClose }: P
             </div>
             <ul aria-label="Illustrative card benefits" style={{margin:0,paddingInlineStart:20,lineHeight:1.55,fontSize:13,color:'#fff'}}>
               <li>Get ₹{exampleBase} right now.</li>
-              <li>{exampleDaily} Bonus × 7 days.</li>
+              <li>₹{exampleDaily} Bonus × 7 days.</li>
               <li>Frames × 7 days.</li>
             </ul>
             <div className="dbc-rewards" style={{gridTemplateColumns:'1fr 1fr'}}>
-              <div><small>Coins:</small><strong>{exampleBase + exampleDaily * 7}</strong></div>
+              <div><small>Total:</small><strong>₹{exampleBase + exampleDaily * 7}</strong></div>
               <div><small>Price:</small><strong>₹{exampleBase}</strong></div>
             </div>
             {isCurrent && <div className="dbc-calendar" aria-label={'Day ' + (age+1) + ' of 7'}>{Array.from({length:7}, (_,i) => <span key={i} className={i===age?'dbc-day-current':i<age?'dbc-day-past':''} aria-label={'Day '+(i+1)}>{i+1}</span>)}</div>}
-            <div className="dbc-card-bottom"><span>{isCurrent ? 'Virtual reward: '+config.daily+' pts/day' : 'Free · '+config.daily+' pts/day'+(config.threshold ? ' · Unlock at '+format(config.threshold)+' pts' : '')}</span>
+            <div className="dbc-card-bottom"><span>{isCurrent ? 'Daily bonus: ₹'+config.daily+'/day' : 'Free · ₹'+config.daily+'/day'+(config.threshold ? ' · Unlock at ₹'+format(config.threshold) : '')}</span>
               <button type="button" className="dbc-action" disabled={isCurrent ? claimedToday : !eligible} onClick={()=>claim(isCurrent ? 'card' : 'activate',name)}>
-                {isCurrent ? (claimedToday ? 'Collected today' : 'Collect '+config.daily+' pts') : eligible ? 'Activate free' : <><LockKeyhole aria-hidden="true"/> Locked</>}
+                {isCurrent ? (claimedToday ? 'Collected today' : 'Collect ₹'+config.daily) : eligible ? 'Activate free' : <><LockKeyhole aria-hidden="true"/> Locked</>}
               </button>
             </div>
           </article>;

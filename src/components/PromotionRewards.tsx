@@ -54,7 +54,7 @@ export function InviteFriends({ points, link, message, onBack, onCopy, onShare }
           <span className="promo-art promo-coins" aria-hidden="true" />
           <div className="promo-feature-copy">
             <h2>My Rewards</h2>
-            <div className="promo-points"><strong>₹{points.toLocaleString('en-IN')}</strong><span>virtual points</span></div>
+            <div className="promo-points"><strong>₹{points.toLocaleString('en-IN')}</strong><span>Rewards</span></div>
             <p>Earned from optional check-in and tutorial. No cash value.</p>
           </div>
         </section>
@@ -199,7 +199,7 @@ function NoviceVideo({ id, label, active, earned, onPlay, onReward }: {
     </button>
   )}
   <p className="promo-video-reward" role="status">
-    {earned ? '₹50 virtual points added' : error ? 'Video unavailable. Try again.' : active ? `Watch 25 sec · ${seconds}/25 sec · Earn ₹50 virtual points` : 'Watch 25 sec · Earn ₹50 virtual points'}
+    {earned ? '₹50 added' : error ? 'Video unavailable. Try again.' : active ? `Watch 25 sec · ${seconds}/25 sec · Earn ₹50` : 'Watch 25 sec · Earn ₹50'}
   </p>
   </div>;
 }
@@ -213,7 +213,7 @@ export function NoviceTask({ onBack, points, watchedVideos, onReward }: {
     <RewardPage title="Novice Task" onBack={onBack}>
       <section className="promo-video-list" aria-labelledby="novice-video-heading">
         <h2 id="novice-video-heading"><Youtube aria-hidden="true" /> YouTube videos</h2>
-        <p className="promo-video-balance">Rewards ₹{points.toLocaleString('en-IN')} · virtual points</p>
+        <p className="promo-video-balance">Rewards ₹{points.toLocaleString('en-IN')}</p>
         {noviceVideos.map(({ id, label }) => (
           <NoviceVideo key={id} id={id} label={label} active={activeVideoId === id} earned={watchedVideos.includes(id)} onPlay={() => setActiveVideoId(id)} onReward={onReward} />
         ))}
