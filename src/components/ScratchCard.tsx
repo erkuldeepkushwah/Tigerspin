@@ -79,7 +79,6 @@ export function ScratchCard({ wallet, ticket, onBuy, onReveal, onNext }:Props) {
         <button type="button" aria-label="Increase cards" disabled={activeBatch||quantity>=SCRATCH_MAX_CARDS} onClick={()=>setQuantity(n=>Math.min(SCRATCH_MAX_CARDS,n+1))}>+</button>
       </div>
       <span className="sc-up-to">Up to 5</span>
-      <span className="sc-cap">Return cap: <b>125%</b></span>
     </div>
     {activeBatch&&count>1&&<div className="sc-position" aria-live="polite">Card {ticket?.position??1} of {count}</div>}
     <div className="sc-card">
@@ -94,9 +93,7 @@ export function ScratchCard({ wallet, ticket, onBuy, onReveal, onNext }:Props) {
     {pending?<button type="button" className="sc-button" onClick={reveal}>Reveal reward</button>:hasNext?
       <button type="button" className="sc-button" onClick={onNext}>Next card</button>:
       <button type="button" className="sc-button" disabled={wallet<price} onClick={()=>onBuy(quantity)}>{ticket?'New cards':'Buy & scratch'} · ₹{price}</button>}
-    <p className="sc-caption"><span>Win <b>₹1</b> or blank · After cap: blank</span></p>
     {ticket?.revealed&&<p className="sc-win" role="status">{ticket.prize===0?'No reward this time.': '₹'+ticket.credited.toLocaleString('en-IN')+' added to wallet'+(ticket.credited<ticket.prize?' (wallet limit reached).':'!')}</p>}
     {!activeBatch&&wallet<price&&<p role="status">Insufficient wallet balance.</p>}
-    <span className="sc-compact-note">New cards: equal chance of ₹1 or blank. Cap is a maximum, not a guaranteed return.</span>
   </section>;
 }
