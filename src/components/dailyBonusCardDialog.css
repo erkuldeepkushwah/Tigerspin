@@ -46,3 +46,9 @@
 .dbc-card-bottom>span{min-width:0;max-width:none;flex:1;line-height:1.25}
 .dbc-action{min-height:32px;padding:5px 9px;font-size:11px}
 @media(max-width:350px){.dbc-shell{padding:8px;gap:7px}.dbc-card{padding:7px;column-gap:5px}.dbc-card-heading{gap:3px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.dbc-card-emblem{width:100%}.dbc-card-heading h3{font-size:12px}.dbc-state{font-size:8px}.dbc-discount{font-size:9px}.dbc-card>ul{font-size:10px!important}.dbc-card-bottom>span{font-size:9px}}
+
+/* Slightly shorter coupons and a tilted, stamped red bonus seal. */
+.dbc-card{width:96%;justify-self:center}
+.dbc-card-emblem{max-width:124px}
+.dbc-discount{width:48%;right:-1%;top:-2%;border:0;border-radius:0;transform:rotate(-9deg);clip-path:polygon(50% 0%,60% 7%,73% 3%,79% 15%,92% 18%,92% 32%,100% 43%,94% 55%,98% 68%,86% 75%,85% 89%,71% 90%,60% 100%,48% 94%,35% 99%,27% 88%,13% 86%,12% 72%,2% 64%,7% 51%,0% 39%,11% 29%,12% 15%,26% 13%,37% 3%);background:radial-gradient(circle at 30% 20%,#ff5757 0%,#e31a22 45%,#9b0010 100%);box-shadow:inset 0 0 0 2px #ffd09b,inset 0 0 8px #76000b;color:#fff;font-weight:950;text-shadow:0 1px 2px #71000b}
+@media(max-width:350px){.dbc-card{width:98%}}
