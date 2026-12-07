@@ -8,3 +8,14 @@
 .px-wheel-sprite{width:224px;height:224px;border-radius:50%;background-image:url('/assets/PNG/reward-icons/wheel-spin-sprite.webp');background-repeat:no-repeat;background-size:800% 100%;animation:px-wheel-sprite-spin .72s steps(7,end) infinite;will-change:background-position}
 @keyframes px-wheel-sprite-spin{from{background-position:0 0}to{background-position:100% 0}}
 @media(prefers-reduced-motion:reduce){.px-wheel-sprite{animation-duration:1.4s}}
+
+/* Larger prize wheel and paired free/paid spin controls. */
+.px-wheel-wrap{width:min(360px,100%);height:auto;aspect-ratio:1;margin:14px auto}
+.px-wheel,.px-wheel-sprite{width:calc(100% - 20px);height:auto;aspect-ratio:1}
+.px-wheel{container-type:inline-size;background-image:repeating-conic-gradient(from 0deg,transparent 0deg 44deg,rgba(255,218,82,.96) 44deg 45deg),conic-gradient(#145fe9 0deg 45deg,#17b9ad 45deg 90deg,#2854d5 90deg 135deg,#13a9bd 135deg 180deg,#145fe9 180deg 225deg,#17b9ad 225deg 270deg,#2854d5 270deg 315deg,#13a9bd 315deg 360deg)}
+.px-wheel>span:not(.px-wheel-center){top:50%;left:50%;margin:-10px 0 0 -13px}
+.px-wheel-sprite{background-size:800% 100%}
+.px-spin-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.px-promo-spin .px-spin-free{background:linear-gradient(#ffd954,#ed9e1c);color:#4b2209;border:1px solid #ffe78a}
+.px-promo-spin .px-spin-paid{background:linear-gradient(#4ca6ff,#2159d8);color:#fff;border:1px solid #9acbff}
+.px-spin-actions .px-action{margin-top:2px}

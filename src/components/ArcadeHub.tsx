@@ -264,9 +264,12 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
  if (page === 'novice') return <NoviceTask onBack={back} points={data.points} watchedVideos={data.watchedVideos||[]} onReward={rewardVideo} />;
  const navigation = <ArcadeNavigation current={page} onTab={tab} />;
  if (page === 'promotion') return <PromotionHome wallet={availableBalance} scratchTicket={scratchTicket} onScratch={playScratch} onOpen={navigate} navigation={navigation} claims={data.promotionClaims||[]} points={data.points} date={today()} claim={(action:Action,value='',roll=0)=>update(d=>{
-  const date=today(); const reward=getClaim(d.promotionClaims||[],d.points,action,date,value,roll);
+  const date=today(); const spinCost=action==='spin'&&value==='paid'?5:0;
+  if(d.points<spinCost)return d;
+  const reward=getClaim(d.promotionClaims||[],d.points,action,date,value,roll);
   if(!reward)return d;
-  return {...d,promotionClaims:[reward,...(d.promotionClaims||[])],points:d.points+reward.amount,history: reward.amount?[{date,label:reward.label,amount:reward.amount},...d.history]:d.history};
+  const entries=[{date,label:reward.label,amount:reward.amount},...(spinCost?[{date,label:'Lucky Spin cost',amount:-spinCost}]:[])];
+  return {...d,promotionClaims:[reward,...(d.promotionClaims||[])],points:d.points+reward.amount-spinCost,history:entries.concat(d.history)};
  })} />;
  return <div className="ah-frame">
  <div className="ah-shell">
