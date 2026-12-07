@@ -31,14 +31,14 @@ type DemoState={round:number;tick:number;flying:DemoChip[];landed:Record<Side,De
 const emptyDemo=(round:number):DemoState=>({round,tick:0,flying:[],landed:{Tie:[],Dragon:[],Tiger:[]},totals:{Tie:0,Dragon:0,Tiger:0}});
 // New WebP artwork; keep the existing CSS hooks for layout and chip flight geometry.
 const pngAliases:Record<string,string>={"avatar-1":"profile-adheera","avatar-2":"profile-amayara","avatar-3":"profile-pushkar","avatar-4":"profile-yatharth","avatar-5":"profile-neha","avatar-6":"profile-ajmal","dragon-badge":"history-dragon","tiger-badge":"history-tiger","tie-badge":"history-tie","history":"history-chart","card-10-diamonds":"card-10-diamond","card-9-hearts":"card-9-heart"};
-const Art=({name,className=''}:{name:string;className?:string})=><img className={'dt-svg '+className} src={'/assets/PNG/'+(pngAliases[name]??name)+'.webp'} alt="" draggable={false} decoding="async"/>;
+export const Art=({name,className=''}:{name:string;className?:string})=><img className={'dt-svg '+className} src={'/assets/PNG/'+(pngAliases[name]??name)+'.webp'} alt="" draggable={false} decoding="async"/>;
 const badges:Record<Side,string>={Dragon:'dragon-badge',Tiger:'tiger-badge',Tie:'tie-badge'};
 type Card={rank:number;suit:string};
 const markerOptions=[1,5,10,20,50,100,500,2000,5000,10000];
 const markerColors=['#d77b36','#d63f76','#149963','#ad306c','#1689c5','#7840bd','#d42c2c','#13a9b6','#25214e','#1c486c'];
 const emotes=['😎','🥺','😍','😭','🤭','😡','😈','😁','🤫','😅','😶','🙄'];
 const magicItems=[['🍺','Mug'],['⏰','Clock'],['🎉','Party'],['🐔','Chicken'],['🔥','Flame'],['🪣','Bucket'],['👍','Thumbs up'],['🍅','Tomato'],['💥','Spark'],['🌹','Rose']];
-function MarkerIcon({value,className=''}:{value:number;className?:string}){
+export function MarkerIcon({value,className=''}:{value:number;className?:string}){
  return value<=2000?<Art name={'chip-'+value} className={className}/>:<span className={'dt-marker-art '+className} style={{background:markerColors[markerOptions.indexOf(value)]}}>{value===10000?'10K':value}<small>CHIP</small></span>;
 }
 

@@ -10,6 +10,7 @@ import { characterPose, characterPreview } from '../game/characters';
 import { ASSETS, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/constants';
 import { loadPersistedState, savePersistedState, purchaseScratchCard, revealScratchCard, nextScratchCard, SCRATCH_PRICE, type ScratchTicket } from '../game/engine';
 import './arcadeHub.css';
+import Cricket from './Cricket';
 import DragonTiger from './DragonTiger';
 
 type Page = 'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
@@ -32,7 +33,7 @@ const gameGroups = [
  {provider:'PG', games:[['Fortune Tiger','fortune-tiger',true],['Fortune Ox','fortune-ox',true],['Fortune Rabbit','fortune-rabbit',true],['Lucky Piggy','lucky-piggy',true],['Fortune Mouse','fortune-mouse',true],['Ganesha Fortune','ganesha-fortune',false],['Hip HopPanda','hip-hoppanda',false]]},
  {provider:'PP', games:[['Spaceman','spaceman',false]]},
  {provider:'JDB', games:[['Olympian Temple','olympian-temple',false]]},
- {provider:'', games:[['Shanp','shanp',false],['Sheru','sheru',false],['Kala Billa','kala-billa',false],['Dragon Tiger','dragon-tiger',true]]},
+ {provider:'', games:[['Shanp','shanp',false],['Sheru','sheru',false],['Kala Billa','kala-billa',false],['Dragon Tiger','dragon-tiger',true],['Cricket','cricket',true]]},
 ] as const;
 type GameLaunch = {name:string;slug:string};
 type Cabinet = (typeof import('../App'))['default'];
@@ -202,7 +203,7 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
  const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
  const startLaunch = async (game: GameLaunch) => {
   if (launch) return;
-  if (game.slug === 'dragon-tiger') { setLaunch({...game,mobileLoading:false}); navigate('game'); return; }
+  if (game.slug === 'dragon-tiger' || game.slug === 'cricket') { setLaunch({...game,mobileLoading:false}); navigate('game'); return; }
   const music = musicRef.current;
   if (game.slug === 'sheru' && music) {
    music.src = '/assets/sheru-theme.mp3';
@@ -247,6 +248,7 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
  const copy=async(copiedMessage = 'APK download link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Download Tiger Spin for Android',url:link});}else await copy();}catch{/* cancelled */}};
  if(launch && page !== 'game')return <GameOpening key={launch.slug} game={launch} mobile={launch.mobileLoading}/>;
+ if(page==='game' && launch?.slug==='cricket')return <Cricket onLobby={exitGame}/>;
  if(page==='game' && launch?.slug==='dragon-tiger')return <DragonTiger lowerMusic={lowerDragonMusic} onLobby={exitGame} musicEnabled={musicEnabled} onToggleMusic={toggleMusic}/>;
  if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} musicEnabled={musicEnabled} onToggleMusic={toggleMusic} onPracticeComplete={onPracticeComplete}/>;
  if (page === 'daily') return (
