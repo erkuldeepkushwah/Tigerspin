@@ -294,7 +294,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
      buffers.current.clear();audioRef.current=null;void ctx.close().catch(()=>{});
    };
  },[]);
- const playEffect=(name:string,volume=0.8)=>{
+ const playEffect=(name:string,volume=1.4)=>{
    const ctx=audioRef.current,buffer=buffers.current.get(name);
    if(!ctx||ctx.state!=='running'||!buffer)return;
    const source=ctx.createBufferSource(),gain=ctx.createGain();
@@ -427,7 +427,7 @@ export default function DragonTiger({onLobby,musicEnabled,onToggleMusic}:{onLobb
  return ()=>{window.clearInterval(id);observer.disconnect();};
  },[round,phase,photoReady,info,playerTab]);
  const latestThrow=demo.flying.find(chip=>chip.age===0)?.id;
- useEffect(()=>{if(latestThrow)playEffect('coin-bag',0.14);},[latestThrow]);
+ useEffect(()=>{if(latestThrow)playEffect('coin-bag',0.24);},[latestThrow]);
  useEffect(()=>{
    if(phase==='choose'&&seconds<=5)playEffect('tick');
    if(phase==='deal')playEffect('timer-end');
