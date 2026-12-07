@@ -2,7 +2,12 @@ export type Claim = { key: string; date: string; label: string; amount: number }
 export type Action = 'gift' | 'spin' | 'vip' | 'scratch' | 'activate' | 'card';
 export type CardTier = 'Silver' | 'Gold' | 'Diamond';
 export const tiers = { Silver: { threshold: 0, daily: 10 }, Gold: { threshold: 250, daily: 20 }, Diamond: { threshold: 600, daily: 30 } } as const;
-export const spinPrizes = [1, 3, 5, 10, 15, 20, 25, 50] as const;
+export const cashSectors = [
+  { sector: 0, amount: 50 }, { sector: 1, amount: 3 },
+  { sector: 2, amount: 1 }, { sector: 4, amount: 200 },
+  { sector: 6, amount: 2 }, { sector: 7, amount: 10 },
+] as const;
+export const spinPrizes = cashSectors.map(prize => prize.amount);
 export const scratchPrizes = [1, 2, 5, 10, 20, 30] as const;
 export const has = (claims: Claim[], key: string) => claims.some(c => c.key === key);
 export const count = (claims: Claim[], prefix: string) => claims.filter(c => c.key.startsWith(prefix)).length;
