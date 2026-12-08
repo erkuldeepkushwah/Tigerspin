@@ -15,7 +15,7 @@ const cells = [
   ...Array.from({length:5}, (_,i)=>[0,5-i])
 ];
 const empty = () => teams.map(()=>0);
-type Throw = {seat:number, team:number, value:number};
+type Throw = {id:string,seat:number,team:number,value:number,sx:number,sy:number,ex:number,ey:number,rotation:number};
 const roster = (round:number) => Array.from({length:12},(_,i)=>1+(i+2*Math.floor((round-1)/4))%12);
 type Round = {phase:'choose'|'spin'|'result', round:number, balance:number, bets:number[], previous:number[], slot:number, credit:number, history:number[], throws:Throw[], markers:number[][]};
 type Action = {type:'throw',round:number,throw:Throw}|{type:'bet', team:number, chip:number}|{type:'repeat'|'spin'|'next'}|{type:'finish', slot:number};
@@ -39,27 +39,77 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
   const [s,dispatch]=useReducer(play,null,():Round=>({phase:'choose',round:1,balance:loadPersistedState().balance,bets:empty(),previous:empty(),slot:0,credit:0,history:[],throws:[],markers:teams.map(()=>[])}));
   const [chip,setChip]=useState(1), [seconds,setSeconds]=useState(10);
   const lightRef=useRef<HTMLElement|null>(null);
+  const boardRef=useRef<HTMLDivElement|null>(null);
+  const [chipMotion,setChipMotion]=useState(true);
+  const [panel,setPanel]=useState(''), [message,setMessage]=useState('');
   const {playChipThrow,playEffect}=useTableAudio(lowerMusic);
   const audio=useRef({playChipThrow,playEffect});
   useEffect(()=>{audio.current={playChipThrow,playEffect};},[playChipThrow,playEffect]);
   useEffect(()=>{
     if(s.phase!=='choose') return;
-    let count=0;
-    const timer=setInterval(()=>{
-      const seat=count++%12;
-      dispatch({type:'throw',round:s.round,throw:{seat,team:Math.floor(Math.random()*teams.length),value:[1,5,10,20][Math.floor(Math.random()*4)]}});
-      audio.current.playChipThrow(true);
-    },350);
-    return ()=>clearInterval(timer);
-  },[s.phase,s.round]);
+    const board=boardRef.current;
+    const table=board?.closest<HTMLElement>('.cr-table');
+    if(!board||!table) return;
+    const measure=()=>{
+      const bounds=board.getBoundingClientRect();
+      const center=(rect:DOMRect)=>({x:(rect.left+rect.width/2-bounds.left)/bounds.width*100,y:(rect.top+rect.height/2-bounds.top)/bounds.height*100});
+      const playersButton=table.querySelector<HTMLElement>('footer [aria-label="Players"]');
+      const playerRect=playersButton?.getBoundingClientRect();
+      const playerRows=new Map<number,DOMRect>();
+      const playerList=table.querySelector<HTMLElement>('.cr-player-list');
+      const playerListRect=playerList?.getBoundingClientRect();
+      if(playerListRect) table.querySelectorAll<HTMLElement>('.cr-player-row').forEach(row=>{
+        const rect=row.querySelector('img')?.getBoundingClientRect();
+        const seat=Number(row.dataset.playerSeat);
+        if(rect&&rect.width&&rect.height&&rect.top+rect.height/2>=playerListRect.top&&rect.top+rect.height/2<=playerListRect.bottom)playerRows.set(seat,rect);
+      });
+      const sources=Array.from({length:12},(_,seat)=>{
+        const profile=seat<6?board.querySelector<HTMLElement>(`.cr-seat[data-seat="${seat}"] img`)?.getBoundingClientRect():panel==='Players'?playerRows.get(seat):undefined;
+        const rect=profile??playerRect;
+        return rect?center(rect):null;
+      });
+      const targets=teams.map(team=>{
+        const rect=board.querySelector<HTMLElement>(`.cr-bet[data-team="${team}"]`)?.getBoundingClientRect();
+        return rect?{left:(rect.left-bounds.left)/bounds.width*100,top:(rect.top-bounds.top)/bounds.height*100,width:rect.width/bounds.width*100,height:rect.height/bounds.height*100}:null;
+      });
+      return {sources,targets};
+    };
+    let geometry=measure();
+    const observer=new ResizeObserver(()=>{geometry=measure();});
+    observer.observe(board);
+    board.querySelectorAll('.cr-seat img,.cr-bet').forEach(element=>observer.observe(element));
+    const playersButton=table.querySelector<HTMLElement>('footer [aria-label="Players"]');
+    if(playersButton) observer.observe(playersButton);
+    const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+    let tick=0;
+    const timer=window.setInterval(()=>{
+      if(document.hidden) return;
+      if(panel==='Players') geometry=measure();
+      const turn=tick++;
+      const group=Math.floor(turn/3),slot=turn%3;
+      const seat=slot===0?group%6:6+(group*2+slot-1)%6;
+      const team=(seat+s.round-1)%teams.length;
+      const source=geometry.sources[seat],target=geometry.targets[team];
+      if(!source||!target) return;
+      const seed=tick*7+seat*13+team*5;
+      dispatch({type:'throw',round:s.round,throw:{
+        id:s.round+'-'+tick+'-'+seat,seat,team,value:[1,5,10,20][seed%4],
+        sx:source.x,sy:source.y,
+        ex:target.left+target.width*(.31+(seed%39)/100),
+        ey:target.top+target.height*(.32+(seed%25)/100),
+        rotation:seed%70-35
+      }});
+    },mobile?120:100);
+    return ()=>{window.clearInterval(timer);observer.disconnect();};
+  },[s.phase,s.round,panel]);
+  const latestThrow=s.throws[s.throws.length-1];
+  useEffect(()=>{if(latestThrow&&s.phase==='choose') audio.current.playChipThrow(true);},[latestThrow?.id,s.phase]);
   useEffect(()=>{
     if(s.phase==='result' && (s.credit>0 || s.throws.some(t=>t.team===track[s.slot]))) audio.current.playEffect('single-coin');
   },[s.phase,s.round,s.slot,s.credit,s.throws]);
   useEffect(()=>{
     if(s.phase==='spin') setPanel(current=>current==='Players'||current.startsWith('Player ')?'':current);
   },[s.phase]);
-  const [chipMotion,setChipMotion]=useState(true);
-  const [panel,setPanel]=useState(''), [message,setMessage]=useState('');
   useEffect(()=>{
     if(s.phase==='choose'){
       const end=Date.now()+10000;
@@ -103,28 +153,27 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
   const players=roster(s.round);
   const winnings=players.map((_,seat)=>s.throws.reduce((sum,t)=>sum+(t.seat===seat && t.team===track[s.slot]?t.value*odds[t.team]:0),0));
   const gain=(seat:number)=>s.phase==='result' && winnings[seat]>0 ? <em className="cr-gain">+₹{winnings[seat]}</em> : null;
+  const visibleThrows=teams.flatMap((_,team)=>s.throws.filter(t=>t.team===team).slice(-10));
+  const otherRoundGain=s.phase==='result'?winnings.slice(6).reduce((sum,value)=>sum+value,0):0;
+  const playerIndex=panel.startsWith('Player ')?Math.max(0,players.indexOf(Number(panel.slice(7)))):0;
   return <main className="cr-screen"><section className="cr-table" data-motion={chipMotion}>
     <header><button onClick={onLobby} aria-label="Lobby"><Art name="menu"/></button><strong>Cricket</strong><button onClick={onBonus}>🎁 Bonus</button></header>
-    <div className="cr-space"><div className="cr-board">
+    <div className="cr-space"><div ref={boardRef} className="cr-board">
       <div className="cr-period">Period <b>{String(s.round).padStart(6,'0')}</b></div>
-      {s.phase!=='spin' && <div className="cr-seats">{players.slice(0,6).map((n,i)=><button key={n} className={'cr-seat '+(i%2?'right':'left')} style={{top:(4+Math.floor(i/2)*18)+'%'}} onClick={()=>setPanel('Player '+n)}><Art name={'avatar-'+((n-1)%6+1)}/><small>Player {n}</small>{gain(i)}</button>)}</div>}
+      {s.phase!=='spin' && <div className="cr-seats">{players.slice(0,6).map((n,i)=><button key={n} data-seat={i} aria-label={'Player '+n+' profile'} className={'cr-seat '+(i%2?'right':'left')} style={{top:(4+Math.floor(i/2)*18)+'%'}} onClick={()=>setPanel('Player '+n)}><Art name={'avatar-'+((n-1)%6+1)}/><small>Player {n}</small>{gain(i)}</button>)}</div>}
       <img src="/arcade-art/cricket.webp" alt="Cricket stadium with 24 team tiles" width={1162} height={1536} loading="eager" fetchPriority="high" decoding="async"/>
       {s.phase!=='choose' && <i ref={lightRef} className="cr-light"/>}
       <b className="cr-clock">{s.phase==='choose'?seconds:s.phase==='spin'?'●':teams[track[s.slot]]}</b>
 
     <output>{s.phase==='choose'?'Bet Time …':s.phase==='spin'?'Spinning…':teams[track[s.slot]]+' wins ×'+odds[track[s.slot]]+(s.credit?'  +₹'+s.credit:'')}</output>
       <div className="cr-history" aria-label="Recent winners">{s.history.map((team,i)=><b key={i} title={teams[team]}>{teams[team]}</b>)}</div>
-      {teams.map((team,i)=><button className="cr-bet" key={team} aria-label={team+' ×'+odds[i]+', selected '+s.bets[i]} disabled={s.phase!=='choose'||chip>s.balance} style={{left:(1+i%4*25)+'%',top:(71.2+Math.floor(i/4)*14.4)+'%'}} onClick={()=>{playChipThrow();dispatch({type:'bet',team:i,chip});}}>{s.bets[i]>0&&<><b>{s.bets[i]}</b><span className="cr-pile">{s.markers[i].map((value,j)=><i key={s.round+'-'+(s.bets[i]-s.markers[i].slice(j+1).reduce((a,b)=>a+b,0))+'-'+j} style={{left:(16+j*12)+'%',top:(36+(j%2)*10)+'%'}}>{value?<MarkerIcon value={value}/>:<strong>↻</strong>}</i>)}</span></>}</button>)}
-      <div className="cr-table-throws" aria-hidden="true">{s.throws.map((t,i)=>{
-        const tx=7+(t.team%4)*25+(i%4)*2, ty=76+Math.floor(t.team/4)*14+(i%3);
-        const sx=t.seat<6?(t.seat%2?91:9):78, sy=t.seat<6?10+Math.floor(t.seat/2)*18:103;
-        return <i key={s.round+'-'+i} style={{left:tx+'%',top:ty+'%','--flight-x':(sx-tx)+'cqw','--flight-y':((sy-ty)*1536/1162)+'cqw'} as CSSProperties}><MarkerIcon value={t.value}/></i>;
-      })}</div>
+      {teams.map((team,i)=><button className="cr-bet" key={team} data-team={team} aria-label={team+' ×'+odds[i]+', selected '+s.bets[i]} disabled={s.phase!=='choose'||chip>s.balance} style={{left:(1+i%4*25)+'%',top:(71.2+Math.floor(i/4)*14.4)+'%'}} onClick={()=>{playChipThrow();dispatch({type:'bet',team:i,chip});}}>{s.bets[i]>0&&<><b>{s.bets[i]}</b><span className="cr-pile">{s.markers[i].map((value,j)=><i key={s.round+'-'+(s.bets[i]-s.markers[i].slice(j+1).reduce((a,b)=>a+b,0))+'-'+j} style={{left:(16+j*12)+'%',top:(36+(j%2)*10)+'%'}}>{value?<MarkerIcon value={value}/>:<strong>↻</strong>}</i>)}</span></>}</button>)}
+      <div className={'cr-table-throws'+(panel==='Players'?' cr-table-throws-front':'')} aria-hidden="true">{visibleThrows.map(t=><i key={t.id} style={{left:t.ex+'%',top:t.ey+'%','--cr-sx':t.sx+'%','--cr-sy':t.sy+'%','--cr-ex':t.ex+'%','--cr-ey':t.ey+'%','--cr-mx':((t.sx+t.ex)/2)+'%','--cr-my':(Math.min(t.sy,t.ey)-5)+'%','--cr-chip-rot':t.rotation+'deg'} as CSSProperties}><MarkerIcon value={t.value}/></i>)}</div>
     </div></div>
 
-    <footer><button aria-label="Round details" onClick={()=>setPanel('Round details')}><Art name="jackpot"/></button><button aria-label="Chat" onClick={()=>setPanel('Chat')}><Art name="chat"/></button><b>₹{s.balance.toLocaleString('en-IN')}</b><button aria-label="Players" disabled={s.phase==='spin'} onClick={()=>setPanel('Players')}><Art name="players"/></button><button aria-label="Settings" onClick={()=>setPanel('Settings')}>⚙</button></footer>
+    <footer><button aria-label="Round details" onClick={()=>setPanel('Round details')}><Art name="jackpot"/></button><button aria-label="Chat" onClick={()=>setPanel('Chat')}><Art name="chat"/></button><b>₹{s.balance.toLocaleString('en-IN')}</b><button aria-label="Players" disabled={s.phase==='spin'} onClick={()=>setPanel('Players')}><Art name="players"/>{otherRoundGain>0&&<span className="cr-other-total" role="status">+₹{otherRoundGain.toLocaleString('en-IN')}</span>}</button><button aria-label="Settings" onClick={()=>setPanel('Settings')}>⚙</button></footer>
     <nav>{[1,5,10,20].map(n=><button key={n} aria-label={'Chip '+n} aria-pressed={chip===n} onClick={()=>setChip(n)}><MarkerIcon value={n}/></button>)}<button aria-label="Rebet" disabled={s.phase!=='choose'||!s.previous.some(Boolean)||s.previous.reduce((a,b)=>a+b,0)>s.balance} onClick={()=>{playChipThrow();dispatch({type:'repeat'});}}><Art name="rebet"/></button></nav>
-    {panel&&<section className="cr-modal" role="dialog" aria-label={panel}><button onClick={()=>setPanel('')} aria-label="Close">×</button><h2>{panel}</h2>{panel==='Settings'?<label><input type="checkbox" checked={chipMotion} onChange={e=>setChipMotion(e.target.checked)}/> Chip animation</label>:panel==='Players'?players.map((n,i)=><p key={n}>Player {n} {gain(i)}</p>):panel==='Chat'?<><p>{message}</p>{['Hello!','Good luck!','Well played!'].map(m=><button key={m} onClick={()=>setMessage(m)}>{m}</button>)}</>:panel==='Round details'?<p>Round {s.round} · Virtual chips placed {s.bets.reduce((a,b)=>a+b,0)}</p>:<Art name={'avatar-'+((Number(panel.split(' ')[1])-1)%6+1)}/>}</section>}
+    {panel&&<section className="cr-modal" role="dialog" aria-label={panel}><button onClick={()=>setPanel('')} aria-label="Close">×</button><h2>{panel}</h2>{panel==='Settings'?<label><input type="checkbox" checked={chipMotion} onChange={e=>setChipMotion(e.target.checked)}/> Chip animation</label>:panel==='Players'?<div className="cr-player-list">{players.map((n,i)=><div className="cr-player-row" data-player-seat={i} key={n}><Art name={'avatar-'+((n-1)%6+1)}/><span className="cr-player-name">Player {n}</span><div className="cr-player-amount">{gain(i)}<b>₹{(s.phase==='result'?winnings[i]:0).toLocaleString('en-IN')}</b></div></div>)}</div>:panel==='Chat'?<><p>{message}</p>{['Hello!','Good luck!','Well played!'].map(m=><button key={m} onClick={()=>setMessage(m)}>{m}</button>)}</>:panel==='Round details'?<p>Round {s.round} · Virtual chips placed {s.bets.reduce((a,b)=>a+b,0)}</p>:<div className="cr-player-detail"><Art name={'avatar-'+((Number(panel.split(' ')[1])-1)%6+1)}/><b>{panel}</b><span>Round win ₹{(s.phase==='result'?winnings[playerIndex]:0).toLocaleString('en-IN')}</span></div>}</section>}
     {s.phase==='result' && (
       <div className="cr-win-overlay" role="status" aria-live="polite">
         <img src={`/assets/cricket-win/${teams[track[s.slot]]}.webp`} alt={`${teams[track[s.slot]]} wins ×${odds[track[s.slot]]}`} decoding="async"/>
