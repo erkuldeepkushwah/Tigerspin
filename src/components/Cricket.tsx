@@ -5,7 +5,7 @@ import {useTableAudio} from './useTableAudio';
 import type {CSSProperties} from 'react';
 import './cricket.css';
 
-const teams = ['MI','DC','LSG','RCB','SRH','PBKS','KKR','CSK'];
+const teams = ['MI','DC','LSG','RR','SRH','PBKS','KKR','CSK'];
 const odds = [40,30,25,20,15,10,5,2];
 const track = [5,6,7,0,7,6,5,3,7,4,6,2,5,6,7,1,7,6,5,3,7,4,6,2];
 const cells = [
