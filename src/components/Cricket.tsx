@@ -37,7 +37,8 @@ function play(s:Round,a:Action):Round {
 
 export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:boolean)=>void,onLobby:()=>void,onBonus:()=>void}){
   const [s,dispatch]=useReducer(play,null,():Round=>({phase:'choose',round:1,balance:loadPersistedState().balance,bets:empty(),previous:empty(),slot:0,credit:0,history:[],throws:[],markers:teams.map(()=>[])}));
-  const [chip,setChip]=useState(1), [light,setLight]=useState(0), [seconds,setSeconds]=useState(10);
+  const [chip,setChip]=useState(1), [seconds,setSeconds]=useState(10);
+  const lightRef=useRef<HTMLElement|null>(null);
   const {playChipThrow,playEffect}=useTableAudio(lowerMusic);
   const audio=useRef({playChipThrow,playEffect});
   useEffect(()=>{audio.current={playChipThrow,playEffect};},[playChipThrow,playEffect]);
@@ -48,7 +49,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
       const seat=count++%12;
       dispatch({type:'throw',round:s.round,throw:{seat,team:Math.floor(Math.random()*teams.length),value:[1,5,10,20][Math.floor(Math.random()*4)]}});
       audio.current.playChipThrow(true);
-    },255);
+    },350);
     return ()=>clearInterval(timer);
   },[s.phase,s.round]);
   useEffect(()=>{
@@ -63,11 +64,12 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     if(s.phase==='choose'){
       const end=Date.now()+10000;
       setSeconds(10);
+      let previous=10;
       const timer=window.setInterval(()=>{
         const left=Math.max(0,Math.ceil((end-Date.now())/1000));
-        setSeconds(left);
+        if(left!==previous){previous=left;setSeconds(left);}
         if(!left) dispatch({type:'spin'});
-      },100);
+      },250);
       return ()=>clearInterval(timer);
     }
     if(s.phase==='result'){
@@ -75,18 +77,29 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
       return ()=>clearTimeout(timer);
     }
     const target=Math.floor(Math.random()*24), steps=96+(target-s.slot+24)%24;
+    const winningImage=new Image();
+    winningImage.fetchPriority='high';
+    winningImage.decoding='async';
+    winningImage.src=`/assets/cricket-win/${teams[track[target]]}.webp`;
     const start=performance.now();
-    let frame=0;
+    let frame=0, lastPaint=0;
     function tick(now:number){
       const t=Math.min(1,(now-start)/6500);
-      setLight((s.slot+Math.floor(steps*(1-(1-t)**2)))%24);
+      if(now-lastPaint>=40 || t>=1){
+        const index=(s.slot+Math.floor(steps*(1-(1-t)**2)))%24;
+        const [x,y]=cells[index];
+        if(lightRef.current){
+          lightRef.current.style.left=(7.75+x*12.44)+'%';
+          lightRef.current.style.top=(2.55+y*9.40)+'%';
+        }
+        lastPaint=now;
+      }
       if(t<1) frame=requestAnimationFrame(tick);
       else dispatch({type:'finish',slot:target});
     }
     frame=requestAnimationFrame(tick);
     return ()=>cancelAnimationFrame(frame);
   },[s.phase,s.slot,s.round]);
-  const [x,y]=cells[light];
   const players=roster(s.round);
   const winnings=players.map((_,seat)=>s.throws.reduce((sum,t)=>sum+(t.seat===seat && t.team===track[s.slot]?t.value*odds[t.team]:0),0));
   const gain=(seat:number)=>s.phase==='result' && winnings[seat]>0 ? <em className="cr-gain">+₹{winnings[seat]}</em> : null;
@@ -95,8 +108,8 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     <div className="cr-space"><div className="cr-board">
       <div className="cr-period">Period <b>{String(s.round).padStart(6,'0')}</b></div>
       {s.phase!=='spin' && <div className="cr-seats">{players.slice(0,6).map((n,i)=><button key={n} className={'cr-seat '+(i%2?'right':'left')} style={{top:(4+Math.floor(i/2)*18)+'%'}} onClick={()=>setPanel('Player '+n)}><Art name={'avatar-'+((n-1)%6+1)}/><small>Player {n}</small>{gain(i)}</button>)}</div>}
-      <img src="/arcade-art/cricket.webp" alt="Cricket stadium with 24 team tiles"/>
-      {s.phase!=='choose' && <i className="cr-light" style={{left:(7.75+x*12.44)+'%',top:(2.55+y*9.40)+'%'}}/>}
+      <img src="/arcade-art/cricket.webp" alt="Cricket stadium with 24 team tiles" width={1162} height={1536} loading="eager" fetchPriority="high" decoding="async"/>
+      {s.phase!=='choose' && <i ref={lightRef} className="cr-light"/>}
       <b className="cr-clock">{s.phase==='choose'?seconds:s.phase==='spin'?'●':teams[track[s.slot]]}</b>
 
     <output>{s.phase==='choose'?'Bet Time …':s.phase==='spin'?'Spinning…':teams[track[s.slot]]+' wins ×'+odds[track[s.slot]]+(s.credit?'  +₹'+s.credit:'')}</output>
@@ -113,6 +126,6 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     <nav>{[1,5,10,20].map(n=><button key={n} aria-label={'Chip '+n} aria-pressed={chip===n} onClick={()=>setChip(n)}><MarkerIcon value={n}/></button>)}<button aria-label="Rebet" disabled={s.phase!=='choose'||!s.previous.some(Boolean)||s.previous.reduce((a,b)=>a+b,0)>s.balance} onClick={()=>{playChipThrow();dispatch({type:'repeat'});}}><Art name="rebet"/></button></nav>
     {panel&&<section className="cr-modal" role="dialog" aria-label={panel}><button onClick={()=>setPanel('')} aria-label="Close">×</button><h2>{panel}</h2>{panel==='Settings'?<label><input type="checkbox" checked={chipMotion} onChange={e=>setChipMotion(e.target.checked)}/> Chip animation</label>:panel==='Players'?players.map((n,i)=><p key={n}>Player {n} {gain(i)}</p>):panel==='Chat'?<><p>{message}</p>{['Hello!','Good luck!','Well played!'].map(m=><button key={m} onClick={()=>setMessage(m)}>{m}</button>)}</>:panel==='Round details'?<p>Round {s.round} · Virtual chips placed {s.bets.reduce((a,b)=>a+b,0)}</p>:<Art name={'avatar-'+((Number(panel.split(' ')[1])-1)%6+1)}/>}</section>}
   </section>
-    {s.phase==='result' && <div className="cr-win-overlay" role="img" aria-label={teams[track[s.slot]]+' wins ×'+odds[track[s.slot]]}><img src={'/assets/cricket-win/'+teams[track[s.slot]]+'.webp'} alt="" /></div>}
+    {s.phase==='result' && <div className="cr-win-overlay" role="img" aria-label={teams[track[s.slot]]+' wins ×'+odds[track[s.slot]]}><img src={'/assets/cricket-win/'+teams[track[s.slot]]+'.webp'} alt="" decoding="async" fetchPriority="high" /></div>}
   </main>;
 }
