@@ -35,4 +35,10 @@
 @media(prefers-reduced-motion:reduce){.cr-table-throws i{animation:none}}
 .cr-gain{color:#aaff72;background:#092709e8;padding:1px 5px;border-radius:7px;font-weight:bold;font-style:normal}
 
-.cr-board>img.cr-win-badge{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:32%;height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none}
+
+
+.cr-win-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.76);-webkit-backdrop-filter:blur(4px) saturate(.62);backdrop-filter:blur(4px) saturate(.62);pointer-events:none;animation:cr-win-fade .24s ease-out both}
+.cr-win-overlay img{width:min(78vw,460px);max-height:68dvh;object-fit:contain;filter:drop-shadow(0 12px 34px rgba(0,0,0,.72));animation:cr-win-pop .38s cubic-bezier(.18,.8,.25,1.15) both}
+@keyframes cr-win-fade{from{opacity:0}to{opacity:1}}
+@keyframes cr-win-pop{from{transform:scale(.78);opacity:.35}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.cr-win-overlay,.cr-win-overlay img{animation:none}}

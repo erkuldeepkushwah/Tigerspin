@@ -98,7 +98,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
       <img src="/arcade-art/cricket.webp" alt="Cricket stadium with 24 team tiles"/>
       {s.phase!=='choose' && <i className="cr-light" style={{left:(7.75+x*12.44)+'%',top:(2.55+y*9.40)+'%'}}/>}
       <b className="cr-clock">{s.phase==='choose'?seconds:s.phase==='spin'?'●':teams[track[s.slot]]}</b>
-      {s.phase==='result' && <img className="cr-win-badge" src={'/assets/cricket-win/'+teams[track[s.slot]]+'.webp'} alt={teams[track[s.slot]]+' ×'+odds[track[s.slot]]} />}
+
     <output>{s.phase==='choose'?'Bet Time …':s.phase==='spin'?'Spinning…':teams[track[s.slot]]+' wins ×'+odds[track[s.slot]]+(s.credit?'  +₹'+s.credit:'')}</output>
       <div className="cr-history" aria-label="Recent winners">{s.history.map((team,i)=><b key={i} title={teams[team]}>{teams[team]}</b>)}</div>
       {teams.map((team,i)=><button className="cr-bet" key={team} aria-label={team+' ×'+odds[i]+', selected '+s.bets[i]} disabled={s.phase!=='choose'||chip>s.balance} style={{left:(1+i%4*25)+'%',top:(71.2+Math.floor(i/4)*14.4)+'%'}} onClick={()=>{playChipThrow();dispatch({type:'bet',team:i,chip});}}>{s.bets[i]>0&&<><b>{s.bets[i]}</b><span className="cr-pile">{s.markers[i].map((value,j)=><i key={s.round+'-'+(s.bets[i]-s.markers[i].slice(j+1).reduce((a,b)=>a+b,0))+'-'+j} style={{left:(16+j*12)+'%',top:(36+(j%2)*10)+'%'}}>{value?<MarkerIcon value={value}/>:<strong>↻</strong>}</i>)}</span></>}</button>)}
@@ -112,5 +112,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     <footer><button aria-label="Round details" onClick={()=>setPanel('Round details')}><Art name="jackpot"/></button><button aria-label="Chat" onClick={()=>setPanel('Chat')}><Art name="chat"/></button><b>₹{s.balance.toLocaleString('en-IN')}</b><button aria-label="Players" disabled={s.phase==='spin'} onClick={()=>setPanel('Players')}><Art name="players"/></button><button aria-label="Settings" onClick={()=>setPanel('Settings')}>⚙</button></footer>
     <nav>{[1,5,10,20].map(n=><button key={n} aria-label={'Chip '+n} aria-pressed={chip===n} onClick={()=>setChip(n)}><MarkerIcon value={n}/></button>)}<button aria-label="Rebet" disabled={s.phase!=='choose'||!s.previous.some(Boolean)||s.previous.reduce((a,b)=>a+b,0)>s.balance} onClick={()=>{playChipThrow();dispatch({type:'repeat'});}}><Art name="rebet"/></button></nav>
     {panel&&<section className="cr-modal" role="dialog" aria-label={panel}><button onClick={()=>setPanel('')} aria-label="Close">×</button><h2>{panel}</h2>{panel==='Settings'?<label><input type="checkbox" checked={chipMotion} onChange={e=>setChipMotion(e.target.checked)}/> Chip animation</label>:panel==='Players'?players.map((n,i)=><p key={n}>Player {n} {gain(i)}</p>):panel==='Chat'?<><p>{message}</p>{['Hello!','Good luck!','Well played!'].map(m=><button key={m} onClick={()=>setMessage(m)}>{m}</button>)}</>:panel==='Round details'?<p>Round {s.round} · Virtual chips placed {s.bets.reduce((a,b)=>a+b,0)}</p>:<Art name={'avatar-'+((Number(panel.split(' ')[1])-1)%6+1)}/>}</section>}
-  </section></main>;
+  </section>
+    {s.phase==='result' && <div className="cr-win-overlay" role="img" aria-label={teams[track[s.slot]]+' wins ×'+odds[track[s.slot]]}><img src={'/assets/cricket-win/'+teams[track[s.slot]]+'.webp'} alt="" /></div>}
+  </main>;
 }
