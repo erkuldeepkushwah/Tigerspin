@@ -37,8 +37,4 @@
 
 
 
-.cr-win-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);pointer-events:none;animation:cr-win-fade .24s ease-out both}
-.cr-win-overlay img{width:min(78vw,460px);max-height:68dvh;object-fit:contain;filter:drop-shadow(0 12px 34px rgba(0,0,0,.72));animation:cr-win-pop .38s cubic-bezier(.18,.8,.25,1.15) both}
-@keyframes cr-win-fade{from{opacity:0}to{opacity:1}}
-@keyframes cr-win-pop{from{transform:scale(.78);opacity:.35}to{transform:scale(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){.cr-win-overlay,.cr-win-overlay img{animation:none}}
+

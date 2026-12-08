@@ -77,10 +77,6 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
       return ()=>clearTimeout(timer);
     }
     const target=Math.floor(Math.random()*24), steps=96+(target-s.slot+24)%24;
-    const winningImage=new Image();
-    winningImage.fetchPriority='high';
-    winningImage.decoding='async';
-    winningImage.src=`/assets/cricket-win/${teams[track[target]]}.webp`;
     const start=performance.now();
     let frame=0, lastPaint=0;
     function tick(now:number){
@@ -126,6 +122,5 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     <nav>{[1,5,10,20].map(n=><button key={n} aria-label={'Chip '+n} aria-pressed={chip===n} onClick={()=>setChip(n)}><MarkerIcon value={n}/></button>)}<button aria-label="Rebet" disabled={s.phase!=='choose'||!s.previous.some(Boolean)||s.previous.reduce((a,b)=>a+b,0)>s.balance} onClick={()=>{playChipThrow();dispatch({type:'repeat'});}}><Art name="rebet"/></button></nav>
     {panel&&<section className="cr-modal" role="dialog" aria-label={panel}><button onClick={()=>setPanel('')} aria-label="Close">×</button><h2>{panel}</h2>{panel==='Settings'?<label><input type="checkbox" checked={chipMotion} onChange={e=>setChipMotion(e.target.checked)}/> Chip animation</label>:panel==='Players'?players.map((n,i)=><p key={n}>Player {n} {gain(i)}</p>):panel==='Chat'?<><p>{message}</p>{['Hello!','Good luck!','Well played!'].map(m=><button key={m} onClick={()=>setMessage(m)}>{m}</button>)}</>:panel==='Round details'?<p>Round {s.round} · Virtual chips placed {s.bets.reduce((a,b)=>a+b,0)}</p>:<Art name={'avatar-'+((Number(panel.split(' ')[1])-1)%6+1)}/>}</section>}
   </section>
-    {s.phase==='result' && <div className="cr-win-overlay" role="img" aria-label={teams[track[s.slot]]+' wins ×'+odds[track[s.slot]]}><img src={'/assets/cricket-win/'+teams[track[s.slot]]+'.webp'} alt="" decoding="async" fetchPriority="high" /></div>}
   </main>;
 }
