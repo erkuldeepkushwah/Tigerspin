@@ -34,3 +34,5 @@
 .cr-table[data-motion=false] .cr-table-throws i{animation:none}
 @media(prefers-reduced-motion:reduce){.cr-table-throws i{animation:none}}
 .cr-gain{color:#aaff72;background:#092709e8;padding:1px 5px;border-radius:7px;font-weight:bold;font-style:normal}
+
+.cr-board>img.cr-win-badge{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:32%;height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none}
