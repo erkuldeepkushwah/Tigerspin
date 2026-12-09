@@ -143,6 +143,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
   const winnings=players.map((_,seat)=>s.throws.reduce((sum,t)=>sum+(t.seat===seat && t.team===track[s.slot]?t.value*odds[t.team]:0),0));
   const gain=(seat:number)=>s.phase==='result' && winnings[seat]>0 ? <em className="cr-gain">+₹{winnings[seat]}</em> : null;
   const visibleThrows=s.phase==='choose'?s.throws.filter(t=>Date.now()-t.createdAt<800):[];
+  const settledThrows=teams.map((_,team)=>s.throws.filter(t=>t.team===team&&(s.phase!=='choose'||Date.now()-t.createdAt>=800)).slice(-5));
   const otherRoundGain=s.phase==='result'?winnings.slice(6).reduce((sum,value)=>sum+value,0):0;
   const playerIndex=panel.startsWith('Player ')?Math.max(0,players.indexOf(Number(panel.slice(7)))):0;
   return <main className="cr-screen"><section className="cr-table" data-motion={chipMotion}>
@@ -156,7 +157,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
 
     <output>{s.phase==='choose'?'Bet Time …':s.phase==='spin'?'Spinning…':teams[track[s.slot]]+' wins ×'+odds[track[s.slot]]+(s.credit?'  +₹'+s.credit:'')}</output>
       <div className="cr-history" aria-label="Recent winners">{s.history.map((team,i)=><b key={i} title={teams[team]}>{teams[team]}</b>)}</div>
-      {teams.map((team,i)=><button className="cr-bet" key={team} data-team={team} aria-label={team+' ×'+odds[i]+', selected '+s.bets[i]} disabled={s.phase!=='choose'||chip>s.balance} style={{left:(1+i%4*25)+'%',top:(71.2+Math.floor(i/4)*14.4)+'%'}} onClick={()=>{playChipThrow();dispatch({type:'bet',team:i,chip});}}>{s.bets[i]>0&&<><b>{s.bets[i]}</b><span className="cr-pile">{s.markers[i].map((value,j)=><i key={s.round+'-'+(s.bets[i]-s.markers[i].slice(j+1).reduce((a,b)=>a+b,0))+'-'+j} style={{left:(16+j*12)+'%',top:(36+(j%2)*10)+'%'}}>{value?<MarkerIcon value={value}/>:<strong>↻</strong>}</i>)}</span></>}</button>)}
+      {teams.map((team,i)=><button className="cr-bet" key={team} data-team={team} aria-label={team+' ×'+odds[i]+', selected '+s.bets[i]} disabled={s.phase!=='choose'||chip>s.balance} style={{left:(1+i%4*25)+'%',top:(71.2+Math.floor(i/4)*14.4)+'%'}} onClick={()=>{playChipThrow();dispatch({type:'bet',team:i,chip});}}>{settledThrows[i].length>0&&<span className="cr-demo-pile" aria-hidden="true">{settledThrows[i].map((t,j)=><i key={'demo-'+t.id} style={{left:(j*16)+'%',top:(j%2?14:0)+'%','--cr-chip-rot':t.rotation+'deg'} as CSSProperties}><MarkerIcon value={t.value}/></i>)}</span>}{s.bets[i]>0&&<><b>{s.bets[i]}</b><span className="cr-pile">{s.markers[i].map((value,j)=><i key={s.round+'-'+(s.bets[i]-s.markers[i].slice(j+1).reduce((a,b)=>a+b,0))+'-'+j} style={{left:(16+j*12)+'%',top:(36+(j%2)*10)+'%'}}>{value?<MarkerIcon value={value}/>:<strong>↻</strong>}</i>)}</span></>}</button>)}
     </div></div>
 
     <div className={'cr-table-throws'+(panel==='Players'?' cr-table-throws-front':'')} aria-hidden="true">{visibleThrows.map(t=><i key={t.id} style={{left:t.ex+'%',top:t.ey+'%','--cr-sx':t.sx+'%','--cr-sy':t.sy+'%','--cr-ex':t.ex+'%','--cr-ey':t.ey+'%','--cr-mx':((t.sx+t.ex)/2)+'%','--cr-my':(Math.min(t.sy,t.ey)-5)+'%','--cr-chip-rot':t.rotation+'deg'} as CSSProperties}><MarkerIcon value={t.value}/></i>)}</div>
