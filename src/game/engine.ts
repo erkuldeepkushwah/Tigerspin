@@ -1,3 +1,4 @@
+import type { BombRound, PattiRound } from './tableGames';
 import {
   BETS,
   DEFAULT_BALANCE,
@@ -38,6 +39,8 @@ export interface SpinEvaluation {
 export type ScratchTicket = { id: string; prize: number; revealed: boolean; credited: number; remaining?: {id:string;prize:number}[]; batchSize?: number; position?: number; spent?: number; returned?: number };
 
 export interface PersistedState {
+  bombs?: BombRound;
+  patti?: PattiRound;
   scratchTicket?: ScratchTicket;
   limitedWins: boolean;
   lossStreak: number;
@@ -163,6 +166,8 @@ export function loadPersistedState(): PersistedState {
       turbo: boolean;
       haptics: boolean;
       scratchTicket: ScratchTicket;
+      bombs: BombRound;
+      patti: PattiRound;
     }>;
 
     const balance =
@@ -181,6 +186,8 @@ export function loadPersistedState(): PersistedState {
     const nonnegative = (n: number | undefined) => typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : 0;
     const limitedWins = usesLimitedWins(balance, parsed.limitedWins === true);
     return {
+      bombs: parsed.bombs,
+      patti: parsed.patti,
       scratchTicket: validScratchTicket(parsed.scratchTicket),
       limitedWins,
       lossStreak: Math.min(3, Math.floor(nonnegative(parsed.lossStreak))),
@@ -198,13 +205,15 @@ export function loadPersistedState(): PersistedState {
   }
 }
 
-export function savePersistedState(state: PersistedState): void {
+export function savePersistedState(state: PersistedState): boolean {
   try {
-    let previous: { scratchTicket?: unknown } = {};
+    let previous: Partial<PersistedState> = {};
     try { previous = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch { /* Replace invalid stored data. */ }
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
+        bombs: state.bombs ?? previous.bombs,
+        patti: state.patti ?? previous.patti,
         scratchTicket: state.scratchTicket ?? validScratchTicket(previous?.scratchTicket),
         bal: Math.min(PRACTICE_BALANCE_CAP, Math.round(state.balance * 100) / 100),
         limitedWins: state.limitedWins,
@@ -217,8 +226,9 @@ export function savePersistedState(state: PersistedState): void {
         haptics: state.hapticsEnabled,
       }),
     );
+    return true;
   } catch {
-    // Ignore storage quota or private browsing errors
+    return false;
   }
 }
 

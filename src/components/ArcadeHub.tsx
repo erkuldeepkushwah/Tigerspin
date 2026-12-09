@@ -11,6 +11,7 @@ import { ASSETS, INITIAL_GRID, MOBILE_LAYOUT_MEDIA, SYMBOLS } from '../game/cons
 import { loadPersistedState, savePersistedState, purchaseScratchCard, revealScratchCard, nextScratchCard, SCRATCH_PRICE, type ScratchTicket } from '../game/engine';
 import './arcadeHub.css';
 import Cricket from './Cricket';
+import { Bombs, TeenPatti } from './PracticeTables';
 import DragonTiger from './DragonTiger';
 
 type Page = 'withdraw'|'home'|'promotion'|'support'|'profile'|'invite'|'novice'|'daily'|'history'|'about'|'language'|'game';
@@ -33,7 +34,7 @@ const gameGroups = [
  {provider:'PG', games:[['Fortune Tiger','fortune-tiger',true],['Fortune Ox','fortune-ox',true],['Fortune Rabbit','fortune-rabbit',true],['Lucky Piggy','lucky-piggy',true],['Fortune Mouse','fortune-mouse',true],['Ganesha Fortune','ganesha-fortune',false],['Hip HopPanda','hip-hoppanda',false]]},
  {provider:'PP', games:[['Spaceman','spaceman',false]]},
  {provider:'JDB', games:[['Olympian Temple','olympian-temple',false]]},
- {provider:'', games:[['Shanp','shanp',false],['Sheru','sheru',false],['Kala Billa','kala-billa',false],['Dragon Tiger','dragon-tiger',true],['Cricket','cricket',true]]},
+ {provider:'', games:[['Shanp','shanp',false],['Sheru','sheru',false],['Kala Billa','kala-billa',false],['Dragon Tiger','dragon-tiger',true],['Cricket','cricket',true],['Bombs','bombs',false],['Teen Patti','teen-patti',false]]},
 ] as const;
 type GameLaunch = {name:string;slug:string};
 type Cabinet = (typeof import('../App'))['default'];
@@ -87,6 +88,14 @@ function GameOpening({ game, mobile }: { game: GameLaunch; mobile: boolean }) {
 function LobbyCard({ name, slug, baked, provider, firstRow, onPlay }:
  GameLaunch & { baked: boolean; provider: string; firstRow: boolean; onPlay: () => void }) {
  const [art, setArt] = useState<'loading' | 'ready' | 'missing'>('loading');
+ if (slug === 'bombs' || slug === 'teen-patti') return (
+  <button type="button" className={'ah-lobby-card pt-cover pt-cover-' + slug} aria-label={'Open ' + name} onClick={onPlay}>
+   <span className="pt-cover-art" aria-hidden="true">{slug === 'bombs'
+     ? <><span className="pt-cover-fuse">💣</span><span className="pt-cover-gem">💎</span></>
+     : <><i>A♠</i><i>K♥</i><i>Q♣</i></>}</span>
+   <strong>{name}</strong>
+  </button>
+ );
  return (
   <button
    type="button"
@@ -203,7 +212,7 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
  const navigate=(next:Page)=>{setTrail(t=>[...t,page]);setMessage('');setPage(next);};
  const startLaunch = async (game: GameLaunch) => {
   if (launch) return;
-  if (game.slug === 'dragon-tiger' || game.slug === 'cricket') { setLaunch({...game,mobileLoading:false}); navigate('game'); return; }
+  if (['dragon-tiger', 'cricket', 'bombs', 'teen-patti'].includes(game.slug)) { setLaunch({...game,mobileLoading:false}); navigate('game'); return; }
   const music = musicRef.current;
   if (game.slug === 'sheru' && music) {
    music.src = '/assets/sheru-theme.mp3';
@@ -248,6 +257,10 @@ export default function ArcadeHub({ user, onLogout }: { user: User; onLogout: ()
  const copy=async(copiedMessage = 'APK download link copied.')=>{try{await navigator.clipboard.writeText(link);setMessage(copiedMessage);}catch{setMessage('Copy the link manually.');}};
  const share=async()=>{try{if(navigator.share){await navigator.share({title:'Download Tiger Spin for Android',url:link});}else await copy();}catch{/* cancelled */}};
  if(launch && page !== 'game')return <GameOpening key={launch.slug} game={launch} mobile={launch.mobileLoading}/>;
+ if(page === 'game' && (launch?.slug === 'bombs' || launch?.slug === 'teen-patti')) {
+  const Table = launch.slug === 'bombs' ? Bombs : TeenPatti;
+  return <Table lowerMusic={lowerDragonMusic} onLobby={exitGame} reserved={data.withdrawals.reduce((sum, item) => sum + item.amount, 0)}/>;
+ }
  if(page==='game' && launch?.slug==='cricket')return <Cricket lowerMusic={lowerDragonMusic} onLobby={exitGame} onBonus={()=>navigate('daily')}/>;
  if(page==='game' && launch?.slug==='dragon-tiger')return <DragonTiger lowerMusic={lowerDragonMusic} onLobby={exitGame} musicEnabled={musicEnabled} onToggleMusic={toggleMusic}/>;
  if(page==='game' && Game && launch)return <Game gameSlug={launch.slug} onLobby={exitGame} musicEnabled={musicEnabled} onToggleMusic={toggleMusic} onPracticeComplete={onPracticeComplete}/>;
