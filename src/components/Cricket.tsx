@@ -70,25 +70,28 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     observer.observe(table);
     board.querySelectorAll('.cr-seat img,.cr-bet').forEach(element=>observer.observe(element));
     const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+    const batch=mobile?6:1;
     let tick=0;
     const otherSeats=roster(s.round).map((id,seat)=>id>=7?seat:-1).filter(seat=>seat>=0);
     const timer=window.setInterval(()=>{
       if(document.hidden) return;
       if(panel==='Players') geometry=measure();
-      const turn=tick++;
-      const seat=otherSeats[turn%otherSeats.length];
-      const team=(seat+s.round-1)%teams.length;
-      const source=geometry.sources[seat],target=geometry.targets[team];
-      if(!source||!target) return;
-      const seed=tick*7+seat*13+team*5;
-      dispatch({type:'throw',round:s.round,throw:{
-        id:s.round+'-'+tick+'-'+seat,seat,team,value:[1,5,10,20][seed%4],createdAt:Date.now(),
-        sx:source.x,sy:source.y,
-        ex:target.left+target.width*(.31+(seed%39)/100),
-        ey:target.top+target.height*(.32+(seed%25)/100),
-        rotation:seed%70-35
-      }});
-    },mobile?120:100);
+      for(let j=0;j<batch;j++){
+        const turn=tick++;
+        const seat=otherSeats[turn%otherSeats.length];
+        const team=(seat+s.round-1)%teams.length;
+        const source=geometry.sources[seat],target=geometry.targets[team];
+        if(!source||!target) continue;
+        const seed=tick*7+seat*13+team*5;
+        dispatch({type:'throw',round:s.round,throw:{
+          id:s.round+'-'+turn+'-'+seat,seat,team,value:[1,5,10,20][seed%4],createdAt:Date.now(),
+          sx:source.x,sy:source.y,
+          ex:target.left+target.width*(.31+(seed%39)/100),
+          ey:target.top+target.height*(.32+(seed%25)/100),
+          rotation:seed%70-35
+        }});
+      }
+    },mobile?420:100);
     return ()=>{window.clearInterval(timer);observer.disconnect();};
   },[s.phase,s.round,panel]);
   const latestThrow=s.throws[s.throws.length-1];
