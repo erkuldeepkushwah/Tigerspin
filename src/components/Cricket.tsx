@@ -55,7 +55,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
       const center=(rect:DOMRect)=>({x:(rect.left+rect.width/2-bounds.left)/bounds.width*100,y:(rect.top+rect.height/2-bounds.top)/bounds.height*100});
       const sources=Array.from({length:12},(_,seat)=>{
         // Each simulated participant launches from the matching visible avatar.
-        const profile=board.querySelector<HTMLElement>(`.cr-seat[data-seat="${seat%6}"] img`)?.getBoundingClientRect();
+        const profile=board.querySelector<HTMLElement>(`.cr-seat[data-seat="${seat}"] img`)?.getBoundingClientRect();
         return profile&&profile.width&&profile.height?center(profile):null;
       });
       const targets=teams.map(team=>{
@@ -71,12 +71,12 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     board.querySelectorAll('.cr-seat img,.cr-bet').forEach(element=>observer.observe(element));
     const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
     let tick=0;
+    const otherSeats=roster(s.round).map((id,seat)=>id>=7?seat:-1).filter(seat=>seat>=0);
     const timer=window.setInterval(()=>{
       if(document.hidden) return;
       if(panel==='Players') geometry=measure();
       const turn=tick++;
-      const group=Math.floor(turn/3),slot=turn%3;
-      const seat=slot===0?group%6:6+(group*2+slot-1)%6;
+      const seat=otherSeats[turn%otherSeats.length];
       const team=(seat+s.round-1)%teams.length;
       const source=geometry.sources[seat],target=geometry.targets[team];
       if(!source||!target) return;
@@ -140,6 +140,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     return ()=>cancelAnimationFrame(frame);
   },[s.phase,s.slot,s.round]);
   const players=roster(s.round);
+  const shownPlayers=players.map((n,seat)=>({n,seat})).filter(player=>player.n>=7).sort((a,b)=>a.n-b.n);
   const winnings=players.map((_,seat)=>s.throws.reduce((sum,t)=>sum+(t.seat===seat && t.team===track[s.slot]?t.value*odds[t.team]:0),0));
   const gain=(seat:number)=>s.phase==='result' && winnings[seat]>0 ? <em className="cr-gain">+₹{winnings[seat]}</em> : null;
   const mobileThrowFlight=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
@@ -152,7 +153,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     <header><button onClick={onLobby} aria-label="Lobby"><Art name="menu"/></button><strong>Cricket</strong><button onClick={onBonus}>🎁 Bonus</button></header>
     <div className="cr-space"><div ref={boardRef} className="cr-board">
       <div className="cr-period">Period <b>{String(s.round).padStart(6,'0')}</b></div>
-      {s.phase!=='spin' && <div className="cr-seats">{players.slice(0,6).map((n,i)=><button key={n} data-seat={i} aria-label={'Player '+n+' profile'} className={'cr-seat '+(i%2?'right':'left')} style={{top:(4+Math.floor(i/2)*18)+'%'}} onClick={()=>setPanel('Player '+n)}><Art name={'avatar-'+((n-1)%6+1)}/><small>Player {n}</small>{gain(i)}</button>)}</div>}
+      {s.phase!=='spin' && <div className="cr-seats">{shownPlayers.map(({n,seat},position)=><button key={n} data-seat={seat} aria-label={'Player '+n+' profile'} className={'cr-seat '+(position%2?'right':'left')} style={{top:(4+Math.floor(position/2)*18)+'%'}} onClick={()=>setPanel('Player '+n)}><Art name={'avatar-'+((n-1)%6+1)}/><small>Player {n}</small>{gain(seat)}</button>)}</div>}
       <img src="/arcade-art/cricket.webp" alt="Cricket stadium with 24 team tiles" width={1162} height={1536} loading="eager" fetchPriority="high" decoding="async"/>
       {s.phase!=='choose' && <i ref={lightRef} className="cr-light"/>}
       <b className="cr-clock">{s.phase==='choose'?seconds:s.phase==='spin'?'●':teams[track[s.slot]]}</b>
@@ -165,7 +166,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     <div className={'cr-table-throws'+(panel==='Players'?' cr-table-throws-front':'')} aria-hidden="true">{visibleThrows.map(t=><i key={t.id} style={{left:t.ex+'%',top:t.ey+'%','--cr-sx':t.sx+'%','--cr-sy':t.sy+'%','--cr-ex':t.ex+'%','--cr-ey':t.ey+'%','--cr-mx':((t.sx+t.ex)/2)+'%','--cr-my':(Math.min(t.sy,t.ey)-5)+'%','--cr-chip-rot':t.rotation+'deg'} as CSSProperties}><MarkerIcon value={t.value}/></i>)}</div>
     <footer><button aria-label="Round details" onClick={()=>setPanel('Round details')}><Art name="jackpot"/></button><button aria-label="Chat" onClick={()=>setPanel('Chat')}><Art name="chat"/></button><b>₹{s.balance.toLocaleString('en-IN')}</b><button aria-label="Players" disabled={s.phase==='spin'} onClick={()=>setPanel('Players')}><Art name="players"/>{otherRoundGain>0&&<span className="cr-other-total" role="status">+₹{otherRoundGain.toLocaleString('en-IN')}</span>}</button><button aria-label="Settings" onClick={()=>setPanel('Settings')}>⚙</button></footer>
     <nav>{[1,5,10,20].map(n=><button key={n} aria-label={'Chip '+n} aria-pressed={chip===n} onClick={()=>setChip(n)}><MarkerIcon value={n}/></button>)}<button aria-label="Rebet" disabled={s.phase!=='choose'||!s.previous.some(Boolean)||s.previous.reduce((a,b)=>a+b,0)>s.balance} onClick={()=>{playChipThrow();dispatch({type:'repeat'});}}><Art name="rebet"/></button></nav>
-    {panel&&<section className="cr-modal" role="dialog" aria-label={panel}><button onClick={()=>setPanel('')} aria-label="Close">×</button><h2>{panel}</h2>{panel==='Settings'?<label><input type="checkbox" checked={chipMotion} onChange={e=>setChipMotion(e.target.checked)}/> Chip animation</label>:panel==='Players'?<div className="cr-player-list">{players.map((n,i)=><div className="cr-player-row" data-player-seat={i} key={n}><Art name={'avatar-'+((n-1)%6+1)}/><span className="cr-player-name">Player {n}</span><div className="cr-player-amount">{gain(i)}<b>₹{(s.phase==='result'?winnings[i]:0).toLocaleString('en-IN')}</b></div></div>)}</div>:panel==='Chat'?<><p>{message}</p>{['Hello!','Good luck!','Well played!'].map(m=><button key={m} onClick={()=>setMessage(m)}>{m}</button>)}</>:panel==='Round details'?<p>Round {s.round} · Virtual chips placed {s.bets.reduce((a,b)=>a+b,0)}</p>:<div className="cr-player-detail"><Art name={'avatar-'+((Number(panel.split(' ')[1])-1)%6+1)}/><b>{panel}</b><span>Round win ₹{(s.phase==='result'?winnings[playerIndex]:0).toLocaleString('en-IN')}</span></div>}</section>}
+    {panel&&<section className="cr-modal" role="dialog" aria-label={panel}><button onClick={()=>setPanel('')} aria-label="Close">×</button><h2>{panel}</h2>{panel==='Settings'?<label><input type="checkbox" checked={chipMotion} onChange={e=>setChipMotion(e.target.checked)}/> Chip animation</label>:panel==='Players'?<div className="cr-player-list">{shownPlayers.map(({n,seat})=><div className="cr-player-row" data-player-seat={seat} key={n}><Art name={'avatar-'+((n-1)%6+1)}/><span className="cr-player-name">Player {n}</span><div className="cr-player-amount">{gain(seat)}<b>₹{(s.phase==='result'?winnings[seat]:0).toLocaleString('en-IN')}</b></div></div>)}</div>:panel==='Chat'?<><p>{message}</p>{['Hello!','Good luck!','Well played!'].map(m=><button key={m} onClick={()=>setMessage(m)}>{m}</button>)}</>:panel==='Round details'?<p>Round {s.round} · Virtual chips placed {s.bets.reduce((a,b)=>a+b,0)}</p>:<div className="cr-player-detail"><Art name={'avatar-'+((Number(panel.split(' ')[1])-1)%6+1)}/><b>{panel}</b><span>Round win ₹{(s.phase==='result'?winnings[playerIndex]:0).toLocaleString('en-IN')}</span></div>}</section>}
     {s.phase==='result' && (
       <div className="cr-win-overlay" role="status" aria-live="polite">
         <img src={`/assets/cricket-win/${teams[track[s.slot]]}.webp`} alt={`${teams[track[s.slot]]} wins ×${odds[track[s.slot]]}`} decoding="async"/>
