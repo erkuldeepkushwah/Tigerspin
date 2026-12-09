@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, Bomb, Check, Diamond, Gem, LockKeyhole, Wallet } from 'lucide-react';
+import { ArrowLeft, Check, LockKeyhole, Wallet } from 'lucide-react';
 import { loadPersistedState, PRACTICE_BALANCE_CAP, savePersistedState, type PersistedState } from '../game/engine';
 import { STORAGE_KEY } from '../game/constants';
 import { ENTRY, SUITS, bombOffer, botMove, cents, dealBombs, dealPatti, face, money, pattiMove, pickBombTile, rankHand, seatName, type PattiAction } from '../game/tableGames';
@@ -76,17 +76,25 @@ export function Bombs({ onLobby, reserved, lowerMusic }: Props) {
   }
   return <main className="pt-screen pt-bombs"><section className="pt-shell">
     <Header title="Bombs" available={available} onLobby={onLobby}/>
-    <div className="pt-board-head"><span><Bomb size={17}/> 3 bombs</span><strong><Gem size={17}/> {count} / 22</strong>{playing && count > 0 && <span>{(offer / ENTRY).toFixed(2)}×</span>}</div>
+    <div className="pt-board-head">
+      <span><i className="pt-bomb-icon" aria-hidden="true"/>3 bombs</span>
+      <strong aria-label={count + ' of 22 diamonds'}><i className="pt-diamond-icon" aria-hidden="true"/>{count} / 22</strong>
+    </div>
     <div className="pt-grid">{Array.from({ length: 25 }, (_, tile) => {
       const opened = round?.opened.includes(tile);
       const mine = round?.mines.includes(tile) && !playing;
       const kind = mine ? 'bomb' : opened ? 'gem' : 'hidden';
       return <button key={tile} className={'pt-tile pt-' + kind} disabled={!playing || opened}
-        aria-label={`Tile ${tile + 1}, ${kind}`} onClick={() => void pick(tile)}>
-        {mine ? <Bomb/> : opened ? <Gem/> : <Diamond/>}</button>;
+        aria-label={`Tile ${tile + 1}, ${kind}`} onClick={() => void pick(tile)} />;
     })}</div>
-    <p className="pt-status" role="status">{error || (round?.status === 'lost' ? 'Bomb hit · ₹5 stake lost.' :
-      round?.status === 'paid' ? money(round.payout) + ' collected.' : playing ? count ? 'Collect now or open another tile.' : 'Pick your first tile.' : 'Find diamonds. Cash out before a bomb.')}</p>
+    <div className="pt-bomb-result" role="status">
+      <span>{round?.status === 'paid' ? 'Collected' : round?.status === 'lost' ? 'Bomb hit' :
+        playing && count ? 'Cash out value' : playing ? 'Pick a tile' : 'Round entry'}</span>
+      <strong>{round?.status === 'paid' ? money(round.payout) : round?.status === 'lost' ? '₹0' :
+        playing && count ? money(offer) : playing ? 'Find a diamond' : money(ENTRY)}</strong>
+      {playing && count > 0 && <small>{(offer / ENTRY).toFixed(2)}×</small>}
+    </div>
+    {error && <p role="alert">{error}</p>}
     {playing ? <button className="pt-primary" disabled={!count} onClick={collect}>Cash Out · {money(offer)}</button>
       : <button className="pt-primary" disabled={available < ENTRY} onClick={start}>Play for ₹5</button>}
     {!playing && available < ENTRY && <small>₹5 practice balance needed to play.</small>}
