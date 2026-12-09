@@ -33,7 +33,8 @@
 .cr-table-throws img{width:100%;height:100%;display:block;object-fit:contain;clip-path:circle(47%)}
 @keyframes cr-table-flight{0%{left:var(--cr-sx);top:var(--cr-sy);opacity:.9;transform:translate(-50%,-50%) rotate(-25deg) scale(.65)}42%{left:var(--cr-mx);top:var(--cr-my);opacity:1;transform:translate(-50%,-50%) rotate(145deg) scale(1.15)}100%{left:var(--cr-ex);top:var(--cr-ey);opacity:1;transform:translate(-50%,-50%) rotate(var(--cr-chip-rot)) scale(.95)}}
 .cr-table[data-motion=false] .cr-table-throws i{animation:none}
-@media(prefers-reduced-motion:reduce){.cr-table-throws i{animation:none}}
+@keyframes cr-table-flight-reduced{0%{left:var(--cr-sx);top:var(--cr-sy);opacity:1;transform:translate(-50%,-50%) scale(.9)}100%{left:var(--cr-ex);top:var(--cr-ey);opacity:1;transform:translate(-50%,-50%) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.cr-table-throws i{animation:cr-table-flight-reduced .48s linear both}}
 .cr-gain{color:#aaff72;background:#092709e8;padding:1px 5px;border-radius:7px;font-weight:bold;font-style:normal}
 
 
