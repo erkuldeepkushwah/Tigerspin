@@ -18,7 +18,7 @@ const empty = () => teams.map(()=>0);
 type Throw = {id:string,seat:number,team:number,value:number,sx:number,sy:number,ex:number,ey:number,rotation:number,createdAt:number};
 const roster = (round:number) => Array.from({length:12},(_,i)=>1+(i+2*Math.floor((round-1)/4))%12);
 type Round = {phase:'choose'|'spin'|'result', round:number, balance:number, bets:number[], previous:number[], slot:number, credit:number, history:number[], throws:Throw[], markers:number[][]};
-type Action = {type:'throw',round:number,throw:Throw}|{type:'bet', team:number, chip:number}|{type:'repeat'|'spin'|'next'}|{type:'finish', slot:number};
+type Action = {type:'throw',round:number,throw:Throw}|{type:'bet', team:number, chip:number}|{type:'repeat'}|{type:'spin'}|{type:'next'}|{type:'finish', slot:number};
 function play(s:Round,a:Action):Round {
   if(a.type==='throw') return s.phase==='choose' && s.round===a.round ? {...s,throws:[...s.throws,a.throw]} : s;
   if(a.type==='finish' && s.phase==='spin'){
