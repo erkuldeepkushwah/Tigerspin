@@ -142,8 +142,10 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
   const players=roster(s.round);
   const winnings=players.map((_,seat)=>s.throws.reduce((sum,t)=>sum+(t.seat===seat && t.team===track[s.slot]?t.value*odds[t.team]:0),0));
   const gain=(seat:number)=>s.phase==='result' && winnings[seat]>0 ? <em className="cr-gain">+₹{winnings[seat]}</em> : null;
-  const visibleThrows=s.phase==='choose'?s.throws.filter(t=>Date.now()-t.createdAt<800):[];
-  const settledThrows=teams.map((_,team)=>s.throws.filter(t=>t.team===team&&(s.phase!=='choose'||Date.now()-t.createdAt>=800)).slice(-5));
+  const mobileThrowFlight=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+  const throwLifetime=mobileThrowFlight?1200:800;
+  const visibleThrows=s.phase==='choose'?s.throws.filter(t=>Date.now()-t.createdAt<throwLifetime):[];
+  const settledThrows=teams.map((_,team)=>s.throws.filter(t=>t.team===team&&(s.phase!=='choose'||Date.now()-t.createdAt>=throwLifetime)).slice(-5));
   const otherRoundGain=s.phase==='result'?winnings.slice(6).reduce((sum,value)=>sum+value,0):0;
   const playerIndex=panel.startsWith('Player ')?Math.max(0,players.indexOf(Number(panel.slice(7)))):0;
   return <main className="cr-screen"><section className="cr-table" data-motion={chipMotion}>
