@@ -15,7 +15,7 @@ const cells = [
   ...Array.from({length:5}, (_,i)=>[0,5-i])
 ];
 const empty = () => teams.map(()=>0);
-type Throw = {id:string,seat:number,team:number,value:number,sx:number,sy:number,ex:number,ey:number,rotation:number};
+type Throw = {id:string,seat:number,team:number,value:number,sx:number,sy:number,ex:number,ey:number,rotation:number,createdAt:number};
 const roster = (round:number) => Array.from({length:12},(_,i)=>1+(i+2*Math.floor((round-1)/4))%12);
 type Round = {phase:'choose'|'spin'|'result', round:number, balance:number, bets:number[], previous:number[], slot:number, credit:number, history:number[], throws:Throw[], markers:number[][]};
 type Action = {type:'throw',round:number,throw:Throw}|{type:'bet', team:number, chip:number}|{type:'repeat'|'spin'|'next'}|{type:'finish', slot:number};
@@ -53,20 +53,10 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     const measure=()=>{
       const bounds=table.getBoundingClientRect();
       const center=(rect:DOMRect)=>({x:(rect.left+rect.width/2-bounds.left)/bounds.width*100,y:(rect.top+rect.height/2-bounds.top)/bounds.height*100});
-      const playersButton=table.querySelector<HTMLElement>('footer [aria-label="Players"]');
-      const playerRect=playersButton?.getBoundingClientRect();
-      const playerRows=new Map<number,DOMRect>();
-      const playerList=table.querySelector<HTMLElement>('.cr-player-list');
-      const playerListRect=playerList?.getBoundingClientRect();
-      if(playerListRect) table.querySelectorAll<HTMLElement>('.cr-player-row').forEach(row=>{
-        const rect=row.querySelector('img')?.getBoundingClientRect();
-        const seat=Number(row.dataset.playerSeat);
-        if(rect&&rect.width&&rect.height&&rect.top+rect.height/2>=playerListRect.top&&rect.top+rect.height/2<=playerListRect.bottom)playerRows.set(seat,rect);
-      });
       const sources=Array.from({length:12},(_,seat)=>{
-        const profile=seat<6?board.querySelector<HTMLElement>(`.cr-seat[data-seat="${seat}"] img`)?.getBoundingClientRect():panel==='Players'?playerRows.get(seat):undefined;
-        const rect=profile??playerRect;
-        return rect?center(rect):null;
+        // Each simulated participant launches from the matching visible avatar.
+        const profile=board.querySelector<HTMLElement>(`.cr-seat[data-seat="${seat%6}"] img`)?.getBoundingClientRect();
+        return profile&&profile.width&&profile.height?center(profile):null;
       });
       const targets=teams.map(team=>{
         const rect=board.querySelector<HTMLElement>(`.cr-bet[data-team="${team}"]`)?.getBoundingClientRect();
@@ -79,8 +69,6 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
     observer.observe(board);
     observer.observe(table);
     board.querySelectorAll('.cr-seat img,.cr-bet').forEach(element=>observer.observe(element));
-    const playersButton=table.querySelector<HTMLElement>('footer [aria-label="Players"]');
-    if(playersButton) observer.observe(playersButton);
     const mobile=window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
     let tick=0;
     const timer=window.setInterval(()=>{
@@ -94,7 +82,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
       if(!source||!target) return;
       const seed=tick*7+seat*13+team*5;
       dispatch({type:'throw',round:s.round,throw:{
-        id:s.round+'-'+tick+'-'+seat,seat,team,value:[1,5,10,20][seed%4],
+        id:s.round+'-'+tick+'-'+seat,seat,team,value:[1,5,10,20][seed%4],createdAt:Date.now(),
         sx:source.x,sy:source.y,
         ex:target.left+target.width*(.31+(seed%39)/100),
         ey:target.top+target.height*(.32+(seed%25)/100),
@@ -154,7 +142,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
   const players=roster(s.round);
   const winnings=players.map((_,seat)=>s.throws.reduce((sum,t)=>sum+(t.seat===seat && t.team===track[s.slot]?t.value*odds[t.team]:0),0));
   const gain=(seat:number)=>s.phase==='result' && winnings[seat]>0 ? <em className="cr-gain">+₹{winnings[seat]}</em> : null;
-  const visibleThrows=teams.flatMap((_,team)=>s.throws.filter(t=>t.team===team).slice(-10));
+  const visibleThrows=s.phase==='choose'?s.throws.filter(t=>Date.now()-t.createdAt<800):[];
   const otherRoundGain=s.phase==='result'?winnings.slice(6).reduce((sum,value)=>sum+value,0):0;
   const playerIndex=panel.startsWith('Player ')?Math.max(0,players.indexOf(Number(panel.slice(7)))):0;
   return <main className="cr-screen"><section className="cr-table" data-motion={chipMotion}>
