@@ -39,6 +39,7 @@
 .cr-table[data-motion=false] .cr-table-throws i{animation:none}
 @keyframes cr-table-flight-reduced{0%{left:var(--cr-sx);top:var(--cr-sy);opacity:1;transform:translate(-50%,-50%) scale(.9)}100%{left:var(--cr-ex);top:var(--cr-ey);opacity:1;transform:translate(-50%,-50%) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.cr-table-throws i{animation:cr-table-flight-reduced .48s linear both}}
+@media (pointer:coarse),(max-width:600px){.cr-table-throws i{width:12%;max-width:48px;animation-duration:1.1s}}
 .cr-gain{color:#aaff72;background:#092709e8;padding:1px 5px;border-radius:7px;font-weight:bold;font-style:normal}
 
 
