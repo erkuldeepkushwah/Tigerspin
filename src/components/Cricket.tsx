@@ -147,7 +147,7 @@ export default function Cricket({onLobby,onBonus,lowerMusic}:{lowerMusic:(lower:
   const throwLifetime=mobileThrowFlight?1200:800;
   const visibleThrows=s.phase==='choose'?s.throws.filter(t=>Date.now()-t.createdAt<throwLifetime):[];
   const settledThrows=teams.map((_,team)=>s.throws.filter(t=>t.team===team&&(s.phase!=='choose'||Date.now()-t.createdAt>=throwLifetime)).slice(-5));
-  const otherRoundGain=s.phase==='result'?winnings.slice(6).reduce((sum,value)=>sum+value,0):0;
+  const otherRoundGain=s.phase==='result'?shownPlayers.reduce((sum,player)=>sum+winnings[player.seat],0):0;
   const playerIndex=panel.startsWith('Player ')?Math.max(0,players.indexOf(Number(panel.slice(7)))):0;
   return <main className="cr-screen"><section className="cr-table" data-motion={chipMotion}>
     <header><button onClick={onLobby} aria-label="Lobby"><Art name="menu"/></button><strong>Cricket</strong><button onClick={onBonus}>🎁 Bonus</button></header>
